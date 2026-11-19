@@ -92,3 +92,33 @@ def test_validate_vocab_rejects_duplicates():
     )
     with pytest.raises(ValueError):
         validate_vocab(v)
+
+
+def test_fast_partial_stat_matches_partial_spearman():
+    from src.chinese_visual_control import _make_partial_stat
+
+    rng = np.random.default_rng(5)
+    n = 300
+    Z = rng.standard_normal((n, 2))
+    x = (Z[:, 0] + rng.standard_normal(n) > 0).astype(float)
+    y = Z[:, 1] * 0.5 + x * 0.3 + rng.standard_normal(n)
+    assert _make_partial_stat(x, Z)(y) == pytest.approx(partial_spearman(x, y, Z), abs=1e-9)
+    assert _make_partial_stat(x, None)(y) == pytest.approx(partial_spearman(x, y, None), abs=1e-9)
+
+
+def test_relation_matrix_en_single_relation_excludes_other_relations():
+    from src.chinese_visual_control import relation_matrix
+
+    v = Vocab(
+        lang="en",
+        words=("a", "b", "c", "d", "e"),
+        pairs={"synonym": (("a", "b"),), "country_capital": (("c", "d"),)},
+        categories={},
+        decoys={},
+        pseudowords=(),
+        translations={},
+    )
+    M = relation_matrix(v, v.words, "country_capital")
+    assert M[2, 3] == 1 and M[3, 2] == 1
+    assert M[0, 1] == -1  # synonym pair dropped
+    assert M[0, 4] == 0

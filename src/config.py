@@ -54,6 +54,7 @@ class ModelSpec:
     loader: str  # "auto" -> transformers.AutoModel, "clip_vision" -> CLIPVisionModel
     mean: tuple[float, float, float]
     std: tuple[float, float, float]
+    dim: int = 768
 
 
 MODELS: dict[str, ModelSpec] = {

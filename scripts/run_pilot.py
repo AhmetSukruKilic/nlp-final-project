@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import time
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -41,10 +42,14 @@ def main() -> None:
     sans_zh, _ = FONTS["zh"]
     size_zh = FONT_SIZES["zh"][0]
     zh_setting = RenderSetting(font_path=sans_zh, font_size=size_zh, fill=COLOR_SCHEMES[0][0], stroke=COLOR_SCHEMES[0][1])
-    render_pair(backgrounds[0], PILOT_ZH_PAIR[0], zh_setting, seed=1)  # smoke test: must not raise
-    notdef_bitmap = render_clean_bitmap("�", sans_zh, 48)
-    zh_bitmap = render_clean_bitmap(PILOT_ZH_PAIR[0], sans_zh, 48)
-    check("zh_glyph_not_tofu", not np.array_equal(notdef_bitmap, zh_bitmap), "大 bitmap differs from .notdef")
+    for ch in PILOT_ZH_PAIR:
+        render_pair(backgrounds[0], ch, zh_setting, seed=1)  # smoke test: must not raise
+    # U+E000 (private use) is absent from Noto Sans SC, so it renders as .notdef
+    notdef_bitmap = render_clean_bitmap(chr(0xE000), sans_zh, 48)
+    zh_bitmaps = [render_clean_bitmap(ch, sans_zh, 48) for ch in PILOT_ZH_PAIR]
+    not_tofu = all(not np.array_equal(notdef_bitmap, b) and (b < 128).any() for b in zh_bitmaps)
+    distinct = not np.array_equal(zh_bitmaps[0], zh_bitmaps[1])
+    check("zh_glyph_not_tofu", not_tofu and distinct, f"{''.join(PILOT_ZH_PAIR)} differ from .notdef and each other")
 
     # --- grid image ---
     rows = []
@@ -84,30 +89,48 @@ def main() -> None:
     device = pick_device()
     encoder = load_encoder("clip_b16", device)
 
+    # direction per word averaged over 2 backgrounds x 2 settings (pilot scale)
     word_imgs = []
     ctrl_imgs = []
+    owner = []
     t0 = time.time()
-    for w in pilot_words:
-        wi, ci = render_pair(backgrounds[0], w, settings[0], seed=hash(w) & 0xFFFFFFFF)
-        word_imgs.append(wi)
-        ctrl_imgs.append(ci)
+    for wi_idx, w in enumerate(pilot_words):
+        for b_idx, bg in enumerate(backgrounds):
+            for s_idx, st in enumerate(settings):
+                seed = zlib.crc32(f"en|{w}|{b_idx}|{s_idx}".encode("utf-8"))
+                wi, ci = render_pair(bg, w, st, seed=seed)
+                word_imgs.append(wi)
+                ctrl_imgs.append(ci)
+                owner.append(wi_idx)
     render_elapsed = time.time() - t0
+    owner_arr = np.array(owner)
 
+    encoder(np.stack(word_imgs[:4]))  # warmup, excluded from timing
     t0 = time.time()
-    w_emb = encoder(np.stack(word_imgs))
-    c_emb = encoder(np.stack(ctrl_imgs))
+    w_all = encoder(np.stack(word_imgs))
+    c_all = encoder(np.stack(ctrl_imgs))
     embed_elapsed = time.time() - t0
+
+    w_emb = np.stack([w_all[owner_arr == i].mean(axis=0) for i in range(len(pilot_words))])
+    c_emb = np.stack([c_all[owner_arr == i].mean(axis=0) for i in range(len(pilot_words))])
+    np.savez(
+        out_dir / "pilot_embeddings.npz",
+        words=np.array(pilot_words, dtype="<U32"),
+        word_mean=w_emb,
+        ctrl_mean=c_emb,
+        direction=w_emb - c_emb,
+    )
 
     finite = np.isfinite(w_emb).all() and np.isfinite(c_emb).all()
     check("embeddings_finite", finite)
     check("embeddings_shape", w_emb.shape == (len(pilot_words), encoder.dim), str(w_emb.shape))
 
-    cos = (w_emb * c_emb).sum(axis=1) / (np.linalg.norm(w_emb, axis=1) * np.linalg.norm(c_emb, axis=1))
+    cos = (w_all * c_all).sum(axis=1) / (np.linalg.norm(w_all, axis=1) * np.linalg.norm(c_all, axis=1))
     mean_cos = float(cos.mean())
     check("control_not_noop", mean_cos < 0.99, f"mean cos(word,ctrl)={mean_cos:.4f}")
     check("control_not_wildly_off_distribution", mean_cos > 0.3, f"mean cos(word,ctrl)={mean_cos:.4f}")
 
-    n_images_pilot = 2 * len(pilot_words)
+    n_images_pilot = len(word_imgs) + len(ctrl_imgs)
     total_elapsed = render_elapsed + embed_elapsed
     throughput = n_images_pilot / total_elapsed if total_elapsed > 0 else float("inf")
 
@@ -131,7 +154,7 @@ def main() -> None:
         import torch
 
         if device == "mps":
-            report["peak_memory_bytes"] = torch.mps.current_allocated_memory()
+            report["peak_memory_bytes"] = torch.mps.driver_allocated_memory()
         elif device == "cuda":
             report["peak_memory_bytes"] = torch.cuda.max_memory_allocated()
     except Exception as e:  # pragma: no cover

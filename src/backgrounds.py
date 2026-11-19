@@ -67,8 +67,12 @@ def make_procedural_backgrounds(n: int, seed: int) -> list[np.ndarray]:
     return out
 
 
-def prepare_from_imagenette(src_val_dir: Path, out_dir: Path, classes: list[str], per_class: int) -> dict:
-    """Pick `per_class` files per class from `src_val_dir`, resize+center-crop to IMG_SIZE, save as bg_XX.png."""
+def prepare_from_imagenette(
+    src_val_dir: Path, out_dir: Path, classes: list[str], per_class: int, exclude: set[str] | None = None
+) -> dict:
+    """Pick the first `per_class` files per class (sorted, skipping `exclude` file names, i.e. images
+    with visible text found on manual inspection), resize+center-crop to IMG_SIZE, save as bg_XX.png."""
+    exclude = exclude or set()
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     manifest_files = []
@@ -76,7 +80,7 @@ def prepare_from_imagenette(src_val_dir: Path, out_dir: Path, classes: list[str]
     for cls in classes:
         cls_dir = Path(src_val_dir) / cls
         files = sorted(p for p in cls_dir.iterdir() if p.suffix.lower() in (".jpeg", ".jpg", ".png"))
-        chosen = files[:per_class]
+        chosen = [f for f in files if f.name not in exclude][:per_class]
         for orig in chosen:
             img = Image.open(orig).convert("RGB")
             w, h = img.size
@@ -93,7 +97,7 @@ def prepare_from_imagenette(src_val_dir: Path, out_dir: Path, classes: list[str]
             manifest_files.append({"bg": bg_name, "orig": f"val/{cls}/{orig.name}"})
             idx += 1
 
-    manifest = {"source": "imagenette2-320", "files": manifest_files}
+    manifest = {"source": "imagenette2-320", "excluded_for_text": sorted(exclude), "files": manifest_files}
     (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2))
     return manifest
 

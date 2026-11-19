@@ -14,7 +14,7 @@ import numpy as np
 from scipy.stats import rankdata
 from skimage.metrics import structural_similarity
 
-from src.config import N_PERM, SEED
+from src.config import FONTS, N_PERM, SEED
 from src.evaluate import center, cosine_matrix, topk_neighbors
 from src.render import render_clean_bitmap
 from src.vocab import Vocab
@@ -73,58 +73,49 @@ def same_radical_matrix(words: Sequence[str], radicals: dict[str, int]) -> np.nd
 
 
 def relation_matrix(vocab: Vocab, words: Sequence[str], x_def: str) -> np.ndarray:
-    """(N,N) int8: 1 = related under x_def, 0 = unrelated (both kept), -1 = excluded (other relation types)."""
+    """(N,N) int8: 1 = related under x_def, 0 = fully unrelated, -1 = excluded (diagonal, or related
+    under some other relation type).
+
+    any_relation = synonym, antonym or same category (SPEC 6.7). A single relation keeps that
+    relation's pairs plus fully unrelated pairs. "Fully unrelated" means no pair relation of any
+    type in the vocab (incl. en singular_plural, country_capital, one_edit) and no shared category.
+    """
     index = {w: i for i, w in enumerate(words)}
     n = len(words)
-    M = np.full((n, n), -1, dtype=np.int8)
 
-    related_pairs: set[tuple[int, int]] = set()
+    def pair_set(relations: Sequence[str]) -> set[tuple[int, int]]:
+        out: set[tuple[int, int]] = set()
+        for rel in relations:
+            for a, b in vocab.pairs.get(rel, ()):
+                if a in index and b in index:
+                    out.add((index[a], index[b]))
+                    out.add((index[b], index[a]))
+        return out
 
-    def mark_pair(a_idx: int, b_idx: int) -> None:
-        related_pairs.add((a_idx, b_idx))
-        related_pairs.add((b_idx, a_idx))
-
-    all_related: set[tuple[int, int]] = set()
-
-    if x_def in ("synonym", "any_relation"):
-        for a, b in vocab.pairs.get("synonym", []):
-            if a in index and b in index:
-                mark_pair(index[a], index[b])
-    if x_def in ("antonym", "any_relation"):
-        for a, b in vocab.pairs.get("antonym", []):
-            if a in index and b in index:
-                mark_pair(index[a], index[b])
-    if x_def in ("same_category", "any_relation"):
+    def category_set() -> set[tuple[int, int]]:
+        out: set[tuple[int, int]] = set()
         for members in vocab.categories.values():
             idxs = [index[w] for w in members if w in index]
-            for a in idxs:
-                for b in idxs:
-                    if a != b:
-                        mark_pair(a, b)
+            out.update((a, b) for a in idxs for b in idxs if a != b)
+        return out
 
-    for a, b in vocab.pairs.get("synonym", []):
-        if a in index and b in index:
-            all_related.add((index[a], index[b]))
-            all_related.add((index[b], index[a]))
-    for a, b in vocab.pairs.get("antonym", []):
-        if a in index and b in index:
-            all_related.add((index[a], index[b]))
-            all_related.add((index[b], index[a]))
-    for members in vocab.categories.values():
-        idxs = [index[w] for w in members if w in index]
-        for a in idxs:
-            for b in idxs:
-                if a != b:
-                    all_related.add((a, b))
+    if x_def == "any_relation":
+        related = pair_set(["synonym", "antonym"]) | category_set()
+    elif x_def == "same_category":
+        related = category_set()
+    elif x_def in vocab.pairs:
+        related = pair_set([x_def])
+    else:
+        raise ValueError(f"unknown x_def for {vocab.lang}: {x_def}")
 
-    for i in range(n):
-        for j in range(n):
-            if i == j:
-                continue
-            if (i, j) in related_pairs:
-                M[i, j] = 1
-            elif (i, j) not in all_related:
-                M[i, j] = 0
+    all_related = pair_set(list(vocab.pairs)) | category_set()
+
+    M = np.zeros((n, n), dtype=np.int8)
+    for i, j in all_related:
+        M[i, j] = -1
+    for i, j in related:
+        M[i, j] = 1
+    np.fill_diagonal(M, -1)
     return M
 
 
@@ -143,6 +134,27 @@ def partial_spearman(x: np.ndarray, y: np.ndarray, Z: np.ndarray | None) -> floa
     return float(np.corrcoef(resid_x, resid_y)[0, 1])
 
 
+def _make_partial_stat(x: np.ndarray, Z: np.ndarray | None):
+    """Return f(y) = partial Spearman r(x, y | Z) with X and Z fixed, precomputing what does not
+    depend on y. Equivalent to partial_spearman(x, y, Z)."""
+    n = len(x)
+    cols = [np.ones(n)]
+    if Z is not None:
+        cols += [rankdata(Z[:, k]) for k in range(Z.shape[1])]
+    Q, _ = np.linalg.qr(np.column_stack(cols))
+    rx = rankdata(x)
+    ex = rx - Q @ (Q.T @ rx)
+    ex_norm = np.linalg.norm(ex)
+
+    def stat(y: np.ndarray) -> float:
+        ry = rankdata(y)
+        ey = ry - Q @ (Q.T @ ry)
+        denom = ex_norm * np.linalg.norm(ey)
+        return float(ex @ ey / denom) if denom > 0 else float("nan")
+
+    return stat
+
+
 def mantel_partial_pvalue(
     Xm: np.ndarray,
     Ym: np.ndarray,
@@ -154,25 +166,26 @@ def mantel_partial_pvalue(
     n = Xm.shape[0]
     iu = np.triu_indices(n, k=1)
     mask = Xm[iu] != -1
-    x = Xm[iu][mask].astype(np.float64)
-    Z = np.column_stack([Zm[iu][mask] for Zm in Zms]) if Zms else None
+    rows, cols = iu[0][mask], iu[1][mask]
+    x = Xm[rows, cols].astype(np.float64)
+    Z = np.column_stack([Zm[rows, cols] for Zm in Zms]).astype(np.float64) if Zms else None
+    stat = _make_partial_stat(x, Z)
 
-    def stat(y_full: np.ndarray) -> float:
-        y = y_full[iu][mask]
-        return partial_spearman(x, y, Z)
-
-    obs = stat(Ym)
+    obs = stat(Ym[rows, cols])
+    if not np.isfinite(obs):
+        return float("nan")
     rng = np.random.default_rng(seed)
     null = np.empty(n_perm, dtype=np.float64)
     for i in range(n_perm):
         perm = rng.permutation(n)
-        Yp = Ym[np.ix_(perm, perm)]
-        null[i] = stat(Yp)
+        null[i] = stat(Ym[perm[rows], perm[cols]])
     p = (1 + np.sum(np.abs(null) >= abs(obs))) / (1 + n_perm)
     return float(p)
 
 
-def run_visual_control(emb_path: Path, vocab: Vocab, out_path: Path, unihan_path: Path | None) -> dict:
+def run_visual_control(
+    emb_path: Path, vocab: Vocab, out_path: Path, unihan_path: Path | None, n_perm: int = N_PERM
+) -> dict:
     data = np.load(emb_path)
     words = list(data["words"])
     assert words == list(vocab.words)
@@ -181,12 +194,8 @@ def run_visual_control(emb_path: Path, vocab: Vocab, out_path: Path, unihan_path
     words = [words[i] for i in keep_idx]
     direction = center(data["direction"])[keep_idx]
 
-    if vocab.lang == "zh":
-        font_path = Path(unihan_path).parent.parent / "fonts" / "NotoSansSC-Regular.otf"
-        font_size = 160
-    else:
-        font_path = Path(unihan_path).parent.parent / "fonts" / "NotoSans-Regular.ttf" if unihan_path else None
-        font_size = 52
+    font_path = FONTS[vocab.lang][0]  # sans font of the language
+    font_size = 160 if vocab.lang == "zh" else 52
 
     Ssim = ssim_matrix(words, font_path, font_size)
 
@@ -209,8 +218,7 @@ def run_visual_control(emb_path: Path, vocab: Vocab, out_path: Path, unihan_path
             mutual_top10[j, i] = 1
 
     x_defs = ["any_relation", "synonym", "antonym", "same_category"]
-    if vocab.lang == "en":
-        x_defs += ["singular_plural", "country_capital", "one_edit"]
+    x_defs += [rel for rel in vocab.pairs if rel not in x_defs]  # en: singular_plural, country_capital, one_edit
 
     control_sets: list[list[str]] = [[]]
     control_sets.append(["ssim"])
@@ -239,7 +247,7 @@ def run_visual_control(emb_path: Path, vocab: Vocab, out_path: Path, unihan_path
                 r_xy_given_z = partial_spearman(x, y, Z) if Z is not None else r_xy
                 r_xz = partial_spearman(x, Ssim[iu][mask].astype(np.float64), None)
                 r_yz = partial_spearman(y, Ssim[iu][mask].astype(np.float64), None)
-                p_perm = mantel_partial_pvalue(Xm, Ym, Zms) if Zms else mantel_partial_pvalue(Xm, Ym, [])
+                p_perm = mantel_partial_pvalue(Xm, Ym, Zms, n_perm=n_perm)
 
                 rows.append(
                     dict(
@@ -256,7 +264,8 @@ def run_visual_control(emb_path: Path, vocab: Vocab, out_path: Path, unihan_path
                 )
 
     result = {
-        "model": emb_path.stem,
+        "model": Path(emb_path).stem.rsplit("_", 1)[0],
+        "radical_control": "used" if Mradical is not None else "skipped (no Unihan file)" if vocab.lang == "zh" else "n/a",
         "lang": vocab.lang,
         "variant": "centered",
         "n_words": len(words),

@@ -176,6 +176,7 @@ def run_and_save(
             "device": device,
             "seconds": elapsed,
             "torch_version": torch.__version__,
+            "transformers_version": __import__("transformers").__version__,
         },
     )
     return {"model_key": model_key, "seconds": elapsed, "device": device}

@@ -30,13 +30,15 @@ def _seed_for(lang: str, word: str, bg_idx: int, setting_idx: int) -> int:
 
 
 def _fit_font(font_path: Path, text: str, size: int, draw: ImageDraw.ImageDraw) -> tuple[ImageFont.FreeTypeFont, BBox]:
-    """Shrink font size until the text bbox width is within MAX_TEXT_WIDTH."""
+    """Shrink font size until the stroked text bbox width is within MAX_TEXT_WIDTH.
+
+    Returns the font and the unstroked bbox at origin (used for centering)."""
     cur_size = size
     while cur_size > 4:
         font = _get_font(font_path, cur_size)
         bbox = draw.textbbox((0, 0), text, font=font)
-        width = bbox[2] - bbox[0]
-        if width <= MAX_TEXT_WIDTH:
+        stroked = draw.textbbox((0, 0), text, font=font, stroke_width=STROKE_WIDTH)
+        if stroked[2] - stroked[0] <= MAX_TEXT_WIDTH:
             return font, bbox
         cur_size -= 2
     return font, bbox
@@ -58,8 +60,12 @@ def render_word(bg: np.ndarray, text: str, s: RenderSetting, seed: int) -> tuple
     cx = IMG_SIZE // 2 + int(rng.integers(-JITTER_PX, JITTER_PX + 1))
     cy = IMG_SIZE // 2 + int(rng.integers(-JITTER_PX, JITTER_PX + 1))
 
-    x0 = cx - text_w // 2 - raw_bbox[0]
-    y0 = cy - text_h // 2 - raw_bbox[1]
+    # clamp so the stroked glyph box stays inside the canvas
+    margin = STROKE_WIDTH + BBOX_PAD
+    left = min(max(cx - text_w // 2, margin), max(margin, IMG_SIZE - margin - text_w))
+    top = min(max(cy - text_h // 2, margin), max(margin, IMG_SIZE - margin - text_h))
+    x0 = left - raw_bbox[0]
+    y0 = top - raw_bbox[1]
 
     draw.text(
         (x0, y0),
@@ -80,8 +86,8 @@ def render_word(bg: np.ndarray, text: str, s: RenderSetting, seed: int) -> tuple
     return np.array(img), bbox
 
 
-def phase_randomize(patch: np.ndarray, rng: np.random.Generator) -> np.ndarray:
-    """Replace a patch's content with a phase-randomized texture, preserving its amplitude spectrum."""
+def phase_randomize_float(patch: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """Phase-randomize a patch (same random phase added to every channel), unclipped float64."""
     h, w = patch.shape[0], patch.shape[1]
     noise = rng.standard_normal((h, w))
     phi = np.angle(np.fft.fft2(noise))
@@ -93,15 +99,31 @@ def phase_randomize(patch: np.ndarray, rng: np.random.Generator) -> np.ndarray:
         amp = np.abs(f_c)
         new_f = amp * np.exp(1j * (np.angle(f_c) + phi))
         out[..., c] = np.real(np.fft.ifft2(new_f))
+    return out
 
-    return np.clip(out, 0, 255).astype(np.uint8)
+
+def phase_randomize(patch: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    """Replace a patch's content with a phase-randomized texture, preserving its amplitude spectrum."""
+    out = phase_randomize_float(patch, rng)
+    # Clipping to [0,255] shifts the mean of high-contrast (glyph) patches. Re-add the lost mean per
+    # channel (a DC-only change) and re-clip, a few times, so mean color stays matched.
+    target = patch.reshape(-1, patch.shape[2]).mean(axis=0)
+    clipped = np.clip(out, 0, 255)
+    for _ in range(10):
+        err = target - clipped.reshape(-1, patch.shape[2]).mean(axis=0)
+        if np.abs(err).max() < 0.25:
+            break
+        out = out + err
+        clipped = np.clip(out, 0, 255)
+    return np.rint(clipped).astype(np.uint8)
 
 
 def render_control(bg: np.ndarray, word_img: np.ndarray, bbox: BBox, seed: int) -> np.ndarray:
-    """Build the control image: identical to word_img outside bbox, phase-randomized inside it."""
+    """Build the control image: identical to word_img outside bbox; inside it, the word-image patch
+    (background + glyphs) is phase-randomized, so mean color and amplitude spectrum are kept."""
     x0, y0, x1, y1 = bbox
     control = word_img.copy()
-    patch = bg[y0:y1, x0:x1].copy()
+    patch = word_img[y0:y1, x0:x1].copy()
     if patch.size == 0:
         return control
     rng = np.random.default_rng(seed ^ 0xC0FFEE)
