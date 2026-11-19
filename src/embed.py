@@ -172,34 +172,37 @@ def load_embeddings(path: Path) -> dict[str, np.ndarray]:
 
 
 def run_and_save(
-    model_key: str,
+    model_keys: Sequence[str],
     vocab: Vocab,
     backgrounds: list[np.ndarray],
     settings: list[RenderSetting],
-    out_path: Path,
+    out_paths: dict[str, Path],
     background_source: str,
 ) -> dict:
+    """Render every (word, bg, setting) pair once and feed it to all `model_keys` (SPEC 6.5), then
+    save one npz per model. Returns {"seconds", "device"}."""
     device = pick_device()
-    encoder = load_encoder(model_key, device)
+    encoders = [load_encoder(k, device) for k in model_keys]
     t0 = time.time()
-    state_all = compute_directions(vocab, backgrounds, settings, [encoder])
+    state_all = compute_directions(vocab, backgrounds, settings, encoders)
     elapsed = time.time() - t0
-    state = state_all[model_key]
-    save_embeddings(
-        out_path,
-        vocab.words,
-        state,
-        meta={
-            "model_key": model_key,
-            "hf_id": MODELS[model_key].hf_id,
-            "lang": vocab.lang,
-            "n_backgrounds": len(backgrounds),
-            "n_settings": len(settings),
-            "background_source": background_source,
-            "device": device,
-            "seconds": elapsed,
-            "torch_version": torch.__version__,
-            "transformers_version": __import__("transformers").__version__,
-        },
-    )
-    return {"model_key": model_key, "seconds": elapsed, "device": device}
+    for key in model_keys:
+        save_embeddings(
+            out_paths[key],
+            vocab.words,
+            state_all[key],
+            meta={
+                "model_key": key,
+                "hf_id": MODELS[key].hf_id,
+                "lang": vocab.lang,
+                "n_backgrounds": len(backgrounds),
+                "n_settings": len(settings),
+                "background_source": background_source,
+                "device": device,
+                "seconds_all_models": elapsed,
+                "models_in_pass": list(model_keys),
+                "torch_version": torch.__version__,
+                "transformers_version": __import__("transformers").__version__,
+            },
+        )
+    return {"seconds": elapsed, "device": device}

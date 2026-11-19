@@ -65,15 +65,19 @@ def main() -> None:
         vocab = load_vocab(VOCAB_PATH[lang])
         settings = settings_for(lang)
 
-        for model_key in args.models:
-            emb_path = emb_dir / f"{model_key}_{lang}.npz"
-            if emb_path.exists() and not args.force:
-                print(f"skip (exists): {emb_path}")
-            else:
-                print(f"computing directions: model={model_key} lang={lang} n_bg={args.n_bg}")
-                info = run_and_save(model_key, vocab, backgrounds, settings, emb_path, background_source)
-                print(f"  done in {info['seconds']:.1f}s on {info['device']}")
+        paths = {m: emb_dir / f"{m}_{lang}.npz" for m in args.models}
+        todo = [m for m in args.models if args.force or not paths[m].exists()]
+        for m in args.models:
+            if m not in todo:
+                print(f"skip (exists): {paths[m]}")
+        if todo:
+            # one render pass shared by all models (identical images for every model)
+            print(f"computing directions: models={todo} lang={lang} n_bg={args.n_bg}")
+            info = run_and_save(todo, vocab, backgrounds, settings, paths, background_source)
+            print(f"  done in {info['seconds']:.1f}s on {info['device']}")
 
+        for model_key in args.models:
+            emb_path = paths[model_key]
             for variant in ("centered", "uncentered", "no_control"):
                 df = evaluate(emb_path, vocab, variant)
                 df.insert(0, "model", model_key)
