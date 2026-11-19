@@ -108,14 +108,37 @@ def binomial_se(hits: np.ndarray) -> float:
     return float(np.sqrt(p * (1 - p) / n))
 
 
-def subset_se(score_fn: Callable[[np.ndarray], float], n_items: int, n_sub: int = N_SUBSETS,
-              frac: float = 0.8, seed: int = SEED) -> float:
-    """Paper: standard error for purity from scores recomputed on random 80% subsets of the words
-    (reported here as the std of the subset scores)."""
+def vocab_subset_neighbors(X: np.ndarray, n_sub: int = N_SUBSETS, frac: float = 0.8, seed: int = SEED,
+                           k: int = K) -> list[tuple[np.ndarray, np.ndarray]]:
+    """Paper: "we recompute scores on 1,000 random subsets of 80% of the words". For each subset of
+    the vocabulary, neighbors are recomputed among the subset words only. Returns a list of
+    (in_subset bool mask (N,), neighbor table (N,k) in global indices, rows outside the subset = -1)."""
     rng = np.random.default_rng(seed)
-    m = max(1, int(round(frac * n_items)))
-    vals = np.array([score_fn(np.sort(rng.choice(n_items, size=m, replace=False))) for _ in range(n_sub)])
-    return float(vals.std(ddof=1))
+    n = X.shape[0]
+    m = int(round(frac * n))
+    out = []
+    for _ in range(n_sub):
+        idx = np.sort(rng.choice(n, size=m, replace=False))
+        local = topk_neighbors(cosine_matrix(X[idx]), k=k)
+        table = np.full((n, k), -1, dtype=np.int64)
+        table[idx] = idx[local]
+        mask = np.zeros(n, dtype=bool)
+        mask[idx] = True
+        out.append((mask, table))
+    return out
+
+
+def subset_se(subsets: list[tuple[np.ndarray, np.ndarray]], query_idx: np.ndarray, target_idx: np.ndarray) -> float:
+    """SE of an intrusion/purity score: std of the score over vocabulary subsets (queries and targets
+    restricted to words in the subset)."""
+    vals = []
+    for mask, table in subsets:
+        q = query_idx[mask[query_idx]]
+        t = target_idx[mask[target_idx]]
+        if len(q) == 0:
+            continue
+        vals.append(intrusion_scores(table, q, t).mean())
+    return float(np.std(vals, ddof=1)) if len(vals) > 1 else float("nan")
 
 
 def _variant_matrix(direction: np.ndarray, word_mean: np.ndarray, variant: str) -> np.ndarray:
@@ -153,6 +176,7 @@ def evaluate(emb_path: Path, vocab: Vocab, variant: str, n_perm: int = N_PERM) -
     X = _variant_matrix(data["direction"], data["word_mean"], variant)
     nbrs = topk_neighbors(cosine_matrix(X), k=K)
     strata = length_terciles(words)
+    subsets = vocab_subset_neighbors(X)
     index = vocab.index()
     n = len(words)
     rows = []
@@ -172,7 +196,7 @@ def evaluate(emb_path: Path, vocab: Vocab, variant: str, n_perm: int = N_PERM) -
         scores = intrusion_scores(nbrs, members_idx, target)
         chance = (len(target) - (1 if target_idx is None else 0)) / (n - 1)
         p_perm, null_mean = perm(lambda nb: float(intrusion_scores(nb, members_idx, target).mean()))
-        se = subset_se(lambda sub: float(scores[sub].mean()), len(members_idx))
+        se = subset_se(subsets, members_idx, target)
         rows.append(_row(variant, task_type, task, len(members_idx), float(scores.mean()), chance,
                          null_mean, p_perm, se))
 
