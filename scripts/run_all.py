@@ -74,6 +74,12 @@ def main() -> None:
 
     metrics_df = pd.concat(all_metrics, ignore_index=True)
     metrics_path = metrics_dir / "metrics.csv"
+    if metrics_path.exists():
+        # keep rows from earlier runs (other langs/models); replace rows for what was just recomputed
+        old = pd.read_csv(metrics_path)
+        done = set(zip(metrics_df["model"], metrics_df["lang"]))
+        old = old[[(m, l) not in done for m, l in zip(old["model"], old["lang"])]]
+        metrics_df = pd.concat([old, metrics_df], ignore_index=True)
     metrics_df.to_csv(metrics_path, index=False)
     print(f"wrote {len(metrics_df)} metric rows to {metrics_path}")
 

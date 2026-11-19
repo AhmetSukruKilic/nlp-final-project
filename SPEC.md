@@ -61,9 +61,11 @@ pytest>=8.0
 
 | key | HF checkpoint | class | embedding | D |
 |---|---|---|---|---|
-| `dinov2_b` | `facebook/dinov2-base` | `transformers.AutoModel` | `pooler_output` (final-layer CLS after final LayerNorm) | 768 |
-| `clip_b16` | `openai/clip-vit-base-patch16` | `transformers.CLIPVisionModel` | `pooler_output` (CLS after `post_layernorm`, **no** `visual_projection`) | 768 |
-| `dinov3_b` (optional) | `facebook/dinov3-vitb16-pretrain-lvd1689m` | `transformers.AutoModel` | `pooler_output` | 768 |
+| `dinov2_b` | `facebook/dinov2-base` | `transformers.AutoModel` | `hidden_states[-1][:, 0]` (final-block CLS, **before** final `layernorm`) | 768 |
+| `clip_b16` | `openai/clip-vit-base-patch16` | `transformers.CLIPVisionModel` | `hidden_states[-1][:, 0]` (CLS **before** `post_layernorm`, **no** `visual_projection`) | 768 |
+| `dinov3_b` (optional) | `facebook/dinov3-vitb16-pretrain-lvd1689m` | `transformers.AutoModel` | `hidden_states[-1][:, 0]` | 768 |
+
+Embedding choice follows the paper (arXiv 2610.13252v1): "final transformer block, before the final layer norm", class token, no projection head, no unit normalization before subtraction. Verified in code that `layernorm(hidden_states[-1][:, 0]) == pooler_output` for both models.
 
 DINOv3 is gated on Hugging Face and needs a recent `transformers`. Timebox it to 15 minutes. If it does not load, drop it and say so in the report. CLIP-B alone is the positive control.
 
@@ -384,7 +386,10 @@ Run with `pytest -q`. Model loading is not unit-tested (the pilot covers it).
 - **Models.** 2 models (optionally 3) instead of 14. No MAE, SigLIP2, untrained-ViT, or size sweeps.
 - **Vocabulary.** 265 en words and 117 zh characters instead of ~1500. Relation types omitted: negation pairs and brand/industry categories. Only 3 noun categories. A single-relation result rests on 20 to 60 queries, so CIs will be wide and are always reported.
 - **Backgrounds.** Imagenette subset with manual text screening, not the paper's OCR-filtered ImageNet val. The procedural fallback, if used, is a further deviation.
-- **Control image.** Implemented from the paper's description; details may differ from the released code.
+- **Control image.** Implemented from the paper's description; details may differ from the released code. The paper replaces the letters' opacity mask with a phase-randomized texture inside the bounding box; we phase-randomize the whole padded bbox patch (background + glyphs) and re-match mean color after clipping.
+- **Rendering scale.** The paper renders 256x256 (resized/cropped to 224) with font sizes 13/20/28 px and 6 fonts x 4 vertical bands; we render 224x224 directly with larger sizes (en 36/52, zh 48/72) and 2 fonts, centered with jitter.
+- **Permutation null.** The paper permutes within word-length terciles (2,000 permutations, Holm correction); we use plain row permutation with 1,000 permutations and no multiple-comparison correction.
+- **No untrained ViT-B baseline.** The paper compares against a randomly initialized ViT-B; we compare against analytic and permutation chance only.
 - **Chinese.** Single characters only (no multi-character words), Simplified only, no pseudo-characters. Synonym/antonym pairs and categories are hand-curated by the student, not taken from a published benchmark. The radical control uses Unihan's dictionary radical, which may differ from the visually salient component (e.g. 肝 is radical 130 肉 while 服 is 74 月, though both look like 月). SSIM is the primary visual control for this reason.
 - **No WordSim-353, Google Analogy, or Chinese WordSim-240 evaluation**, and no vector-arithmetic analogies. These were in the original proposal but are not the paper's protocol.
 - **No finetuning, no text encoders, no LLM/VLM hidden-state comparison** (the instructor's VLM suggestion is noted as future work).

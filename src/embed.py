@@ -54,9 +54,12 @@ class _HFEncoder:
         x = torch.from_numpy(images).to(self._device).float() / 255.0  # (B,H,W,3)
         x = x.permute(0, 3, 1, 2)  # (B,3,H,W)
         x = (x - self._mean) / self._std
-        out = self._model(pixel_values=x)
-        pooled = out.pooler_output  # (B, D)
-        return pooled.cpu().numpy().astype(np.float32)
+        out = self._model(pixel_values=x, output_hidden_states=True)
+        # Paper (Gjolbye et al. 2026, sec. on representations): class token from the final transformer
+        # block, before the final layer norm, no projection head. hidden_states[-1] is the last block's
+        # output before DINOv2's `layernorm` / CLIP's `post_layernorm`.
+        cls = out.hidden_states[-1][:, 0]  # (B, D)
+        return cls.float().cpu().numpy().astype(np.float32)
 
 
 def load_encoder(model_key: str, device: str) -> Encoder:
