@@ -1,49 +1,61 @@
 # Handover
 
-Date: 2026-11-19
+Date: 2026-11-19 (second session)
 Branch: `feature/reproduction-pipeline` (never commit to `main`, merge from branches only)
-Plan: see `SPEC.md` (the authority) and `CONTEXT.md` (original proposal and instructor feedback).
+Plan: `SPEC.md` (the authority) and `CONTEXT.md` (proposal, rewritten this session).
 
-The project reproduces the real protocol of Gjolbye et al. 2026 (arXiv:2610.13252) at small scale
-(word image minus phase-randomized control, centered directions, top-10 retrieval and purity),
-with DINOv2-base vs CLIP ViT-B/16, then extends it to Chinese characters with a partial Spearman
-control for visual similarity. Note: the paper does NOT use WordSim-353, Spearman or analogies.
+The project reproduces Gjolbye et al. 2026 (arXiv:2610.13252, "Vision Transformers Learn Word
+Meaning from Images Alone", code: github.com/gjoelbye/vision-word-semantics) at small scale and
+extends it to Chinese characters with a partial Spearman control for visual form.
 
-Work was stopped mid-build on request. Nothing below has been run yet, including the tests.
+## Key correction this session
+The paper finds meaning structure only in DINOv3-H and DINOv3-7B (weaker in DINOv3-L). DINOv2,
+MAE and DINOv3-B perform at the untrained ViT-B level. So DINOv3-H is now the main model, DINOv2-B
+a negative control, CLIP-B a reference (not an upper bound), untrained ViT-B the baseline.
+DINOv3 is loaded through timm's ungated copies (`vit_huge_plus_patch16_dinov3.lvd1689m`,
+`vit_large_patch16_dinov3.lvd1689m`); the Meta HF access request is pending and not needed.
 
-## Done (written, not yet executed)
-- [x] `SPEC.md` written (by an Opus planning pass)
-- [x] `src/config.py`, `src/vocab.py`, `data/vocab_en.json` (265 words), `data/vocab_zh.json` (117 chars)
-- [x] `src/render.py`, `src/backgrounds.py`, `src/embed.py`, `src/evaluate.py`
-- [x] `src/chinese_visual_control.py`, `src/plots.py`
-- [x] `scripts/prepare_backgrounds.py`, `scripts/run_pilot.py`, `scripts/run_all.py`
-- [x] `tests/test_render.py`, `tests/test_evaluate.py`
+## Done
+- [x] Handover bugs fixed (ModelSpec.dim, crc32 seeds, font path, permutation speed, imports)
+- [x] Control image phase-randomizes the word patch (bg + glyphs), mean color re-matched after clipping
+- [x] Embedding = final-block class token before the final norm (paper), verified for all loaders
+- [x] Paper statistics: label shuffles within word-length terciles (2,000 perms, one-sided),
+      binomial SE (retrieval), 80% vocabulary-subset SE (purity), untrained ViT-B comparison
+      (`above_untrained` in metrics.csv)
+- [x] Visual control: en relations handled, word-length control added, Unihan radicals (117/117)
+- [x] Backgrounds: Imagenette val, 3 text images excluded (see `scripts/prepare_backgrounds.py`)
+- [x] Pilot PASS; tests 15/15
+- [x] English: dinov2_b, clip_b16, untrained_vitb embeddings (`results/embeddings/`, gitignored)
+- [x] CONTEXT.md rewritten around DINOv3-H
 
-## Known bugs to fix first
-- [ ] `src/config.py` `ModelSpec` has no `dim` field, but `src/embed.py` uses `spec.dim`. Add `dim: int = 768` (or per model).
-- [ ] `scripts/run_pilot.py` seeds with `hash(w)`, which is salted per process. Use `zlib.crc32` instead.
-- [ ] `src/chinese_visual_control.py` `run_visual_control` builds the font path from `unihan_path`, which breaks when it is None (en run). Use `config.FONTS` instead.
-- [ ] `run_visual_control` permutation loop is slow (about 56 combos x 1000 perms). Lower `n_perm` for non-headline rows if needed.
-- [ ] `tests/test_evaluate.py` imports `partial_spearman` from `src.chinese_visual_control`; confirm the import works.
+## Running (started about 17:05 HKT)
+`scripts/run_chain.sh`:
+1. `run_all --models dinov2_b clip_b16 untrained_vitb dinov3_h --langs en` (DINOv3-H about 2 h)
+2. same models `--langs zh`
+3. adds `dinov3_l` for en and zh
+Logs: `results/logs/run_en_dinov3h.log`, `run_zh.log`, `run_dinov3l.log`.
+If interrupted, rerun the same commands; existing npz files are skipped.
 
-## Environment state (not committed, recreate if missing)
-- [ ] `.venv` was created and `pip install -r requirements.txt` was still running (torch is large). Check it finished, else rerun.
-- [ ] Fonts in `data/fonts/` (gitignored): NotoSans, NotoSerif, NotoSansSC, NotoSerifSC from `github.com/google/fonts` (OFL). Two CJK downloads were still in progress and may be partial or truncated. Verify each loads with `PIL.ImageFont.truetype`, re-download if not. `config.py` expects `.otf` names for the SC fonts.
-- [ ] Imagenette: `/tmp/imagenette2-320.tgz` was downloading (approved by the user). Check with `gzip -t`, extract, then run `scripts/prepare_backgrounds.py --source imagenette --imagenette-dir <extracted>/imagenette2-320/val`. Fallback: `--source procedural`.
-- [ ] Optional: Unihan `Unihan_IRGSources.txt` into `data/unihan/` for the same-radical control (skip is allowed, see SPEC section 6.7).
+## Early English results (centered, 12 bg x 8 settings)
+CLIP-B well above untrained on every relation and category. DINOv2-B at the untrained level on
+meaning (synonym 0.00, capital 0.07) but above on form (plural 0.30, pseudoword purity 0.14),
+matching the paper. Visual control: DINOv2's relation signal disappears after SSIM; CLIP's survives.
 
-## Next steps (SPEC section 10 build order)
-- [ ] Fix the bugs above, then `pytest -q`
-- [ ] Prepare backgrounds, inspect `results/pilot/backgrounds_sheet.png` for visible text
-- [ ] Run `scripts/run_pilot.py`; all checks must PASS before anything else
-- [ ] `scripts/run_all.py --langs en` for both models; sanity gate: CLIP beats chance (p < 0.05) on country_capital and one category
-- [ ] `scripts/run_all.py --langs zh`, then read `results/metrics/visual_control_*.json`
-- [ ] Plots, then optional DINOv3 and cross-lingual stretch (SPEC 6.9)
-- [ ] Write the report; state the cut corners from SPEC section 11 honestly
-- [ ] Open a PR from this branch into `main` (ask the user first)
+## Next
+- [ ] Read DINOv3-H en results vs paper (paper: noun purity 0.269, capital top-10 0.60)
+- [ ] Read `results/metrics/visual_control_*_zh.json` (headline: any_relation, cosine, ssim+same_radical)
+- [ ] Plots; optional cross-lingual stretch (SPEC 6.9)
+- [ ] Report: state cut corners from SPEC section 11 honestly
+- [ ] PR into `main` (ask the user first)
+
+## Environment (not committed)
+- `.venv` (python3.12) with requirements.txt incl. timm
+- `data/fonts/` Noto Sans/Serif (notofonts) + Noto Sans/Serif SC (noto-cjk SubsetOTF)
+- `data/unihan/Unihan_IRGSources.txt` from unicode.org Unihan.zip
+- Imagenette extracted in the session scratchpad; rerun `prepare_backgrounds.py` if needed
 
 ## Working rules from the user
 - Always work on a branch; merge to `main` only from branches.
-- Pushes must look manual: no Claude attribution lines in commit messages or PRs.
-- Keep token spend modest; plan in Opus, execute in Sonnet. Write a new handover if the budget gets near 90% used.
+- No AI attribution in commits or PRs.
+- Keep token spend modest. Write a new handover if the budget gets near 90% used.
 - Keep files local (not in OneDrive). No em dashes or en dashes in any output.
