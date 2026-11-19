@@ -4,53 +4,54 @@
 
 **Category:** Category 8 (Reproduction and Extension) & Category 6 (Multimodal / Grounded NLP)
 
-Recent findings by Gjølbye et al. (2026) demonstrate that self-supervised Vision Transformers (ViTs) pre-trained solely on uncaptioned natural images (e.g., DINOv2; Oquab et al. 2023) induce well-structured semantic vector spaces when words are presented as rendered pixel grids:
+Gjølbye et al. (2026) show that self-supervised Vision Transformers trained only on uncaptioned images can organize *rendered words* by meaning. The effect is specific to scale and training recipe: the two largest DINOv3 models (DINOv3-H and DINOv3-7B; Siméoni et al. 2025) group nouns by semantic domain, retrieve country-capital and synonym partners, and show consistent capital offsets, performing comparably to the language-supervised CLIP-B on several measures. DINOv3-L shows a weaker version of the same structure. DINOv3-B, DINOv2-B/L/G (Oquab et al. 2023), MAE-B/L/H and Web-DINO-1B perform on par with an untrained ViT-B, so their word similarity is mostly visual.
 
-    v_Berlin - v_Germany + v_France ≈ v_Paris
+The paper tests only English (1,481 lowercase words and names, 3 to 10 letters, plus 80 pseudowords). In alphabetic scripts, spelling carries little information about meaning. In Chinese, characters often share a semantic component (radical) with related characters (e.g. 狗 and 猫 both carry the animal radical 犭), so visual similarity and meaning are confounded by construction. A model could look "semantic" on Chinese simply by grouping shared strokes.
 
-Existing evaluations focus on alphabetic scripts where character morphology correlates weakly with lexical meaning. In logographic systems such as Chinese, characters frequently share semantic components (radicals, e.g., semantic indicators for liquids or animals), introducing a confound between visual stroke similarity and conceptual semantics.
+We reproduce the paper's protocol at small scale on English and extend it to Chinese characters to test:
 
-We propose to reproduce the core findings of Gjølbye et al. (2026) on English benchmarks and extend the framework to Chinese characters to test two hypotheses:
-
-1. **Form vs. Meaning Disentanglement:** Does DINOv2 capture distributional semantics across logograms, or does its representation degenerate into clustering based on shallow sub-stroke (radical) similarity?
-2. **Zero-Shot Cross-Lingual Alignment:** Without multilingual text supervision, do visual embeddings of translation equivalents (e.g., rendered "dog" and "gou") project into mutually close latent neighborhoods?
+1. **Reproduction:** At our scale, does DINOv3-H show above-baseline meaning structure on English words, while DINOv2-B stays at the untrained-ViT level and CLIP-B is strong?
+2. **Form vs. meaning in Chinese:** Does DINOv3-H's similarity between Chinese characters track meaning beyond visual form, i.e. does the semantic-relation correlation survive a partial correlation that controls for glyph similarity (SSIM) and shared radical?
+3. **Cross-lingual alignment (stretch):** Without multilingual text supervision, do directions of translation equivalents (rendered "dog" and "狗") fall in each other's top-10 neighborhoods?
 
 ## Datasets & Data-Processing Plan
 
-- **English Benchmarks:** WordSim-353 (Finkelstein et al. 2001) and the Google Analogy Dataset (Mikolov et al. 2013).
-- **Chinese Benchmarks:** Chinese WordSim-240 (Wang et al. 2011).
-- **Cross-Lingual Pairs:** 250 translation noun pairs extracted from the FLORES-200 dictionary (NLLB Team 2022).
-
-**Rendering Pipeline:** Words are rendered via Python (Pillow) as 224×224×3 RGB images (black glyphs centered on a white canvas; Helvetica for Latin, Noto Sans CJK SC for Chinese). A ViT with patch size P=14 processes each image into 16×16=256 spatial tokens. Embeddings v ∈ ℝ^d are extracted from both the final [CLS] token and mean-pooled patch tokens.
+- **English vocabulary (265 words):** hand-built in the paper's style: synonym, antonym, singular/plural, country/capital and one-edit pairs; three noun categories (animal, body part, plant); 20 pseudowords. The paper's benchmarks are its own relation lists, not WordSim-353 or the Google analogy set, so we use the same kind of lists.
+- **Chinese vocabulary (117 single characters):** synonym and antonym pairs, three noun categories, and per-category *decoys* that share the category's radical but not its meaning (e.g. characters with 犭 that are not animals). English translations are attached for the cross-lingual stretch.
+- **Rendering (paper protocol, reduced):** each word is drawn onto natural photographs (12 Imagenette/ImageNet validation images screened for visible text) under 8 typographic settings (2 fonts x 2 sizes x 2 color schemes, white or black fill with contrasting stroke, jittered position). Each word image has a matched control with the same background, position and colors, where the glyph region is replaced by a Fourier phase-randomized texture. Noto Sans/Serif for Latin, Noto Sans/Serif SC for Chinese.
+- **Visual-form measures (Chinese and English):** SSIM between clean glyph bitmaps, and same-Kangxi-radical from Unihan `kRSUnicode`.
 
 ## Methods & Baselines to Compare
 
-All experiments run in inference mode on frozen pre-trained weights:
+All models are frozen; inference only. Following the paper, each image is represented by the final-block class token *before* the final layer norm, with no projection head. A word's direction is the mean of (word embedding minus control embedding) over all backgrounds and settings, centered over the vocabulary.
 
-- **Target Models:** DINOv2 (dinov2_vits14, dinov2_vitb14, dinov2_vitl14) (Oquab et al. 2023).
-- **Lower Visual Baselines:** Raw pixel correlation and Structural Similarity Index Measure (SSIM) on character bitmaps to establish the visual confound threshold.
-- **Alternative Objective Baseline:** Masked Autoencoder (MAE; He et al. 2022) to test whether a pixel-reconstruction loss induces comparable semantic geometry to self-distillation.
-- **Supervised Upper Bound:** CLIP ViT-B/16 (Radford et al. 2021), trained with explicit contrastive image-text supervision.
+- **Main self-supervised model:** DINOv3-H (`dinov3-vith16plus`), the smallest model for which the paper reports meaning structure. DINOv3-7B is out of reach for local compute.
+- **Scale reference:** DINOv3-L (weaker structure in the paper).
+- **Negative control:** DINOv2-B, which the paper places at the untrained level.
+- **Language-supervised reference:** CLIP ViT-B/16 (Radford et al. 2021). It is a comparison point, not an upper bound: the paper finds DINOv3-H and 7B comparable to it on several measures.
+- **Untrained baseline:** randomly initialized ViT-B/16, the paper's reference for "above chance".
 
 ## Evaluation Metrics & Analysis Plan
 
-Pairwise similarity is computed via cosine similarity:
+Similarity is cosine similarity between centered directions. Following the paper:
 
-    S_C(w_i, w_j) = (v_i · v_j) / (||v_i||_2 * ||v_j||_2)
+- **Top-10 partner retrieval** per relation (both directions of each pair), chance 10/(|V|-1).
+- **Neighbor purity** per category: the share of a word's 10 nearest neighbors in the same category. Pseudoword intrusion for English, radical-decoy intrusion for Chinese.
+- **Statistics:** one-sided permutation tests that shuffle word labels within word-length terciles (2,000 permutations); binomial standard errors for retrieval and 80%-subset standard errors for purity; a score counts as above baseline when it exceeds the untrained ViT-B by more than twice the standard error of the difference.
 
-Model similarities are compared against human similarity ratings Y using Spearman's rank correlation ρ:
-
-    ρ = 1 - (6 * Σd_i²) / (n(n² - 1))
-
-To disentangle semantic relatedness from visual stroke similarity, we compute the partial rank correlation r_XY·Z controlling for visual similarity Z (SSIM and radical overlap):
+**Form vs. meaning (extension).** Over all character pairs, X = semantic relation (synonym, antonym or same category), Y = model similarity, Z = visual similarity (SSIM, same radical). We compute the partial Spearman correlation
 
     r_XY·Z = (r_XY - r_XZ * r_YZ) / sqrt((1 - r_XZ²)(1 - r_YZ²))
 
+(with several controls: correlation of rank residuals), and test it with a Mantel-style permutation of word labels, since pairs are not independent. If r_XY is significant but r_XY·Z is not, the apparent semantics is explained by form; if r_XY·Z stays significant, the model encodes meaning beyond the measured form. The same analysis on English serves as a comparison.
+
 ## Computational Feasibility & Risk Fallbacks
 
-**Feasibility:** The project requires zero weight updates. Feature extraction across all benchmark pairs requires under two minutes on an Apple Silicon GPU (MPS) or a Google Colab T4 instance (<2GB VRAM).
+**Feasibility:** No weight updates. Each word needs 96 word images and 96 controls. On an Apple M4 Pro (48 GB, MPS), a ViT-B processes the 265 English words in about 12 to 15 minutes. DINOv3-H costs roughly 10x per image, about 2 to 3 hours for English and 1 hour for Chinese. A pilot (10 words, 2 backgrounds) checks rendering, controls, determinism and throughput before full runs.
 
-**Risks & Fallback:** If DINOv2 representations for Chinese characters collapse entirely to visual stroke similarity (r_XY·Z → 0), this negative result will be analyzed as the empirical boundary of self-supervised visual pre-training on non-alphabetic writing systems.
+**Risks & Fallbacks:** If DINOv3-H is too slow, reduce to 8 backgrounds (64 samples per word) and report it. If DINOv3-H shows no English structure at our reduced scale, we report the reproduction as failed at this scale and still run the Chinese form analysis on all models. If Chinese similarity is fully explained by form (r_XY·Z near 0), that is reported as the empirical boundary of image-only training on a logographic script.
+
+**Not reproduced:** the paper's 1,561-item vocabulary, 96 backgrounds x 24 typographic settings, DINOv3-7B, MAE, Web-DINO, SigLIP2, and the depth and word-class analyses. The original proposal's WordSim-353, Google analogy, Chinese WordSim-240 and vector-arithmetic analyses are dropped because they are not the paper's protocol.
 
 ## Instructor Feedback (initial)
 
@@ -82,7 +83,15 @@ To disentangle semantic relatedness from visual stroke similarity, we compute th
   eprint        = {2610.13252},
   archiveprefix = {arXiv},
   primaryclass  = {cs.CL},
-  url           = {https://arxiv.org/abs/2610.13252}
+  url           = {https://arxiv.org/abs/2610.13252},
+  note          = {Code: https://github.com/gjoelbye/vision-word-semantics}
+}
+
+@article{simeoni2025dinov3,
+  author        = {Siméoni, Oriane and Vo, Huy V. and Seitzer, Maximilian and Baldassarre, Federico and Oquab, Maxime and Jose, Cijo and Khalidov, Vasil and Szafraniec, Marc and Yi, Seungeun and Ramamonjisoa, Michaël and others},
+  title         = {DINOv3},
+  journal       = {arXiv preprint arXiv:2508.10104},
+  year          = {2025}
 }
 
 @article{oquab2023dinov2,
@@ -92,51 +101,11 @@ To disentangle semantic relatedness from visual stroke similarity, we compute th
   year          = {2023}
 }
 
-@article{finkelstein2001wordsim,
-  author        = {Finkelstein, Lev and Gabrilovich, Evgeniy and Matias, Yossi and Rivlin, Ehud and Solan, Zach and Wolf, Lior and Ruppin, Eytan},
-  title         = {Placing search in context: The concept based engine},
-  journal       = {ACM Transactions on Information Systems},
-  volume        = {20},
-  number        = {1},
-  pages         = {116--132},
-  year          = {2002}
-}
-
-@inproceedings{mikolov2013efficient,
-  author        = {Mikolov, Tomas and Chen, Kai and Corrado, Greg and Dean, Jeffrey},
-  title         = {Efficient estimation of word representations in vector space},
-  booktitle     = {ICLR Workshop Papers},
-  year          = {2013}
-}
-
-@inproceedings{wang2011wordsim240,
-  author        = {Wang, Peng and Li, Shuang and Zhou, Guodong},
-  title         = {Evaluating Chinese Word Similarity Using Semantic Web Resources},
-  booktitle     = {Proceedings of the 5th International Joint Conference on Natural Language Processing},
-  pages         = {891--899},
-  year          = {2011}
-}
-
-@inproceedings{he2022masked,
-  author        = {He, Kaiming and Chen, Xinlei and Xie, Saining and Li, Yanghao and Dollár, Piotr and Girshick, Ross},
-  title         = {Masked autoencoders are scalable vision learners},
-  booktitle     = {Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition},
-  pages         = {16000--16009},
-  year          = {2022}
-}
-
 @inproceedings{radford2021clip,
   author        = {Radford, Alec and Kim, Jong Wook and Hallacy, Chris and Ramesh, Aditya and Goh, Gabriel and Agarwal, Sandhini and Sastry, Girish and Askell, Amanda and Mishkin, Pamela and Clark, Jack and others},
   title         = {Learning transferable visual models from natural language supervision},
   booktitle     = {International Conference on Machine Learning},
   pages         = {8748--8763},
   year          = {2021}
-}
-
-@article{nllb2022flores,
-  author        = {{NLLB Team} and Costa-jussà, Marta R. and Cross, James and Çelebi, Onur and Elbayad, Maha and Heafield, Kenneth and Heffernan, Kevin and Kalbassi, Elahe and Lam, Janice and Licht, Daniel and others},
-  title         = {No Language Left Behind: Scaling Human-Centered Machine Translation},
-  journal       = {arXiv preprint arXiv:2207.04672},
-  year          = {2022}
 }
 ```

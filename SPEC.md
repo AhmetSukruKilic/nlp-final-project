@@ -63,11 +63,14 @@ pytest>=8.0
 |---|---|---|---|---|
 | `dinov2_b` | `facebook/dinov2-base` | `transformers.AutoModel` | `hidden_states[-1][:, 0]` (final-block CLS, **before** final `layernorm`) | 768 |
 | `clip_b16` | `openai/clip-vit-base-patch16` | `transformers.CLIPVisionModel` | `hidden_states[-1][:, 0]` (CLS **before** `post_layernorm`, **no** `visual_projection`) | 768 |
+| `dinov3_h` (**main SSL model**) | `facebook/dinov3-vith16plus-pretrain-lvd1689m` | `transformers.AutoModel` | `hidden_states[-1][:, 0]` | 1280 |
+| `dinov3_l` | `facebook/dinov3-vitl16-pretrain-lvd1689m` | `transformers.AutoModel` | `hidden_states[-1][:, 0]` | 1024 |
+| `untrained_vitb` | random-init `ViTModel` (ViT-B/16 config, seed 0) | `transformers.ViTModel` | `hidden_states[-1][:, 0]` | 768 |
 | `dinov3_b` (optional) | `facebook/dinov3-vitb16-pretrain-lvd1689m` | `transformers.AutoModel` | `hidden_states[-1][:, 0]` | 768 |
 
 Embedding choice follows the paper (arXiv 2610.13252v1): "final transformer block, before the final layer norm", class token, no projection head, no unit normalization before subtraction. Verified in code that `layernorm(hidden_states[-1][:, 0]) == pooler_output` for both models.
 
-DINOv3 is gated on Hugging Face and needs a recent `transformers`. Timebox it to 15 minutes. If it does not load, drop it and say so in the report. CLIP-B alone is the positive control.
+**Model roles (revised after re-reading the paper).** Only the two largest DINOv3 models (H, 7B) show meaning structure in the paper; DINOv3-L is weaker; DINOv3-B, DINOv2-B/L/G and MAE sit at the untrained-ViT level. So DINOv3-H is the main self-supervised model, DINOv3-L a scale reference, DINOv2-B a negative control, CLIP-B a language-supervised reference (not an upper bound), and the untrained ViT-B the baseline. DINOv3-7B is out of scope for local compute. DINOv3 is gated on Hugging Face (accept the license, `hf auth login`). Expected cost: about 10x a ViT-B per image.
 
 Preprocessing: images are rendered at 224×224 and fed **without** the processors' resize/center-crop (DINOv2's processor would resize to 256 and crop away text near edges). Convert to float in [0,1] and normalize per model:
 - DINOv2/DINOv3: mean (0.485, 0.456, 0.406), std (0.229, 0.224, 0.225)

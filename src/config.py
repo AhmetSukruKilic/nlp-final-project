@@ -80,12 +80,30 @@ MODELS: dict[str, ModelSpec] = {
         mean=(0.5, 0.5, 0.5),
         std=(0.5, 0.5, 0.5),
     ),
+    # Paper: DINOv3-B performs at the untrained level; DINOv3-L shows weaker structure; DINOv3-H (and 7B)
+    # organize words by meaning. H is the main self-supervised model here (7B is too slow locally).
     "dinov3_b": ModelSpec(
         key="dinov3_b",
         hf_id="facebook/dinov3-vitb16-pretrain-lvd1689m",
         loader="auto",
         mean=(0.485, 0.456, 0.406),
         std=(0.229, 0.224, 0.225),
+    ),
+    "dinov3_l": ModelSpec(
+        key="dinov3_l",
+        hf_id="facebook/dinov3-vitl16-pretrain-lvd1689m",
+        loader="auto",
+        mean=(0.485, 0.456, 0.406),
+        std=(0.229, 0.224, 0.225),
+        dim=1024,
+    ),
+    "dinov3_h": ModelSpec(
+        key="dinov3_h",
+        hf_id="facebook/dinov3-vith16plus-pretrain-lvd1689m",
+        loader="auto",
+        mean=(0.485, 0.456, 0.406),
+        std=(0.229, 0.224, 0.225),
+        dim=1280,
     ),
 }
 
