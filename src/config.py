@@ -2,12 +2,32 @@
 
 from __future__ import annotations
 
+import os
+import re
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
-RESULTS_DIR = ROOT / "results"
+
+
+def results_user() -> str:
+    """Per-person results folder name: $RESULTS_USER, else `git config user.name`, else $USER.
+    Lowercased, only [a-z0-9_-], so teammates never write into each other's results."""
+    name = os.environ.get("RESULTS_USER", "")
+    if not name:
+        try:
+            name = subprocess.run(
+                ["git", "config", "user.name"], cwd=ROOT, capture_output=True, text=True, check=False
+            ).stdout.strip()
+        except OSError:
+            name = ""
+    name = name or os.environ.get("USER", "") or "unknown"
+    return re.sub(r"[^a-z0-9_-]+", "-", name.lower()).strip("-") or "unknown"
+
+
+RESULTS_DIR = ROOT / "results" / results_user()
 
 PATHS = {
     "backgrounds": DATA_DIR / "backgrounds",
@@ -19,6 +39,7 @@ PATHS = {
     "embeddings": RESULTS_DIR / "embeddings",
     "metrics": RESULTS_DIR / "metrics",
     "figures": RESULTS_DIR / "figures",
+    "logs": RESULTS_DIR / "logs",
 }
 
 IMG_SIZE = 224

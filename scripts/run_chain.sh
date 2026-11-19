@@ -1,12 +1,19 @@
-#!/bin/zsh
-# DINOv3-H en (also re-evaluates en for all models incl. length control), then zh for all, then DINOv3-L.
-cd /Users/AhmetKilic/Workspaces/hku/nlp/project
+#!/usr/bin/env bash
+# Full run in one go: English (all models incl. DINOv3-H), Chinese, then DINOv3-L.
+# Existing embeddings are skipped, so rerunning after an interruption resumes cheaply.
+# Writes to results/<git-user>/ (see src/config.py); logs in results/<git-user>/logs/.
+set -uo pipefail
+cd "$(dirname "$0")/.."
 export PYTHONUNBUFFERED=1
 PY=.venv/bin/python
-echo "[chain] en dinov3_h start $(date)"
-$PY -m scripts.run_all --models dinov2_b clip_b16 untrained_vitb dinov3_h --langs en > results/logs/run_en_dinov3h.log 2>&1 || { echo "[chain] FAILED en dinov3_h"; exit 1; }
-echo "[chain] en dinov3_h done $(date)"
-$PY -m scripts.run_all --models dinov2_b clip_b16 untrained_vitb dinov3_h --langs zh > results/logs/run_zh.log 2>&1 || { echo "[chain] FAILED zh"; exit 1; }
+LOGS=$($PY -c "from src.config import PATHS; print(PATHS['logs'])")
+mkdir -p "$LOGS"
+MAIN="dinov2_b clip_b16 untrained_vitb dinov3_h"
+
+echo "[chain] en start $(date)"
+$PY -m scripts.run_all --models $MAIN --langs en > "$LOGS/run_en.log" 2>&1 || { echo "[chain] FAILED en"; exit 1; }
+echo "[chain] en done $(date)"
+$PY -m scripts.run_all --models $MAIN --langs zh > "$LOGS/run_zh.log" 2>&1 || { echo "[chain] FAILED zh"; exit 1; }
 echo "[chain] zh done $(date)"
-$PY -m scripts.run_all --models dinov2_b clip_b16 untrained_vitb dinov3_h dinov3_l --langs en zh > results/logs/run_dinov3l.log 2>&1 || { echo "[chain] FAILED dinov3_l"; exit 1; }
+$PY -m scripts.run_all --models $MAIN dinov3_l --langs en zh > "$LOGS/run_dinov3l.log" 2>&1 || { echo "[chain] FAILED dinov3_l"; exit 1; }
 echo "[chain] dinov3_l done $(date)"

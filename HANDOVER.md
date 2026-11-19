@@ -25,16 +25,26 @@ DINOv3 is loaded through timm's ungated copies (`vit_huge_plus_patch16_dinov3.lv
 - [x] Visual control: en relations handled, word-length control added, Unihan radicals (117/117)
 - [x] Backgrounds: Imagenette val, 3 text images excluded (see `scripts/prepare_backgrounds.py`)
 - [x] Pilot PASS; tests 15/15
-- [x] English: dinov2_b, clip_b16, untrained_vitb embeddings (`results/embeddings/`, gitignored)
+- [x] English: dinov2_b, clip_b16, untrained_vitb embeddings (gitignored, per user)
+- [x] Team setup: `scripts/setup.sh` (env, fonts, Unihan, backgrounds, model prefetch), per-person
+      results in `results/<git user.name>/` (see README "Working as a team")
 - [x] CONTEXT.md rewritten around DINOv3-H
 
-## Running (started about 17:05 HKT)
-`scripts/run_chain.sh`:
+## Running on Ahmet's machine (started about 17:05 HKT)
+Chain (an earlier copy of `scripts/run_chain.sh`):
 1. `run_all --models dinov2_b clip_b16 untrained_vitb dinov3_h --langs en` (DINOv3-H about 2 h)
 2. same models `--langs zh`
 3. adds `dinov3_l` for en and zh
-Logs: `results/logs/run_en_dinov3h.log`, `run_zh.log`, `run_dinov3l.log`.
-If interrupted, rerun the same commands; existing npz files are skipped.
+It writes through temporary symlinks `results/{embeddings,metrics,figures,logs,pilot}` ->
+`results/ahmetsukrukilic/...`. Remove the symlinks once the chain is done. `metrics/` and
+`figures/` for ahmetsukrukilic are committed only after the chain finishes (earlier numbers used
+an SE that was later fixed). If interrupted: `bash scripts/run_chain.sh` resumes (npz skipped).
+
+## For teammates
+`bash scripts/setup.sh`, then `run_pilot`, then `bash scripts/run_chain.sh`. Same code, vocab and
+background manifest give identical images, so results across machines should match up to
+GPU floating-point noise; that is a useful cross-check. Split the work if compute is short, e.g.
+one person runs `--models dinov3_h --langs zh` while another runs `dinov3_l`.
 
 ## Early English results (centered, 12 bg x 8 settings)
 CLIP-B well above untrained on every relation and category. DINOv2-B at the untrained level on
@@ -43,16 +53,17 @@ matching the paper. Visual control: DINOv2's relation signal disappears after SS
 
 ## Next
 - [ ] Read DINOv3-H en results vs paper (paper: noun purity 0.269, capital top-10 0.60)
-- [ ] Read `results/metrics/visual_control_*_zh.json` (headline: any_relation, cosine, ssim+same_radical)
+- [ ] Read `results/<user>/metrics/visual_control_*_zh.json` (headline: any_relation, cosine, ssim+same_radical)
 - [ ] Plots; optional cross-lingual stretch (SPEC 6.9)
 - [ ] Report: state cut corners from SPEC section 11 honestly
 - [ ] PR into `main` (ask the user first)
 
-## Environment (not committed)
+## Environment (not committed, `scripts/setup.sh` recreates all of it)
 - `.venv` (python3.12) with requirements.txt incl. timm
 - `data/fonts/` Noto Sans/Serif (notofonts) + Noto Sans/Serif SC (noto-cjk SubsetOTF)
 - `data/unihan/Unihan_IRGSources.txt` from unicode.org Unihan.zip
-- Imagenette extracted in the session scratchpad; rerun `prepare_backgrounds.py` if needed
+- `data/backgrounds/bg_*.png` from Imagenette val (exact files in the committed manifest)
+- model weights in `~/.cache/huggingface` (CLIP-B, DINOv2-B, timm DINOv3-L/H)
 
 ## Working rules from the user
 - Always work on a branch; merge to `main` only from branches.

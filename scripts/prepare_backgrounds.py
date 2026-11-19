@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image
 
 from src.backgrounds import IMAGENETTE_CLASSES, prepare_from_imagenette, save_procedural_manifest
-from src.config import DATA_DIR, N_BACKGROUNDS, SEED
+from src.config import DATA_DIR, N_BACKGROUNDS, PATHS, SEED
 
 # found by inspecting results/pilot/backgrounds_sheet.png: Corona bottle label, lettered parachute,
 # printed golf ball
@@ -53,7 +53,7 @@ def main() -> None:
 
     print(f"wrote {len(manifest['files'])} backgrounds from source={manifest['source']} to {out_dir}")
 
-    sheet_path = Path(__file__).resolve().parent.parent / "results" / "pilot" / "backgrounds_sheet.png"
+    sheet_path = PATHS["pilot"] / "backgrounds_sheet.png"
     make_contact_sheet(out_dir, sheet_path)
     print(f"contact sheet written to {sheet_path} - inspect for visible text before proceeding")
 

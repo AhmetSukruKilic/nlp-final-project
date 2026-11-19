@@ -8,4 +8,17 @@ __pycache__/
 data/fonts/
 data/unihan/
 data/backgrounds/*.png
-results/embeddings/
+
+# per-person results live in results/<git-user>/ (see src/config.py results_user):
+# metrics, figures and pilot outputs are committed; embeddings and logs stay local
+results/*/embeddings/
+results/*/logs/
+# legacy top-level paths (temporary symlinks while old runs finish)
+results/embeddings
+results/figures
+results/logs
+results/metrics
+results/pilot
+
+# setup.sh download scratch (archives)
+.downloads/
