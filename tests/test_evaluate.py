@@ -2,7 +2,8 @@ import numpy as np
 import pytest
 
 from src.evaluate import (
-    bootstrap_ci,
+    binomial_se,
+    length_terciles,
     center,
     cosine_matrix,
     permutation_test,
@@ -39,13 +40,30 @@ def test_permutation_pvalue_for_random_embeddings_is_usually_not_significant():
     X = rng.standard_normal((30, 8))
     pairs_idx = np.array([[0, 1], [1, 0]])
 
-    def metric(Xp: np.ndarray) -> float:
-        S = cosine_matrix(Xp)
-        nbrs = topk_neighbors(S, k=5)
-        return float(retrieval_hits(nbrs, pairs_idx).mean())
-
-    p, _ = permutation_test(X, metric, n_perm=200, seed=0)
+    nbrs = topk_neighbors(cosine_matrix(X), k=5)
+    p, _ = permutation_test(nbrs, lambda nb: float(retrieval_hits(nb, pairs_idx).mean()), n_perm=200, seed=0)
     assert p > 0.01  # not a tiny p-value for pure noise
+
+
+def test_label_shuffle_on_neighbor_table_equals_recomputing_from_permuted_vectors():
+    rng = np.random.default_rng(6)
+    X = rng.standard_normal((25, 6))
+    perm = rng.permutation(25)
+    inv = np.empty_like(perm)
+    inv[perm] = np.arange(25)
+    nbrs = topk_neighbors(cosine_matrix(X), k=5)
+    direct = topk_neighbors(cosine_matrix(X[perm]), k=5)
+    assert np.array_equal(np.sort(inv[nbrs[perm]], axis=1), np.sort(direct, axis=1))
+
+
+def test_permutation_stays_within_length_terciles():
+    from src.evaluate import _permute_within
+
+    words = ["a", "bb", "ccc", "dddd", "eeeee", "ffffff"] * 3
+    strata = length_terciles(words)
+    perm = _permute_within(strata, np.random.default_rng(0))
+    assert np.array_equal(strata[perm], strata)
+    assert binomial_se(np.array([1, 0, 1, 0])) == pytest.approx(0.25)
 
 
 def test_purity_perfect_for_clustered_toy_set():

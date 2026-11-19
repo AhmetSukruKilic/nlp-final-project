@@ -23,9 +23,26 @@ VOCAB_PATH = {"en": DATA_DIR / "vocab_en.json", "zh": DATA_DIR / "vocab_zh.json"
 UNIHAN_PATH = DATA_DIR / "unihan" / "Unihan_IRGSources.txt"
 
 
+def add_untrained_comparison(df: pd.DataFrame) -> pd.DataFrame:
+    """Paper criterion: a score is above baseline if it exceeds the untrained ViT-B by more than
+    twice the standard error of the difference, sqrt(se^2 + se_untrained^2)."""
+    df = df.drop(columns=[c for c in ("untrained_score", "untrained_se", "above_untrained") if c in df], errors="ignore")
+    keys = ["lang", "variant", "task_type", "task"]
+    base = df[df["model"] == "untrained_vitb"][keys + ["score", "se"]].rename(
+        columns={"score": "untrained_score", "se": "untrained_se"}
+    )
+    if base.empty:
+        return df
+    out = df.merge(base, on=keys, how="left")
+    se_diff = (out["se"] ** 2 + out["untrained_se"] ** 2) ** 0.5
+    out["above_untrained"] = (out["score"] - out["untrained_score"]) > 2 * se_diff
+    out.loc[out["model"] == "untrained_vitb", "above_untrained"] = pd.NA
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--models", nargs="+", default=["dinov2_b", "clip_b16"])
+    parser.add_argument("--models", nargs="+", default=["dinov2_b", "clip_b16", "untrained_vitb"])
     parser.add_argument("--langs", nargs="+", default=["en", "zh"])
     parser.add_argument("--n-bg", type=int, default=N_BACKGROUNDS)
     parser.add_argument("--force", action="store_true")
@@ -80,6 +97,7 @@ def main() -> None:
         done = set(zip(metrics_df["model"], metrics_df["lang"]))
         old = old[[(m, l) not in done for m, l in zip(old["model"], old["lang"])]]
         metrics_df = pd.concat([old, metrics_df], ignore_index=True)
+    metrics_df = add_untrained_comparison(metrics_df)
     metrics_df.to_csv(metrics_path, index=False)
     print(f"wrote {len(metrics_df)} metric rows to {metrics_path}")
 

@@ -28,8 +28,8 @@ JITTER_PX = 24
 MAX_TEXT_WIDTH = 200
 BBOX_PAD = 4
 K = 10
-N_PERM = 1000
-N_BOOT = 1000
+N_PERM = 2000  # paper: 2,000 permutations per test
+N_SUBSETS = 1000  # paper: purity SE from 1,000 random 80% word subsets
 SEED = 0
 BATCH_SIZE = 64
 
@@ -51,7 +51,7 @@ COLOR_SCHEMES: tuple[tuple[tuple[int, int, int], tuple[int, int, int]], ...] = (
 class ModelSpec:
     key: str
     hf_id: str
-    loader: str  # "auto" -> transformers.AutoModel, "clip_vision" -> CLIPVisionModel
+    loader: str  # "auto" -> AutoModel, "clip_vision" -> CLIPVisionModel, "untrained" -> random-init ViTModel
     mean: tuple[float, float, float]
     std: tuple[float, float, float]
     dim: int = 768
@@ -71,6 +71,14 @@ MODELS: dict[str, ModelSpec] = {
         loader="clip_vision",
         mean=(0.48145466, 0.4578275, 0.40821073),
         std=(0.26862954, 0.26130258, 0.27577711),
+    ),
+    # Paper baseline: ViT-B configuration with one random initialization (seed SEED).
+    "untrained_vitb": ModelSpec(
+        key="untrained_vitb",
+        hf_id="google/vit-base-patch16-224 (config only, random init)",
+        loader="untrained",
+        mean=(0.5, 0.5, 0.5),
+        std=(0.5, 0.5, 0.5),
     ),
     "dinov3_b": ModelSpec(
         key="dinov3_b",

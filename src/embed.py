@@ -12,7 +12,7 @@ from typing import Protocol
 import numpy as np
 import torch
 
-from src.config import BATCH_SIZE, MODELS, ModelSpec, RenderSetting
+from src.config import BATCH_SIZE, MODELS, SEED, ModelSpec, RenderSetting
 from src.render import render_pair
 from src.vocab import Vocab
 
@@ -41,9 +41,14 @@ class _HFEncoder:
         self._mean = torch.tensor(spec.mean, dtype=torch.float32, device=device).view(1, 3, 1, 1)
         self._std = torch.tensor(spec.std, dtype=torch.float32, device=device).view(1, 3, 1, 1)
 
-        from transformers import AutoModel, CLIPVisionModel
+        from transformers import AutoModel, CLIPVisionModel, ViTConfig, ViTModel
 
-        if spec.loader == "clip_vision":
+        if spec.loader == "untrained":
+            torch.manual_seed(SEED)
+            cfg = ViTConfig(image_size=224, patch_size=16, hidden_size=768, num_hidden_layers=12,
+                            num_attention_heads=12, intermediate_size=3072)
+            self._model = ViTModel(cfg, add_pooling_layer=False)
+        elif spec.loader == "clip_vision":
             self._model = CLIPVisionModel.from_pretrained(spec.hf_id)
         else:
             self._model = AutoModel.from_pretrained(spec.hf_id)

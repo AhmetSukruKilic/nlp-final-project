@@ -1,14 +1,14 @@
-"""Centering, retrieval, purity, permutation and bootstrap metrics. See SPEC.md section 6.6."""
+"""Centering, retrieval, purity, length-stratified permutation tests and standard errors. See SPEC.md section 6.6."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from src.config import K, N_BOOT, N_PERM, SEED
+from src.config import K, N_PERM, N_SUBSETS, SEED
 from src.vocab import Vocab
 
 
@@ -55,35 +55,67 @@ def intrusion_scores(nbrs: np.ndarray, query_idx: np.ndarray, target_idx: np.nda
     return scores
 
 
+def length_terciles(words: Sequence[str]) -> np.ndarray:
+    """Word-length tercile (0,1,2) of each word, length in characters, cut points at the 1/3 and 2/3
+    quantiles of the vocabulary's lengths. Ties stay together, so a tercile can be larger or empty
+    (all zh characters have length 1 and fall in one stratum)."""
+    lengths = np.array([len(w) for w in words], dtype=np.float64)
+    cuts = np.quantile(lengths, [1 / 3, 2 / 3])
+    return np.searchsorted(cuts, lengths, side="left").astype(np.int64)
+
+
+def _permute_within(strata: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+    perm = np.arange(len(strata))
+    for g in np.unique(strata):
+        idx = np.flatnonzero(strata == g)
+        perm[idx] = idx[rng.permutation(len(idx))]
+    return perm
+
+
 def permutation_test(
-    X: np.ndarray,
+    nbrs: np.ndarray,
     metric: Callable[[np.ndarray], float],
+    strata: np.ndarray | None = None,
     n_perm: int = N_PERM,
     seed: int = SEED,
 ) -> tuple[float, float]:
-    """Permute rows of X (reassign direction vectors to words), recompute metric. Returns (p, null_mean)."""
+    """Paper protocol: keep the vectors fixed and shuffle word labels within word-length terciles
+    (`strata`), recompute the metric, one-sided p = (1 + #{null >= obs}) / (1 + n_perm).
+
+    Shuffling labels is done on the neighbor table: if word i now carries the vector of word perm[i],
+    its neighbors are the words now carrying the vectors in nbrs[perm[i]], i.e. inv[nbrs[perm[i]]].
+    Returns (p, null_mean)."""
+    n = nbrs.shape[0]
+    strata = np.zeros(n, dtype=np.int64) if strata is None else strata
     rng = np.random.default_rng(seed)
-    obs = metric(X)
-    n = X.shape[0]
-    null_scores = np.empty(n_perm, dtype=np.float64)
+    obs = metric(nbrs)
+    null = np.empty(n_perm, dtype=np.float64)
     for i in range(n_perm):
-        perm = rng.permutation(n)
-        null_scores[i] = metric(X[perm])
-    p = (1 + np.sum(null_scores >= obs)) / (1 + n_perm)
-    return float(p), float(null_scores.mean())
+        perm = _permute_within(strata, rng)
+        inv = np.empty_like(perm)
+        inv[perm] = np.arange(n)
+        null[i] = metric(inv[nbrs[perm]])
+    p = (1 + np.sum(null >= obs - 1e-12)) / (1 + n_perm)
+    return float(p), float(null.mean())
 
 
-def bootstrap_ci(scores: np.ndarray, n_boot: int = N_BOOT, seed: int = SEED) -> tuple[float, float]:
-    rng = np.random.default_rng(seed)
-    n = len(scores)
+def binomial_se(hits: np.ndarray) -> float:
+    """Paper: binomial standard error for top-10 accuracy."""
+    n = len(hits)
     if n == 0:
-        return (float("nan"), float("nan"))
-    means = np.empty(n_boot, dtype=np.float64)
-    for i in range(n_boot):
-        sample = rng.integers(0, n, size=n)
-        means[i] = scores[sample].mean()
-    lo, hi = np.percentile(means, [2.5, 97.5])
-    return float(lo), float(hi)
+        return float("nan")
+    p = float(np.mean(hits))
+    return float(np.sqrt(p * (1 - p) / n))
+
+
+def subset_se(score_fn: Callable[[np.ndarray], float], n_items: int, n_sub: int = N_SUBSETS,
+              frac: float = 0.8, seed: int = SEED) -> float:
+    """Paper: standard error for purity from scores recomputed on random 80% subsets of the words
+    (reported here as the std of the subset scores)."""
+    rng = np.random.default_rng(seed)
+    m = max(1, int(round(frac * n_items)))
+    vals = np.array([score_fn(np.sort(rng.choice(n_items, size=m, replace=False))) for _ in range(n_sub)])
+    return float(vals.std(ddof=1))
 
 
 def _variant_matrix(direction: np.ndarray, word_mean: np.ndarray, variant: str) -> np.ndarray:
@@ -104,120 +136,60 @@ def _directed_pairs(pairs: list[tuple[str, str]], index: dict[str, int]) -> np.n
     return np.array(out, dtype=np.int64)
 
 
-def evaluate(emb_path: Path, vocab: Vocab, variant: str) -> pd.DataFrame:
+def _row(variant, task_type, task, n, score, chance, null_mean, p, se) -> dict:
+    return dict(variant=variant, task_type=task_type, task=task, n=n, score=score,
+                chance_analytic=chance, chance_perm=null_mean, p_perm=p, se=se)
+
+
+def evaluate(emb_path: Path, vocab: Vocab, variant: str, n_perm: int = N_PERM) -> pd.DataFrame:
+    """Metrics per SPEC 6.6 with the paper's statistics: label shuffles within word-length terciles
+    (2,000 permutations, one-sided, uncorrected), binomial SE for retrieval, 80%-subset SE for
+    purity and intrusion. Retrieval also gets the length-stratified shuffle (the paper judges
+    retrieval against the untrained ViT-B instead; both are reported)."""
     data = np.load(emb_path)
     words = list(data["words"])
     assert words == list(vocab.words), "embedding word order does not match vocab canonical order"
 
     X = _variant_matrix(data["direction"], data["word_mean"], variant)
-    S = cosine_matrix(X)
-    nbrs = topk_neighbors(S, k=K)
+    nbrs = topk_neighbors(cosine_matrix(X), k=K)
+    strata = length_terciles(words)
     index = vocab.index()
     n = len(words)
-
     rows = []
+
+    def perm(metric):
+        return permutation_test(nbrs, metric, strata=strata, n_perm=n_perm)
 
     for relation, pairs in vocab.pairs.items():
         pairs_idx = _directed_pairs(list(pairs), index)
         hits = retrieval_hits(nbrs, pairs_idx)
-        chance = K / (n - 1)
-        p_perm, null_mean = permutation_test(X, lambda Xp: float(retrieval_hits(topk_neighbors(cosine_matrix(Xp), K), pairs_idx).mean()))
-        ci_lo, ci_hi = bootstrap_ci(hits.astype(np.float64))
-        rows.append(
-            dict(
-                variant=variant,
-                task_type="retrieval",
-                task=relation,
-                n=len(hits),
-                score=float(hits.mean()),
-                chance_analytic=chance,
-                chance_perm=null_mean,
-                p_perm=p_perm,
-                ci_low=ci_lo,
-                ci_high=ci_hi,
-            )
-        )
+        p_perm, null_mean = perm(lambda nb: float(retrieval_hits(nb, pairs_idx).mean()))
+        rows.append(_row(variant, "retrieval", relation, len(hits), float(hits.mean()), K / (n - 1),
+                         null_mean, p_perm, binomial_se(hits)))
+
+    def purity_rows(task_type, task, members_idx, target_idx=None):
+        target = members_idx if target_idx is None else target_idx
+        scores = intrusion_scores(nbrs, members_idx, target)
+        chance = (len(target) - (1 if target_idx is None else 0)) / (n - 1)
+        p_perm, null_mean = perm(lambda nb: float(intrusion_scores(nb, members_idx, target).mean()))
+        se = subset_se(lambda sub: float(scores[sub].mean()), len(members_idx))
+        rows.append(_row(variant, task_type, task, len(members_idx), float(scores.mean()), chance,
+                         null_mean, p_perm, se))
 
     for cat_name, members in vocab.categories.items():
-        members_idx = np.array([index[w] for w in members], dtype=np.int64)
-        scores = purity_scores(nbrs, members_idx)
-        chance = (len(members) - 1) / (n - 1)
-        p_perm, null_mean = permutation_test(X, lambda Xp: float(purity_scores(topk_neighbors(cosine_matrix(Xp), K), members_idx).mean()))
-        ci_lo, ci_hi = bootstrap_ci(scores)
-        rows.append(
-            dict(
-                variant=variant,
-                task_type="purity",
-                task=cat_name,
-                n=len(members_idx),
-                score=float(scores.mean()),
-                chance_analytic=chance,
-                chance_perm=null_mean,
-                p_perm=p_perm,
-                ci_low=ci_lo,
-                ci_high=ci_hi,
-            )
-        )
+        purity_rows("purity", cat_name, np.array([index[w] for w in members], dtype=np.int64))
 
     if vocab.pseudowords:
         pseudo_idx = np.array([index[w] for w in vocab.pseudowords], dtype=np.int64)
-        real_idx = np.array([i for i in range(n) if i not in set(pseudo_idx.tolist())], dtype=np.int64)
-        intr = intrusion_scores(nbrs, real_idx, pseudo_idx)
-        chance = len(pseudo_idx) / (n - 1)
-        ci_lo, ci_hi = bootstrap_ci(intr)
-        rows.append(
-            dict(
-                variant=variant,
-                task_type="pseudo_intrusion",
-                task="pseudowords",
-                n=len(real_idx),
-                score=float(intr.mean()),
-                chance_analytic=chance,
-                chance_perm=float("nan"),
-                p_perm=float("nan"),
-                ci_low=ci_lo,
-                ci_high=ci_hi,
-            )
-        )
-        pseudo_purity = purity_scores(nbrs, pseudo_idx)
-        chance_pp = (len(pseudo_idx) - 1) / (n - 1)
-        ci_lo2, ci_hi2 = bootstrap_ci(pseudo_purity)
-        rows.append(
-            dict(
-                variant=variant,
-                task_type="purity",
-                task="pseudowords",
-                n=len(pseudo_idx),
-                score=float(pseudo_purity.mean()),
-                chance_analytic=chance_pp,
-                chance_perm=float("nan"),
-                p_perm=float("nan"),
-                ci_low=ci_lo2,
-                ci_high=ci_hi2,
-            )
-        )
+        pseudo_set = set(pseudo_idx.tolist())
+        real_idx = np.array([i for i in range(n) if i not in pseudo_set], dtype=np.int64)
+        purity_rows("pseudo_intrusion", "pseudowords", real_idx, pseudo_idx)
+        purity_rows("purity", "pseudowords", pseudo_idx)
 
     for cat_name, decoy_members in vocab.decoys.items():
-        members = vocab.categories[cat_name]
-        members_idx = np.array([index[w] for w in members], dtype=np.int64)
+        members_idx = np.array([index[w] for w in vocab.categories[cat_name]], dtype=np.int64)
         decoy_idx = np.array([index[w] for w in decoy_members], dtype=np.int64)
-        intr = intrusion_scores(nbrs, members_idx, decoy_idx)
-        chance = len(decoy_idx) / (n - 1)
-        ci_lo, ci_hi = bootstrap_ci(intr)
-        rows.append(
-            dict(
-                variant=variant,
-                task_type="decoy_intrusion",
-                task=cat_name,
-                n=len(members_idx),
-                score=float(intr.mean()),
-                chance_analytic=chance,
-                chance_perm=float("nan"),
-                p_perm=float("nan"),
-                ci_low=ci_lo,
-                ci_high=ci_hi,
-            )
-        )
+        purity_rows("decoy_intrusion", cat_name, members_idx, decoy_idx)
 
     df = pd.DataFrame(rows)
     df.insert(0, "lang", vocab.lang)
@@ -229,8 +201,7 @@ def dump_neighbors(emb_path: Path, vocab: Vocab, out_path: Path, variant: str = 
 
     data = np.load(emb_path)
     X = _variant_matrix(data["direction"], data["word_mean"], variant)
-    S = cosine_matrix(X)
-    nbrs = topk_neighbors(S, k=K)
+    nbrs = topk_neighbors(cosine_matrix(X), k=K)
     words = vocab.words
     out = {words[i]: [words[j] for j in nbrs[i]] for i in range(len(words))}
     Path(out_path).write_text(json.dumps(out, ensure_ascii=False, indent=2))

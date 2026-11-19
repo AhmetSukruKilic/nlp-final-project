@@ -28,7 +28,7 @@ nlp-final-project/
     backgrounds.py          load/prepare backgrounds
     render.py               word image, control image, clean bitmap
     embed.py                model loading, batched embedding, direction vectors
-    evaluate.py             centering, kNN, retrieval, purity, permutation/bootstrap
+    evaluate.py             centering, kNN, retrieval, purity, permutation, standard errors
     chinese_visual_control.py   SSIM, radicals, partial correlation (works for en too)
     plots.py                bar charts
   scripts/
@@ -163,7 +163,7 @@ The unit is the **character (字)**, deliberately. Multi-character words are out
 All functions are pure (return new arrays; no in-place mutation of inputs). Invalid inputs raise `ValueError` with a clear message.
 
 ### 6.1 `src/config.py`
-Constants: `IMG_SIZE=224`, `N_BACKGROUNDS=12`, `FONTS: dict[str, tuple[str, str]]`, `FONT_SIZES={"en": (36, 52), "zh": (48, 72)}`, `COLOR_SCHEMES=(((255,255,255),(0,0,0)), ((0,0,0),(255,255,255)))`, `STROKE_WIDTH=2`, `JITTER_PX=24`, `MAX_TEXT_WIDTH=200`, `BBOX_PAD=4`, `K=10`, `N_PERM=1000`, `N_BOOT=1000`, `SEED=0`, `BATCH_SIZE=64`, `MODELS: dict[str, ModelSpec]` (hf_id, loader name, mean, std), `PATHS` (data/results dirs via `pathlib`).
+Constants: `IMG_SIZE=224`, `N_BACKGROUNDS=12`, `FONTS: dict[str, tuple[str, str]]`, `FONT_SIZES={"en": (36, 52), "zh": (48, 72)}`, `COLOR_SCHEMES=(((255,255,255),(0,0,0)), ((0,0,0),(255,255,255)))`, `STROKE_WIDTH=2`, `JITTER_PX=24`, `MAX_TEXT_WIDTH=200`, `BBOX_PAD=4`, `K=10`, `N_PERM=2000`, `N_SUBSETS=1000`, `SEED=0`, `BATCH_SIZE=64`, `MODELS: dict[str, ModelSpec]` (hf_id, loader name, mean, std), `PATHS` (data/results dirs via `pathlib`).
 
 ```python
 @dataclass(frozen=True)
@@ -265,8 +265,10 @@ NN_k(w) = the k words v ≠ w in V with highest cos(c_w, c_v)    (k = 10; ties b
   `purity_c = (1/|M_c|) Σ_{w∈M_c} |{v ∈ NN_10(w) : v ∈ M_c}| / 10`, chance `= (|M_c| - 1) / (|V| - 1)`.
 - **Pseudoword intrusion** (en): over all real words w, mean fraction of NN_10(w) that are pseudowords; chance = 20/(|V|-1). **Pseudoword purity:** purity with c = pseudowords.
 - **Decoy intrusion** (zh): for category c with decoys D_c, `intr_c = (1/|M_c|) Σ_{w∈M_c} |NN_10(w) ∩ D_c| / 10`, chance `= |D_c| / (|V| - 1)`.
-- **Permutation p-value** (every metric): permute the rows of the centered direction matrix (reassign vectors to words) `N_PERM=1000` times with `SEED`, recompute the metric, `p = (1 + #{null ≥ obs}) / (1 + N_PERM)`. Also report the null mean as the empirical chance.
-- **95% CI:** percentile bootstrap over queries (retrieval) or member words (purity), `N_BOOT=1000`.
+- **Permutation p-value** (every metric), following the paper's appendix: keep the vectors fixed and "shuffle category labels within word-length terciles", `N_PERM = 2000` permutations, seed `SEED`, one-sided `p = (1 + #{null >= obs}) / (1 + N_PERM)`, reported uncorrected. Terciles: word length in characters, cut at the 1/3 and 2/3 quantiles over V (en: <=4, 5, >=6 letters; zh: one stratum, all length 1). Implemented as a relabeling of the fixed neighbor table. The null mean is reported as the empirical chance. The paper does not permutation-test partner retrieval; we add the same length-stratified shuffle for it.
+- **Standard errors** (paper): binomial `sqrt(p(1-p)/n)` for top-10 retrieval; for purity and intrusion, the std of the score over `N_SUBSETS = 1000` random 80% subsets of the member words. Replaces the bootstrap CI.
+- **Untrained baseline** (paper): `untrained_vitb`, a randomly initialized ViT-B/16 (one seed). A value counts as above baseline when it exceeds the untrained score by more than 2 x the SE of the difference, `sqrt(se_model^2 + se_untrained^2)`.
+- **Not reproduced:** Holm correction (the paper applies it only to within-item sign tests across 14 models) and the synonym-vs-antonym sign test (needs matched triples our vocab lacks).
 
 **Variants** (all computed, `centered` is the headline):
 - `centered`: c_w
@@ -280,17 +282,19 @@ def topk_neighbors(S: np.ndarray, k: int = K) -> np.ndarray        # (N,k) int64
 def retrieval_hits(nbrs: np.ndarray, pairs_idx: np.ndarray) -> np.ndarray   # pairs (P,2) -> hits (2P,) bool
 def purity_scores(nbrs: np.ndarray, members_idx: np.ndarray) -> np.ndarray  # (|M|,) float
 def intrusion_scores(nbrs: np.ndarray, query_idx: np.ndarray, target_idx: np.ndarray) -> np.ndarray
-def permutation_test(X: np.ndarray, metric: Callable[[np.ndarray], float],
+def permutation_test(nbrs: np.ndarray, metric: Callable[[np.ndarray], float], strata: np.ndarray | None = None,
                      n_perm: int = N_PERM, seed: int = SEED) -> tuple[float, float]  # (p, null_mean)
-def bootstrap_ci(scores: np.ndarray, n_boot: int = N_BOOT, seed: int = SEED) -> tuple[float, float]
+def length_terciles(words: Sequence[str]) -> np.ndarray
+def binomial_se(hits: np.ndarray) -> float
+def subset_se(score_fn, n_items: int, n_sub: int = N_SUBSETS, frac: float = 0.8, seed: int = SEED) -> float
 def evaluate(emb_path: Path, vocab: Vocab, variant: str) -> pd.DataFrame
 def dump_neighbors(emb_path: Path, vocab: Vocab, out_path: Path, variant: str = "centered") -> None
 ```
 
 `results/metrics/metrics.csv` (one row per model × lang × variant × task, appended):
 ```
-model,lang,variant,task_type,task,n,score,chance_analytic,chance_perm,p_perm,ci_low,ci_high
-dinov2_b,en,centered,retrieval,synonym,60,0.067,0.0379,0.0381,0.21,0.017,0.133
+model,lang,variant,task_type,task,n,score,chance_analytic,chance_perm,p_perm,se
+dinov2_b,en,centered,retrieval,synonym,60,0.067,0.0379,0.0381,0.21,0.032
 ```
 `task_type ∈ {retrieval, purity, pseudo_intrusion, decoy_intrusion, translation}`; `n` = number of queries or member words.
 
@@ -344,7 +348,7 @@ Only if everything above is done. Use the same model; centering is done within e
 
 - `scripts/prepare_backgrounds.py --source {imagenette,procedural} [--imagenette-dir PATH]`: writes `data/backgrounds/` and the contact sheet.
 - `scripts/run_pilot.py`: see §8.
-- `scripts/run_all.py --models dinov2_b clip_b16 [dinov3_b] --langs en zh [--n-bg 12]`: compute_directions -> save npz -> `evaluate` for 3 variants -> `run_visual_control` (zh, en) -> plots. It is idempotent: it skips a model/lang whose npz already exists unless `--force`.
+- `scripts/run_all.py --models dinov2_b clip_b16 untrained_vitb [dinov3_b] --langs en zh [--n-bg 12]`: compute_directions -> save npz -> `evaluate` for 3 variants -> `run_visual_control` (zh, en) -> plots. `metrics.csv` gains `untrained_score`, `untrained_se`, `above_untrained` when `untrained_vitb` has been run. It is idempotent: it skips a model/lang whose npz already exists unless `--force`.
 
 ## 8. Pilot (run first, before anything else)
 
@@ -388,8 +392,6 @@ Run with `pytest -q`. Model loading is not unit-tested (the pilot covers it).
 - **Backgrounds.** Imagenette subset with manual text screening, not the paper's OCR-filtered ImageNet val. The procedural fallback, if used, is a further deviation.
 - **Control image.** Implemented from the paper's description; details may differ from the released code. The paper replaces the letters' opacity mask with a phase-randomized texture inside the bounding box; we phase-randomize the whole padded bbox patch (background + glyphs) and re-match mean color after clipping.
 - **Rendering scale.** The paper renders 256x256 (resized/cropped to 224) with font sizes 13/20/28 px and 6 fonts x 4 vertical bands; we render 224x224 directly with larger sizes (en 36/52, zh 48/72) and 2 fonts, centered with jitter.
-- **Permutation null.** The paper permutes within word-length terciles (2,000 permutations, Holm correction); we use plain row permutation with 1,000 permutations and no multiple-comparison correction.
-- **No untrained ViT-B baseline.** The paper compares against a randomly initialized ViT-B; we compare against analytic and permutation chance only.
 - **Chinese.** Single characters only (no multi-character words), Simplified only, no pseudo-characters. Synonym/antonym pairs and categories are hand-curated by the student, not taken from a published benchmark. The radical control uses Unihan's dictionary radical, which may differ from the visually salient component (e.g. 肝 is radical 130 肉 while 服 is 74 月, though both look like 月). SSIM is the primary visual control for this reason.
 - **No WordSim-353, Google Analogy, or Chinese WordSim-240 evaluation**, and no vector-arithmetic analogies. These were in the original proposal but are not the paper's protocol.
 - **No finetuning, no text encoders, no LLM/VLM hidden-state comparison** (the instructor's VLM suggestion is noted as future work).
