@@ -220,22 +220,27 @@ def run_visual_control(
     x_defs = ["any_relation", "synonym", "antonym", "same_category"]
     x_defs += [rel for rel in vocab.pairs if rel not in x_defs]  # en: singular_plural, country_capital, one_edit
 
-    control_sets: list[list[str]] = [[]]
-    control_sets.append(["ssim"])
+    # Length control (en): negative absolute length difference, so larger = more similar. The paper
+    # controls for word length in all its permutation tests; SSIM alone does not capture length.
+    lengths = np.array([len(w) for w in words], dtype=np.float64)
+    Mlength = -np.abs(lengths[:, None] - lengths[None, :]) if lengths.min() < lengths.max() else None
+
+    available = {"ssim": Ssim}
+    if Mlength is not None:
+        available["length"] = Mlength
     if Mradical is not None:
-        control_sets.append(["same_radical"])
-        control_sets.append(["ssim", "same_radical"])
+        available["same_radical"] = Mradical
+    # none, each control alone, and all controls together (the headline row)
+    control_sets: list[list[str]] = [[]] + [[k] for k in available]
+    if len(available) > 1:
+        control_sets.append(list(available))
 
     rows = []
     for x_def in x_defs:
         Xm = relation_matrix(vocab, words, x_def)
         for y_def, Ym in (("cosine", cos_full), ("mutual_top10", mutual_top10)):
             for controls in control_sets:
-                Zms = []
-                if "ssim" in controls:
-                    Zms.append(Ssim)
-                if "same_radical" in controls:
-                    Zms.append(Mradical)
+                Zms = [available[c] for c in controls]
 
                 iu = np.triu_indices(n, k=1)
                 mask = Xm[iu] != -1

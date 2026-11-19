@@ -334,7 +334,9 @@ Output `results/metrics/visual_control_{model}_{lang}.json`:
            "r_xy": 0.0, "r_xz": 0.0, "r_yz": 0.0, "r_xy_given_z": 0.0, "p_perm": 0.0}, ...]}
 ```
 Rows: every combination of x_def (4) × y_def (2) × controls ∈ {[], [ssim], [same_radical], [ssim, same_radical]}. For en, x_def adds `singular_plural`, `country_capital`, `one_edit` and controls drop `same_radical`.
-**Headline row:** `x_def=any_relation, y_def=cosine, controls=[ssim, same_radical]`. Also always quote r_yz (how much each model's geometry tracks pure visual form).
+**Length control (en).** `length`: Z = -|len_i - len_j| in characters (added after the first English run showed an untrained-ViT category signal surviving SSIM; the paper controls for word length in all its permutation tests). Constant for zh, so skipped there. Control sets are: none, each control alone, all controls together.
+
+**Headline row:** `x_def=any_relation, y_def=cosine`, all controls (zh: `[ssim, same_radical]`; en: `[ssim, length]`). Also always quote r_yz (how much each model's geometry tracks pure visual form).
 
 **Interpretation rule (fixed in advance).** If r_xy is significant but r_xy·z falls to non-significance, the model's apparent semantics is explained by form. If r_xy·z stays significant, the model encodes meaning beyond the measured form. Expectation (not a requirement): DINOv2 shows larger r_yz and decoy intrusion than CLIP.
 
