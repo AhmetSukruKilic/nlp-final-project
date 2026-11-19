@@ -1,0 +1,101 @@
+"""Constants shared across the pipeline. See SPEC.md section 6.1."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DATA_DIR = ROOT / "data"
+RESULTS_DIR = ROOT / "results"
+
+PATHS = {
+    "backgrounds": DATA_DIR / "backgrounds",
+    "fonts": DATA_DIR / "fonts",
+    "unihan": DATA_DIR / "unihan" / "Unihan_IRGSources.txt",
+    "vocab_en": DATA_DIR / "vocab_en.json",
+    "vocab_zh": DATA_DIR / "vocab_zh.json",
+    "pilot": RESULTS_DIR / "pilot",
+    "embeddings": RESULTS_DIR / "embeddings",
+    "metrics": RESULTS_DIR / "metrics",
+    "figures": RESULTS_DIR / "figures",
+}
+
+IMG_SIZE = 224
+N_BACKGROUNDS = 12
+STROKE_WIDTH = 2
+JITTER_PX = 24
+MAX_TEXT_WIDTH = 200
+BBOX_PAD = 4
+K = 10
+N_PERM = 1000
+N_BOOT = 1000
+SEED = 0
+BATCH_SIZE = 64
+
+FONTS: dict[str, tuple[Path, Path]] = {
+    # lang -> (sans path, serif path)
+    "en": (PATHS["fonts"] / "NotoSans-Regular.ttf", PATHS["fonts"] / "NotoSerif-Regular.ttf"),
+    "zh": (PATHS["fonts"] / "NotoSansSC-Regular.otf", PATHS["fonts"] / "NotoSerifSC-Regular.otf"),
+}
+
+FONT_SIZES: dict[str, tuple[int, int]] = {"en": (36, 52), "zh": (48, 72)}
+
+COLOR_SCHEMES: tuple[tuple[tuple[int, int, int], tuple[int, int, int]], ...] = (
+    ((255, 255, 255), (0, 0, 0)),
+    ((0, 0, 0), (255, 255, 255)),
+)
+
+
+@dataclass(frozen=True)
+class ModelSpec:
+    key: str
+    hf_id: str
+    loader: str  # "auto" -> transformers.AutoModel, "clip_vision" -> CLIPVisionModel
+    mean: tuple[float, float, float]
+    std: tuple[float, float, float]
+
+
+MODELS: dict[str, ModelSpec] = {
+    "dinov2_b": ModelSpec(
+        key="dinov2_b",
+        hf_id="facebook/dinov2-base",
+        loader="auto",
+        mean=(0.485, 0.456, 0.406),
+        std=(0.229, 0.224, 0.225),
+    ),
+    "clip_b16": ModelSpec(
+        key="clip_b16",
+        hf_id="openai/clip-vit-base-patch16",
+        loader="clip_vision",
+        mean=(0.48145466, 0.4578275, 0.40821073),
+        std=(0.26862954, 0.26130258, 0.27577711),
+    ),
+    "dinov3_b": ModelSpec(
+        key="dinov3_b",
+        hf_id="facebook/dinov3-vitb16-pretrain-lvd1689m",
+        loader="auto",
+        mean=(0.485, 0.456, 0.406),
+        std=(0.229, 0.224, 0.225),
+    ),
+}
+
+
+@dataclass(frozen=True)
+class RenderSetting:
+    font_path: Path
+    font_size: int
+    fill: tuple[int, int, int]
+    stroke: tuple[int, int, int]
+
+
+def settings_for(lang: str) -> list[RenderSetting]:
+    """8 settings per language, order: font > size > color."""
+    sans, serif = FONTS[lang]
+    sizes = FONT_SIZES[lang]
+    out: list[RenderSetting] = []
+    for font_path in (sans, serif):
+        for size in sizes:
+            for fill, stroke in COLOR_SCHEMES:
+                out.append(RenderSetting(font_path=font_path, font_size=size, fill=fill, stroke=stroke))
+    return out

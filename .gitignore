@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+
+# large or regenerable assets (see HANDOVER.md for how to recreate)
+data/fonts/
+data/unihan/
+data/backgrounds/*.png
+results/embeddings/

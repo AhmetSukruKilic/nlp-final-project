@@ -1,0 +1,90 @@
+"""Full pipeline: compute directions -> save npz -> evaluate -> visual control -> plots.
+
+Idempotent: skips a model/lang whose npz already exists unless --force.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+import pandas as pd
+
+from src.backgrounds import load_backgrounds
+from src.config import DATA_DIR, N_BACKGROUNDS, RESULTS_DIR, settings_for
+from src.chinese_visual_control import run_visual_control
+from src.embed import run_and_save
+from src.evaluate import dump_neighbors, evaluate
+from src.plots import plot_retrieval, plot_visual_control
+from src.vocab import load_vocab
+
+VOCAB_PATH = {"en": DATA_DIR / "vocab_en.json", "zh": DATA_DIR / "vocab_zh.json"}
+UNIHAN_PATH = DATA_DIR / "unihan" / "Unihan_IRGSources.txt"
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--models", nargs="+", default=["dinov2_b", "clip_b16"])
+    parser.add_argument("--langs", nargs="+", default=["en", "zh"])
+    parser.add_argument("--n-bg", type=int, default=N_BACKGROUNDS)
+    parser.add_argument("--force", action="store_true")
+    args = parser.parse_args()
+
+    emb_dir = RESULTS_DIR / "embeddings"
+    metrics_dir = RESULTS_DIR / "metrics"
+    figures_dir = RESULTS_DIR / "figures"
+    emb_dir.mkdir(parents=True, exist_ok=True)
+    metrics_dir.mkdir(parents=True, exist_ok=True)
+    figures_dir.mkdir(parents=True, exist_ok=True)
+
+    backgrounds = load_backgrounds(DATA_DIR / "backgrounds", n=args.n_bg)
+    manifest = json.loads((DATA_DIR / "backgrounds" / "manifest.json").read_text())
+    background_source = manifest["source"]
+
+    all_metrics = []
+
+    for lang in args.langs:
+        vocab = load_vocab(VOCAB_PATH[lang])
+        settings = settings_for(lang)
+
+        for model_key in args.models:
+            emb_path = emb_dir / f"{model_key}_{lang}.npz"
+            if emb_path.exists() and not args.force:
+                print(f"skip (exists): {emb_path}")
+            else:
+                print(f"computing directions: model={model_key} lang={lang} n_bg={args.n_bg}")
+                info = run_and_save(model_key, vocab, backgrounds, settings, emb_path, background_source)
+                print(f"  done in {info['seconds']:.1f}s on {info['device']}")
+
+            for variant in ("centered", "uncentered", "no_control"):
+                df = evaluate(emb_path, vocab, variant)
+                df.insert(0, "model", model_key)
+                all_metrics.append(df)
+
+            dump_neighbors(emb_path, vocab, metrics_dir / f"neighbors_{model_key}_{lang}.json")
+
+        if lang in ("zh", "en"):
+            for model_key in args.models:
+                emb_path = emb_dir / f"{model_key}_{lang}.npz"
+                unihan = UNIHAN_PATH if UNIHAN_PATH.exists() else None
+                out_path = metrics_dir / f"visual_control_{model_key}_{lang}.json"
+                result = run_visual_control(emb_path, vocab, out_path, unihan)
+                plot_visual_control(result["rows"], figures_dir / f"visual_control_{model_key}_{lang}.png")
+
+    metrics_df = pd.concat(all_metrics, ignore_index=True)
+    metrics_path = metrics_dir / "metrics.csv"
+    metrics_df.to_csv(metrics_path, index=False)
+    print(f"wrote {len(metrics_df)} metric rows to {metrics_path}")
+
+    centered = metrics_df[metrics_df["variant"] == "centered"]
+    for lang in args.langs:
+        sub = centered[centered["lang"] == lang]
+        if not sub.empty:
+            plot_retrieval(sub, figures_dir / f"retrieval_{lang}.png")
+
+    print("done.")
+
+
+if __name__ == "__main__":
+    main()

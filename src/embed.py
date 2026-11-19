@@ -1,0 +1,181 @@
+"""Model loading and batched word-direction computation. See SPEC.md section 6.5."""
+
+from __future__ import annotations
+
+import json
+import time
+import zlib
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Protocol
+
+import numpy as np
+import torch
+
+from src.config import BATCH_SIZE, MODELS, ModelSpec, RenderSetting
+from src.render import render_pair
+from src.vocab import Vocab
+
+
+class Encoder(Protocol):
+    key: str
+    dim: int
+
+    def __call__(self, images: np.ndarray) -> np.ndarray: ...  # (B,224,224,3) uint8 -> (B,D) float32
+
+
+def pick_device() -> str:
+    if torch.backends.mps.is_available():
+        return "mps"
+    if torch.cuda.is_available():
+        return "cuda"
+    return "cpu"
+
+
+class _HFEncoder:
+    def __init__(self, spec: ModelSpec, device: str):
+        self.key = spec.key
+        self.dim = spec.dim
+        self._spec = spec
+        self._device = device
+        self._mean = torch.tensor(spec.mean, dtype=torch.float32, device=device).view(1, 3, 1, 1)
+        self._std = torch.tensor(spec.std, dtype=torch.float32, device=device).view(1, 3, 1, 1)
+
+        from transformers import AutoModel, CLIPVisionModel
+
+        if spec.loader == "clip_vision":
+            self._model = CLIPVisionModel.from_pretrained(spec.hf_id)
+        else:
+            self._model = AutoModel.from_pretrained(spec.hf_id)
+        self._model.eval().to(device)
+
+    @torch.no_grad()
+    def __call__(self, images: np.ndarray) -> np.ndarray:
+        x = torch.from_numpy(images).to(self._device).float() / 255.0  # (B,H,W,3)
+        x = x.permute(0, 3, 1, 2)  # (B,3,H,W)
+        x = (x - self._mean) / self._std
+        out = self._model(pixel_values=x)
+        pooled = out.pooler_output  # (B, D)
+        return pooled.cpu().numpy().astype(np.float32)
+
+
+def load_encoder(model_key: str, device: str) -> Encoder:
+    spec = MODELS[model_key]
+    return _HFEncoder(spec, device)
+
+
+def compute_directions(
+    vocab: Vocab,
+    backgrounds: list[np.ndarray],
+    settings: list[RenderSetting],
+    encoders: list[Encoder],
+    batch_size: int = BATCH_SIZE,
+) -> dict[str, dict[str, np.ndarray]]:
+    """Render each (word, bg, setting) pair once; feed the same images to every encoder.
+
+    Returns {model_key: {"word_sum": (N,D) float64, "ctrl_sum": (N,D) float64, "n_samples": (N,) int32}}.
+    """
+    n_words = len(vocab.words)
+    n_bg = len(backgrounds)
+    n_settings = len(settings)
+
+    state = {
+        enc.key: {
+            "word_sum": np.zeros((n_words, enc.dim), dtype=np.float64),
+            "ctrl_sum": np.zeros((n_words, enc.dim), dtype=np.float64),
+            "n_samples": np.zeros(n_words, dtype=np.int32),
+        }
+        for enc in encoders
+    }
+
+    word_batch: list[np.ndarray] = []
+    ctrl_batch: list[np.ndarray] = []
+    idx_batch: list[int] = []
+
+    def flush() -> None:
+        if not word_batch:
+            return
+        word_arr = np.stack(word_batch)
+        ctrl_arr = np.stack(ctrl_batch)
+        idx_arr = np.array(idx_batch)
+        for enc in encoders:
+            w_emb = enc(word_arr)
+            c_emb = enc(ctrl_arr)
+            st = state[enc.key]
+            for k, widx in enumerate(idx_arr):
+                st["word_sum"][widx] += w_emb[k]
+                st["ctrl_sum"][widx] += c_emb[k]
+                st["n_samples"][widx] += 1
+        word_batch.clear()
+        ctrl_batch.clear()
+        idx_batch.clear()
+
+    for word_idx, word in enumerate(vocab.words):
+        for bg_idx in range(n_bg):
+            for setting_idx in range(n_settings):
+                seed = zlib.crc32(f"{vocab.lang}|{word}|{bg_idx}|{setting_idx}".encode("utf-8"))
+                word_img, ctrl_img = render_pair(backgrounds[bg_idx], word, settings[setting_idx], seed)
+                word_batch.append(word_img)
+                ctrl_batch.append(ctrl_img)
+                idx_batch.append(word_idx)
+                if len(word_batch) >= batch_size:
+                    flush()
+    flush()
+
+    return state
+
+
+def save_embeddings(path: Path, words: Sequence[str], state: dict[str, np.ndarray], meta: dict) -> None:
+    n_samples = state["n_samples"]
+    word_mean = state["word_sum"] / n_samples[:, None]
+    ctrl_mean = state["ctrl_sum"] / n_samples[:, None]
+    direction = word_mean - ctrl_mean
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    np.savez(
+        path,
+        words=np.array(words, dtype=f"<U32"),
+        direction=direction.astype(np.float32),
+        word_mean=word_mean.astype(np.float32),
+        ctrl_mean=ctrl_mean.astype(np.float32),
+        n_samples=n_samples.astype(np.int32),
+    )
+    meta_path = Path(str(path).replace(".npz", ".meta.json"))
+    meta_path.write_text(json.dumps(meta, indent=2))
+
+
+def load_embeddings(path: Path) -> dict[str, np.ndarray]:
+    data = np.load(path)
+    return {k: data[k] for k in data.files}
+
+
+def run_and_save(
+    model_key: str,
+    vocab: Vocab,
+    backgrounds: list[np.ndarray],
+    settings: list[RenderSetting],
+    out_path: Path,
+    background_source: str,
+) -> dict:
+    device = pick_device()
+    encoder = load_encoder(model_key, device)
+    t0 = time.time()
+    state_all = compute_directions(vocab, backgrounds, settings, [encoder])
+    elapsed = time.time() - t0
+    state = state_all[model_key]
+    save_embeddings(
+        out_path,
+        vocab.words,
+        state,
+        meta={
+            "model_key": model_key,
+            "hf_id": MODELS[model_key].hf_id,
+            "lang": vocab.lang,
+            "n_backgrounds": len(backgrounds),
+            "n_settings": len(settings),
+            "background_source": background_source,
+            "device": device,
+            "seconds": elapsed,
+            "torch_version": torch.__version__,
+        },
+    )
+    return {"model_key": model_key, "seconds": elapsed, "device": device}
