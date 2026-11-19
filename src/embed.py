@@ -43,7 +43,19 @@ class _HFEncoder:
 
         from transformers import AutoModel, CLIPVisionModel, ViTConfig, ViTModel
 
-        if spec.loader == "untrained":
+        self._timm_pre_norm: dict[str, torch.Tensor] = {}
+        if spec.loader == "timm":
+            import timm
+
+            # Same DINOv3 weights as Meta's gated HF repos, hosted ungated by the timm org.
+            self._model = timm.create_model(spec.hf_id, pretrained=True, img_size=224)
+            # Paper: class token before the final norm. timm applies `norm` inside forward_features,
+            # so capture its input. Prefix tokens are [cls, registers...], so cls is index 0.
+            assert getattr(self._model, "cls_token", None) is not None  # _pos_embed puts cls first
+            self._model.norm.register_forward_hook(
+                lambda mod, inp, out: self._timm_pre_norm.__setitem__("x", inp[0])
+            )
+        elif spec.loader == "untrained":
             torch.manual_seed(SEED)
             cfg = ViTConfig(image_size=224, patch_size=16, hidden_size=768, num_hidden_layers=12,
                             num_attention_heads=12, intermediate_size=3072)
@@ -59,6 +71,9 @@ class _HFEncoder:
         x = torch.from_numpy(images).to(self._device).float() / 255.0  # (B,H,W,3)
         x = x.permute(0, 3, 1, 2)  # (B,3,H,W)
         x = (x - self._mean) / self._std
+        if self._spec.loader == "timm":
+            self._model.forward_features(x)
+            return self._timm_pre_norm.pop("x")[:, 0].float().cpu().numpy().astype(np.float32)
         out = self._model(pixel_values=x, output_hidden_states=True)
         # Paper (Gjolbye et al. 2026, sec. on representations): class token from the final transformer
         # block, before the final layer norm, no projection head. hidden_states[-1] is the last block's

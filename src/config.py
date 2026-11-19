@@ -51,7 +51,8 @@ COLOR_SCHEMES: tuple[tuple[tuple[int, int, int], tuple[int, int, int]], ...] = (
 class ModelSpec:
     key: str
     hf_id: str
-    loader: str  # "auto" -> AutoModel, "clip_vision" -> CLIPVisionModel, "untrained" -> random-init ViTModel
+    loader: str  # "auto" -> AutoModel, "clip_vision" -> CLIPVisionModel, "untrained" -> random-init ViTModel,
+    #              "timm" -> timm.create_model(hf_id) (DINOv3 via timm's ungated copies)
     mean: tuple[float, float, float]
     std: tuple[float, float, float]
     dim: int = 768
@@ -91,16 +92,16 @@ MODELS: dict[str, ModelSpec] = {
     ),
     "dinov3_l": ModelSpec(
         key="dinov3_l",
-        hf_id="facebook/dinov3-vitl16-pretrain-lvd1689m",
-        loader="auto",
+        hf_id="vit_large_patch16_dinov3.lvd1689m",  # timm copy of facebook/dinov3-vitl16-pretrain-lvd1689m
+        loader="timm",
         mean=(0.485, 0.456, 0.406),
         std=(0.229, 0.224, 0.225),
         dim=1024,
     ),
     "dinov3_h": ModelSpec(
         key="dinov3_h",
-        hf_id="facebook/dinov3-vith16plus-pretrain-lvd1689m",
-        loader="auto",
+        hf_id="vit_huge_plus_patch16_dinov3.lvd1689m",  # timm copy of facebook/dinov3-vith16plus-pretrain-lvd1689m
+        loader="timm",
         mean=(0.485, 0.456, 0.406),
         std=(0.229, 0.224, 0.225),
         dim=1280,
