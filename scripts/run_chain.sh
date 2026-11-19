@@ -9,6 +9,9 @@ PY=.venv/bin/python
 LOGS=$($PY -c "from src.config import PATHS; print(PATHS['logs'])")
 mkdir -p "$LOGS"
 MAIN="dinov2_b clip_b16 untrained_vitb dinov3_h"
+# macOS: keep the machine awake (on AC power) until this script exits; idle sleep pauses the GPU.
+# Closing the lid still sleeps the Mac unless an external display is attached.
+command -v caffeinate >/dev/null && caffeinate -is -w $$ &
 
 echo "[chain] en start $(date)"
 $PY -m scripts.run_all --models $MAIN --langs en > "$LOGS/run_en.log" 2>&1 || { echo "[chain] FAILED en"; exit 1; }
