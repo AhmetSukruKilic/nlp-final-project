@@ -35,7 +35,7 @@ def add_untrained_comparison(df: pd.DataFrame) -> pd.DataFrame:
         return df
     out = df.merge(base, on=keys, how="left")
     se_diff = (out["se"] ** 2 + out["untrained_se"] ** 2) ** 0.5
-    out["above_untrained"] = (out["score"] - out["untrained_score"]) > 2 * se_diff
+    out["above_untrained"] = ((out["score"] - out["untrained_score"]) > 2 * se_diff).astype("boolean")
     out.loc[out["model"] == "untrained_vitb", "above_untrained"] = pd.NA
     return out
 
