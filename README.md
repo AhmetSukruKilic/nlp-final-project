@@ -2,7 +2,7 @@
 
 Does a vision model put the written word "tiger", the same word in six other languages, and photos of
 tigers close together? A bare-bones test built on Gjølbye et al. (2026, arXiv:2610.13252, Table 2), on a random sample
-of the paper's 200 class names. Findings: `FINDINGS.md`. Method and the plan for the next phase: `SPEC.md`.
+of the paper's 200 class names. Findings: `FINDINGS.md`. Method and the plan for the next phase: `SPEC.md`. State and next steps: `HANDOVER.md`.
 
 ## Quickstart
 
