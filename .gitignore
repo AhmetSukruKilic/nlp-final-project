@@ -25,3 +25,6 @@ results/pilot
 
 # core test photos (regenerate with scripts/fetch_photos.py; manifest.json is committed)
 data/photos/*/
+
+# contact sheets of ImageNet photos (not redistributed)
+results/*/core/nearest/
