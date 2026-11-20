@@ -1,0 +1,25 @@
+{
+  "note": "One row per concept: English word, single Chinese character, ImageNet-1k class indices whose validation photos stand for it.",
+  "concepts": [
+    {"en": "tiger",    "zh": "虎", "classes": [292]},
+    {"en": "lion",     "zh": "狮", "classes": [291]},
+    {"en": "dog",      "zh": "狗", "classes": [207, 208, 235]},
+    {"en": "cat",      "zh": "猫", "classes": [281, 283, 284, 285]},
+    {"en": "horse",    "zh": "马", "classes": [339]},
+    {"en": "sheep",    "zh": "羊", "classes": [348, 349]},
+    {"en": "pig",      "zh": "猪", "classes": [341]},
+    {"en": "cow",      "zh": "牛", "classes": [345]},
+    {"en": "rabbit",   "zh": "兔", "classes": [330, 331]},
+    {"en": "chicken",  "zh": "鸡", "classes": [7, 8]},
+    {"en": "duck",     "zh": "鸭", "classes": [97]},
+    {"en": "goose",    "zh": "鹅", "classes": [99]},
+    {"en": "bear",     "zh": "熊", "classes": [294, 295]},
+    {"en": "wolf",     "zh": "狼", "classes": [269, 270]},
+    {"en": "fox",      "zh": "狐", "classes": [277, 278]},
+    {"en": "elephant", "zh": "象", "classes": [385, 386]},
+    {"en": "snake",    "zh": "蛇", "classes": [57, 61, 63]},
+    {"en": "monkey",   "zh": "猴", "classes": [373]},
+    {"en": "frog",     "zh": "蛙", "classes": [30, 31]},
+    {"en": "eagle",    "zh": "鹰", "classes": [22]}
+  ]
+}

@@ -1,4 +1,4 @@
-"""Constants shared across the pipeline. See SPEC.md section 6.1."""
+"""Constants for the word-vs-photo core test. See SPEC.md."""
 
 from __future__ import annotations
 
@@ -13,8 +13,7 @@ DATA_DIR = ROOT / "data"
 
 
 def results_user() -> str:
-    """Per-person results folder name: $RESULTS_USER, else `git config user.name`, else $USER.
-    Lowercased, only [a-z0-9_-], so teammates never write into each other's results."""
+    """Per-person results folder: $RESULTS_USER, else `git config user.name`, else $USER."""
     name = os.environ.get("RESULTS_USER", "")
     if not name:
         try:
@@ -28,62 +27,49 @@ def results_user() -> str:
 
 
 RESULTS_DIR = ROOT / "results" / results_user()
+CORE_DIR = RESULTS_DIR / "core"            # metrics and figures (committed)
+EMBEDDINGS_DIR = RESULTS_DIR / "embeddings"  # gitignored
 
-PATHS = {
-    "backgrounds": DATA_DIR / "backgrounds",
-    "fonts": DATA_DIR / "fonts",
-    "unihan": DATA_DIR / "unihan" / "Unihan_IRGSources.txt",
-    "vocab_en": DATA_DIR / "vocab_en.json",
-    "vocab_zh": DATA_DIR / "vocab_zh.json",
-    "pilot": RESULTS_DIR / "pilot",
-    "embeddings": RESULTS_DIR / "embeddings",
-    "metrics": RESULTS_DIR / "metrics",
-    "figures": RESULTS_DIR / "figures",
-    "logs": RESULTS_DIR / "logs",
-}
+# The paper's 200 curated single-word ImageNet-1k class names (its Table 2), from
+# github.com/gjoelbye/vision-word-semantics lexicon/class_names.tsv (MIT), rows with decision = keep.
+CLASS_NAMES_PATH = DATA_DIR / "paper_class_names.tsv"
+N_CONCEPTS = 50     # random sample of the 200 names; 200 = all of them
+SAMPLE_SEED = 0
+PHOTOS_DIR = DATA_DIR / "photos"           # images gitignored, manifest.json committed
+PHOTO_MANIFEST = PHOTOS_DIR / "manifest.json"
+DOWNLOAD_DIR = ROOT / ".downloads"
+
+# Ungated 256x256 copy of ImageNet-1k; only the validation split is used.
+IMAGENET_REPO = "benjamin-paine/imagenet-1k-256x256"
+IMAGENET_VAL_FILES = ("data/validation-00000-of-00002.parquet", "data/validation-00001-of-00002.parquet")
+PHOTOS_PER_CONCEPT = 20
 
 IMG_SIZE = 224
-N_BACKGROUNDS = 12
-STROKE_WIDTH = 2
-JITTER_PX = 24
 MAX_TEXT_WIDTH = 200
-BBOX_PAD = 4
-K = 10
-N_PERM = 2000  # paper: 2,000 permutations per test
-N_SUBSETS = 1000  # paper: purity SE from 1,000 random 80% word subsets
+# Chinese is parked: the font entry stays so render_words(words, "zh") still works, but nothing runs it.
+FONTS = {"en": DATA_DIR / "fonts" / "NotoSans-Regular.ttf", "zh": DATA_DIR / "fonts" / "NotoSansSC-Regular.otf"}
+FONT_SIZE = {"en": 52, "zh": 96}
+
+N_PERM = 10000
 SEED = 0
-BATCH_SIZE = 64
-
-FONTS: dict[str, tuple[Path, Path]] = {
-    # lang -> (sans path, serif path)
-    "en": (PATHS["fonts"] / "NotoSans-Regular.ttf", PATHS["fonts"] / "NotoSerif-Regular.ttf"),
-    "zh": (PATHS["fonts"] / "NotoSansSC-Regular.otf", PATHS["fonts"] / "NotoSerifSC-Regular.otf"),
-}
-
-FONT_SIZES: dict[str, tuple[int, int]] = {"en": (36, 52), "zh": (48, 72)}
-
-COLOR_SCHEMES: tuple[tuple[tuple[int, int, int], tuple[int, int, int]], ...] = (
-    ((255, 255, 255), (0, 0, 0)),
-    ((0, 0, 0), (255, 255, 255)),
-)
+BATCH_SIZE = 32
 
 
 @dataclass(frozen=True)
 class ModelSpec:
     key: str
     hf_id: str
-    loader: str  # "auto" -> AutoModel, "clip_vision" -> CLIPVisionModel, "untrained" -> random-init ViTModel,
-    #              "timm" -> timm.create_model(hf_id) (DINOv3 via timm's ungated copies)
+    loader: str  # "timm" | "clip_vision" | "untrained"
     mean: tuple[float, float, float]
     std: tuple[float, float, float]
-    dim: int = 768
 
 
+# More models (DINOv2-B, DINOv3-B/L) are in legacy/src/config.py; copy a ModelSpec here to add one.
 MODELS: dict[str, ModelSpec] = {
-    "dinov2_b": ModelSpec(
-        key="dinov2_b",
-        hf_id="facebook/dinov2-base",
-        loader="auto",
+    "dinov3_h": ModelSpec(
+        key="dinov3_h",
+        hf_id="vit_huge_plus_patch16_dinov3.lvd1689m",  # timm's ungated copy of Meta's DINOv3-H+ weights
+        loader="timm",
         mean=(0.485, 0.456, 0.406),
         std=(0.229, 0.224, 0.225),
     ),
@@ -94,57 +80,11 @@ MODELS: dict[str, ModelSpec] = {
         mean=(0.48145466, 0.4578275, 0.40821073),
         std=(0.26862954, 0.26130258, 0.27577711),
     ),
-    # Paper baseline: ViT-B configuration with one random initialization (seed SEED).
     "untrained_vitb": ModelSpec(
         key="untrained_vitb",
-        hf_id="google/vit-base-patch16-224 (config only, random init)",
+        hf_id="ViT-B/16 config, random init",
         loader="untrained",
         mean=(0.5, 0.5, 0.5),
         std=(0.5, 0.5, 0.5),
     ),
-    # Paper: DINOv3-B performs at the untrained level; DINOv3-L shows weaker structure; DINOv3-H (and 7B)
-    # organize words by meaning. H is the main self-supervised model here (7B is too slow locally).
-    "dinov3_b": ModelSpec(
-        key="dinov3_b",
-        hf_id="facebook/dinov3-vitb16-pretrain-lvd1689m",
-        loader="auto",
-        mean=(0.485, 0.456, 0.406),
-        std=(0.229, 0.224, 0.225),
-    ),
-    "dinov3_l": ModelSpec(
-        key="dinov3_l",
-        hf_id="vit_large_patch16_dinov3.lvd1689m",  # timm copy of facebook/dinov3-vitl16-pretrain-lvd1689m
-        loader="timm",
-        mean=(0.485, 0.456, 0.406),
-        std=(0.229, 0.224, 0.225),
-        dim=1024,
-    ),
-    "dinov3_h": ModelSpec(
-        key="dinov3_h",
-        hf_id="vit_huge_plus_patch16_dinov3.lvd1689m",  # timm copy of facebook/dinov3-vith16plus-pretrain-lvd1689m
-        loader="timm",
-        mean=(0.485, 0.456, 0.406),
-        std=(0.229, 0.224, 0.225),
-        dim=1280,
-    ),
 }
-
-
-@dataclass(frozen=True)
-class RenderSetting:
-    font_path: Path
-    font_size: int
-    fill: tuple[int, int, int]
-    stroke: tuple[int, int, int]
-
-
-def settings_for(lang: str) -> list[RenderSetting]:
-    """8 settings per language, order: font > size > color."""
-    sans, serif = FONTS[lang]
-    sizes = FONT_SIZES[lang]
-    out: list[RenderSetting] = []
-    for font_path in (sans, serif):
-        for size in sizes:
-            for fill, stroke in COLOR_SCHEMES:
-                out.append(RenderSetting(font_path=font_path, font_size=size, fill=fill, stroke=stroke))
-    return out
