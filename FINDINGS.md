@@ -1,6 +1,6 @@
 # Findings so far
 
-Date: 2026-11-20. Branch: `feature/core-word-photo`. Method details: `SPEC.md`.
+Date: 2026-11-20. Branch: `main`. Method details: `SPEC.md`.
 Interactive version: `site/index.html`.
 
 ## Question

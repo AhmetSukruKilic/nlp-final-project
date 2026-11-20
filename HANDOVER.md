@@ -1,7 +1,8 @@
 # Handover
 
 Date: 2026-11-20
-Branch: `feature/core-word-photo`, pull request 1 into `main` (open, not merged).
+Branch: `main`. The work was done on `feature/core-word-photo` and merged through pull request 1 on
+2026-11-20; start new work on a fresh branch off `main`.
 Read in this order: `FINDINGS.md` (what we found), `SPEC.md` (method, and Part II = the plan), this file
 (state and next steps). Results page: `site/index.html`.
 
@@ -66,7 +67,7 @@ C + D2 can go in parallel, one person each.
 ## Open items before relying on the results
 
 - [ ] Native readers review `data/translations.tsv` (all six languages were translated by one person).
-- [ ] Merge pull request 1 after review.
+- [x] Merge pull request 1 (done 2026-11-20; the translations below were still unreviewed at merge).
 - [ ] `scripts/setup.sh` was rewritten; run it once end to end on a fresh clone.
 - [ ] Full 50-concept run of `scripts/generate.py` (about 45 minutes) if the pictures are wanted beyond the pilot.
 - [ ] Team confirms the priority order in SPEC Part II and who takes which part.
@@ -86,7 +87,8 @@ C + D2 can go in parallel, one person each.
   drops from 0.70 to 0.48 on English.
 - ImageNet photos are not committed and must not be: `data/photos/*/`, `results/*/core/nearest/` and the
   single generated images are gitignored. The results page shows no ImageNet photos.
-- `legacy/` does not run from where it is; use branch `feature/reproduction-pipeline`.
+- `legacy/` does not run from where it is; use branch `feature/reproduction-pipeline`. Its commit
+  history is on `main` too, because the merged branch was cut from it.
 - `results/<user>/figures/` and `results/<user>/metrics/` from the old pipeline are untracked local files.
 
 ## Run
