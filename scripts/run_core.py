@@ -1,9 +1,13 @@
-"""Core test: is the image of a written word close to photos of the thing it names?
+"""Core test: are three views of one concept close to each other in a vision model?
+
+    English word image  <->  photos        (en_photo: the paper's word-class alignment)
+    Mandarin word image <->  photos        (zh_photo)
+    Mandarin word image <->  English word image   (zh_en)
 
     python -m scripts.run_core [--models dinov3_h clip_b16 untrained_vitb]
 
 Needs data/photos (python -m scripts.fetch_photos) and data/fonts (bash scripts/setup.sh).
-Writes results/<user>/core/metrics.csv, ranks.csv, heatmap_<model>.png, words.png.
+Writes results/<user>/core/: metrics.csv, ranks.csv, heatmap_<model>.png, words.png, site_data.json.
 """
 
 from __future__ import annotations
@@ -18,12 +22,18 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib import font_manager
 from PIL import Image
 
 from src.compare import correct_ranks, match_gap, permutation_pvalue, similarity, topk_accuracy
-from src.config import CORE_DIR, EMBEDDINGS_DIR, MODELS, N_PERM, PHOTO_MANIFEST, PHOTOS_DIR, SEED
+from src.concepts import load_translations
+from src.config import CORE_DIR, EMBEDDINGS_DIR, FONTS, MODELS, N_PERM, PHOTO_MANIFEST, PHOTOS_DIR, SEED
 from src.embed import load_encoder
 from src.render import render_words
+
+# (query set, candidate set): each query is ranked against all candidates; the match is the same concept.
+PAIRS = (("en", "photo"), ("zh", "photo"), ("zh", "en"))
+AXIS = {"en": "English word image", "zh": "Mandarin word image", "photo": "mean photo embedding"}
 
 
 def load_photos(manifest: dict) -> list[np.ndarray]:
@@ -38,19 +48,32 @@ def load_photos(manifest: dict) -> list[np.ndarray]:
     return out
 
 
-def plot_heatmap(model: str, S: np.ndarray, words: list[str], out_path) -> None:
-    size = max(6.5, 0.17 * len(words) + 2)
-    fig, ax = plt.subplots(figsize=(size + 0.8, size))
-    lim = np.abs(S).max()
-    im = ax.imshow(S, cmap="RdBu_r", vmin=-lim, vmax=lim)
-    ax.set_xticks(range(len(words)), words, rotation=90, fontsize=7)
-    ax.set_yticks(range(len(words)), words, fontsize=7)
-    ax.set_xlabel("mean photo embedding")
-    ax.set_ylabel("word image")
-    ax.set_title(f"{model}: centered cosine")
-    fig.colorbar(im, ax=ax, fraction=0.046)
+def tile(images: np.ndarray, per_row: int = 10) -> np.ndarray:
+    pad = np.full(((-len(images)) % per_row, *images.shape[1:]), 255, dtype=np.uint8)
+    tiles = np.concatenate([images, pad])
+    return np.concatenate([np.concatenate(list(tiles[i:i + per_row]), axis=1) for i in range(0, len(tiles), per_row)])
+
+
+def plot_heatmaps(model: str, sims: dict[str, np.ndarray], labels: dict[str, list[str]], out_path) -> None:
+    zh_font = font_manager.FontProperties(fname=str(FONTS["zh"]), size=6)
+    n = len(labels["en"])
+    size = max(6.5, 0.17 * n + 2)
+    fig, axes = plt.subplots(1, len(sims), figsize=(len(sims) * (size + 0.8), size))
+    for ax, (pair, S) in zip(axes, sims.items()):
+        q, c = pair.split("_")
+        lim = np.abs(S).max()
+        im = ax.imshow(S, cmap="RdBu_r", vmin=-lim, vmax=lim)
+        ax.set_xticks(range(n), labels["en"], rotation=90, fontsize=7)  # photo columns are labelled in English
+        if q == "zh":
+            ax.set_yticks(range(n), labels["zh"], fontproperties=zh_font)
+        else:
+            ax.set_yticks(range(n), labels["en"], fontsize=7)
+        ax.set_xlabel(AXIS[c])
+        ax.set_ylabel(AXIS[q])
+        ax.set_title(f"{model}, {pair}: centered cosine")
+        fig.colorbar(im, ax=ax, fraction=0.046)
     fig.tight_layout()
-    fig.savefig(out_path, dpi=130)
+    fig.savefig(out_path, dpi=120)
     plt.close(fig)
 
 
@@ -61,46 +84,58 @@ def main() -> None:
     t0 = time.time()
 
     manifest = json.loads(PHOTO_MANIFEST.read_text())
-    words = [c["word"] for c in manifest["concepts"]]
-    n = len(words)
+    concepts = manifest["concepts"]
+    zh_of = load_translations()
+    missing = [c["word"] for c in concepts if c["word"] not in zh_of]
+    if missing:
+        raise ValueError(f"no Mandarin word in data/translations_zh.tsv for: {', '.join(missing)}")
+    labels = {"en": [c["word"] for c in concepts], "zh": [zh_of[c["word"]] for c in concepts]}
+    n = len(concepts)
     photos = load_photos(manifest)
-    word_images = render_words(words, "en")
+    word_images = {lang: render_words(labels[lang], lang) for lang in ("en", "zh")}
 
     CORE_DIR.mkdir(parents=True, exist_ok=True)
     EMBEDDINGS_DIR.mkdir(parents=True, exist_ok=True)
-    per_row = 10
-    pad = np.full(((-n) % per_row, 224, 224, 3), 255, dtype=np.uint8)
-    tiles = np.concatenate([word_images, pad])
-    Image.fromarray(np.concatenate([np.concatenate(list(tiles[i:i + per_row]), axis=1)
-                                    for i in range(0, len(tiles), per_row)])).save(CORE_DIR / "words.png")
+    Image.fromarray(np.concatenate([tile(word_images["en"]), tile(word_images["zh"])])).save(CORE_DIR / "words.png")
 
-    rows, ranks = [], {"word": words, "category": [c["category"] for c in manifest["concepts"]]}
+    rows = []
+    ranks = {"word": labels["en"], "zh": labels["zh"], "category": [c["category"] for c in concepts]}
+    site = {"words": labels["en"], "zh": labels["zh"], "category": ranks["category"],
+            "photos_per_concept": manifest["photos_per_concept"], "sample_seed": manifest["sample_seed"],
+            "pairs": ["_".join(p) for p in PAIRS], "models": {}}
     for key in args.models:
         t_model = time.time()
         enc = load_encoder(key)
-        P = np.stack([enc(p).mean(axis=0) for p in photos])  # (n, D) mean photo embedding per concept
-        T = enc(word_images)                                 # (n, D) one embedding per word image
+        E = {"photo": np.stack([enc(p).mean(axis=0) for p in photos]),  # (n, D) mean photo embedding
+             "en": enc(word_images["en"]), "zh": enc(word_images["zh"])}  # (n, D) one embedding per word image
         del enc
-        np.savez(EMBEDDINGS_DIR / f"core_{key}.npz", photo_mean=P, word=T, words=words)
-        for variant in ("centered", "raw"):
-            S = similarity(T, P, centered=variant == "centered")
-            rows.append({
-                "model": key, "variant": variant, "n": n,
-                "top1": topk_accuracy(S, 1), "top5": topk_accuracy(S, 5),
-                "chance_top1": 1 / n, "chance_top5": 5 / n,
-                "median_rank": float(np.median(correct_ranks(S))),
-                "match_cos": float(np.diag(S).mean()), "gap": match_gap(S),
-                "p_perm": permutation_pvalue(S, N_PERM, SEED),
-            })
-        S = similarity(T, P)
-        ranks[key] = correct_ranks(S)
-        plot_heatmap(key, S, words, CORE_DIR / f"heatmap_{key}.png")
+        np.savez(EMBEDDINGS_DIR / f"core_{key}.npz", words=labels["en"], words_zh=labels["zh"], **E)
+        sims = {}
+        for q, c in PAIRS:
+            pair = f"{q}_{c}"
+            for variant in ("centered", "raw"):
+                S = similarity(E[q], E[c], centered=variant == "centered")
+                rows.append({
+                    "model": key, "pair": pair, "variant": variant, "n": n,
+                    "top1": topk_accuracy(S, 1), "top5": topk_accuracy(S, 5),
+                    "chance_top1": 1 / n, "chance_top5": 5 / n,
+                    "median_rank": float(np.median(correct_ranks(S))),
+                    "match_cos": float(np.diag(S).mean()), "gap": match_gap(S),
+                    "p_perm": permutation_pvalue(S, N_PERM, SEED),
+                })
+            sims[pair] = similarity(E[q], E[c])
+            ranks[f"{key}_{pair}"] = correct_ranks(sims[pair])
+        site["models"][key] = {pair: np.round(S.astype(float), 3).tolist() for pair, S in sims.items()}
+        plot_heatmaps(key, sims, labels, CORE_DIR / f"heatmap_{key}.png")
         print(f"{key}: {time.time() - t_model:.0f} s", flush=True)
 
     df = pd.DataFrame(rows)
     df.to_csv(CORE_DIR / "metrics.csv", index=False, float_format="%.4f")
     pd.DataFrame(ranks).to_csv(CORE_DIR / "ranks.csv", index=False)
-    print(df.to_string(index=False, float_format=lambda v: f"{v:.4f}"))
+    site["metrics"] = json.loads(df[df.variant == "centered"].round(4).to_json(orient="records"))
+    (CORE_DIR / "site_data.json").write_text(json.dumps(site, ensure_ascii=False, separators=(",", ":")))
+    print(df[df.variant == "centered"].drop(columns=["variant", "chance_top1", "chance_top5"])
+          .to_string(index=False, float_format=lambda v: f"{v:.4f}"))
     print(f"\n{n} concepts, {sum(len(p) for p in photos)} photos, {time.time() - t0:.0f} s total. Written to {CORE_DIR}")
 
 

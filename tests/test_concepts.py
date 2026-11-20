@@ -25,3 +25,18 @@ def test_sample_size_out_of_range_rejected():
         sample_concepts(201, 0)
     with pytest.raises(ValueError):
         sample_concepts(1, 0)
+
+
+def test_default_sample_has_mandarin_words_the_font_can_draw():
+    from fontTools.ttLib import TTFont
+
+    from src.concepts import load_translations
+    from src.config import FONTS
+
+    zh = load_translations()
+    words = [c["word"] for c in sample_concepts()]
+    assert all(w in zh and zh[w] for w in words)
+    assert len({zh[w] for w in words}) == len(words)
+    if FONTS["zh"].exists():
+        cmap = TTFont(FONTS["zh"]).getBestCmap()
+        assert not [ch for w in words for ch in zh[w] if ord(ch) not in cmap]

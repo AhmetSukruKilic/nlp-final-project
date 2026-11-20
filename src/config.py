@@ -46,7 +46,8 @@ PHOTOS_PER_CONCEPT = 20
 
 IMG_SIZE = 224
 MAX_TEXT_WIDTH = 200
-# Chinese is parked: the font entry stays so render_words(words, "zh") still works, but nothing runs it.
+# Mandarin (Simplified) word for each sampled name; hand-translated, covers the default sample only.
+TRANSLATIONS_ZH_PATH = DATA_DIR / "translations_zh.tsv"
 FONTS = {"en": DATA_DIR / "fonts" / "NotoSans-Regular.ttf", "zh": DATA_DIR / "fonts" / "NotoSansSC-Regular.otf"}
 FONT_SIZE = {"en": 52, "zh": 96}
 
