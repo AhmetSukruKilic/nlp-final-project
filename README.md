@@ -2,7 +2,7 @@
 
 Does a vision model put the written word "tiger", the Mandarin word "老虎" and photos of tigers close
 together? A bare-bones test built on Gjølbye et al. (2026, arXiv:2610.13252, Table 2), on a random sample
-of the paper's 200 class names. Findings: `REPORT.md`. Method: `SPEC.md`.
+of the paper's 200 class names. Findings: `FINDINGS.md`. Method: `SPEC.md`.
 
 ## Quickstart
 
