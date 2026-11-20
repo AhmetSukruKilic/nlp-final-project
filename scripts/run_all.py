@@ -46,6 +46,8 @@ def main() -> None:
     parser.add_argument("--langs", nargs="+", default=["en", "zh"])
     parser.add_argument("--n-bg", type=int, default=N_BACKGROUNDS)
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--embed-only", action="store_true",
+                        help="save embeddings and stop (evaluate later, e.g. on another machine)")
     args = parser.parse_args()
 
     emb_dir = RESULTS_DIR / "embeddings"
@@ -74,7 +76,9 @@ def main() -> None:
             # one render pass shared by all models (identical images for every model)
             print(f"computing directions: models={todo} lang={lang} n_bg={args.n_bg}")
             info = run_and_save(todo, vocab, backgrounds, settings, paths, background_source)
-            print(f"  done in {info['seconds']:.1f}s on {info['device']}")
+            print(f"  done in {info['seconds']:.1f}s on {info['device']}", flush=True)
+        if args.embed_only:
+            continue
 
         for model_key in args.models:
             emb_path = paths[model_key]
@@ -93,6 +97,9 @@ def main() -> None:
                 result = run_visual_control(emb_path, vocab, out_path, unihan)
                 plot_visual_control(result["rows"], figures_dir / f"visual_control_{model_key}_{lang}.png")
 
+    if not all_metrics:
+        print("embed-only: embeddings saved, evaluation skipped.")
+        return
     metrics_df = pd.concat(all_metrics, ignore_index=True)
     metrics_path = metrics_dir / "metrics.csv"
     if metrics_path.exists():
