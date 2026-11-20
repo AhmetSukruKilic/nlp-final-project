@@ -94,12 +94,44 @@ So `top1`, `top5` and `median_rank` are far easier here and not comparable with 
 
 Everything above is built and has results (`FINDINGS.md`). This part is the plan for what comes next.
 
+## Schedule and priorities (updated 2026-11-20)
+
+From the course slides (lectures 8.1 and 9.1):
+
+- **Presentation: Friday 27 November 2026**, strictly 8 minutes, slides or PDF submitted beforehand.
+- **Report: last day of revision week** (date not given in the slides; check the course page).
+- The course LLM API may be used for the project.
+
+One week is not enough for all of Part II. Proposed order (recommended on 2026-11-20, to be confirmed by
+the team):
+
+| priority | part | for |
+|---|---|---|
+| 1 | **V. One VLM: word as text, word as pixels, thing as photo** (minimal version) | presentation |
+| 2 | Slides: Part I results, then V | presentation |
+| 3 | V in full (agreement scores, more words), D1, polysemy mini-test | report |
+| 4 | E0 + B (translation), C (zero-shot classification) | report, if time allows |
+| 5 | A (WordSim-353, analogies), D2 | last; A is the riskiest for the least payoff |
+
+V comes first because it is the instructor's own suggestion (see `legacy/CONTEXT.md`, follow-up
+feedback: use one VLM, give it a blank image when only text is processed), it continues the Part I
+story, and it is the most language-model-centred part.
+
+### Course overlap
+
+The NLP course rules say the group project must be "a new project, cannot use previous/other course
+projects". The topic would also fit ELEC4542 (any topic in deep learning and computer vision; code, a
+4-page report and a 5-minute video). Do not submit the same work to both without written permission from
+both instructors. If both are wanted, the proposed split is: ELEC4542 takes the vision half (Part I:
+image-only models reading rendered words, nearest photos, diffusion decoder), NLP takes the language
+half (Part V and the rest of Part II), with the shared code base disclosed to both.
+
 ## Thesis
 
 The core test shows that DINOv3-H, trained on images only, links written words to the things they name,
-in several languages. Part II treats the model as an accidental **word-embedding model** and asks three
-things with the course's own tools: how good are its word vectors, what can be done with them, and why
-do they exist.
+in several languages. Part II treats the model as an accidental **word-embedding model** and asks, with
+the course's own tools: how good are its word vectors, what can be done with them, why do they exist,
+and (Part V) what changes in a model that was trained on both pixels and text.
 
 | part | question | course material |
 |---|---|---|
@@ -108,6 +140,10 @@ do they exist.
 | B | can the model translate words it was never taught? | Lecture 6 and 6.2, MT and alignment |
 | C | can it classify photos from a written label, in any language? | Lecture 1.2 ranked retrieval, Lecture 2 classification and its metrics |
 | D | which words does it read, and where in the network? | Lecture 2.2 logistic regression, Lecture 1.X tf-idf, Lecture 7 Transformer |
+| V | inside one vision-language model, where do the pixels of a word become the word? | Lecture 10.3 grounding and multimodal LLMs, Lecture 8.1 layers and contextual vectors, Lecture 9.2 adapters |
+
+The framing for the whole project is the symbol grounding problem of Lecture 10.3: tying a word to
+something in the world.
 
 Languages for A to D: English, Spanish, French, Russian (the ones with signal in Part I). Arabic,
 Japanese and Mandarin stay in the Part I scoreboard as negative results.
@@ -219,19 +255,77 @@ analysis.
 
 Done when: both tables exist and the layer plot is on the results page.
 
+## V. One VLM: word as text, word as pixels, thing as photo
+
+Part I found that an image-only model links English word images to photos and fails on Mandarin. A
+vision-language model (VLM) is trained on pixels and text together. Inside one such model, at which
+layer does the image of a word start to behave like the word, and like the thing?
+
+- **Model:** one small open VLM, `Qwen/Qwen2.5-VL-3B-Instruct` (about 7.5 GB). Not yet tested on this
+  machine: the first step is a smoke test that it loads, accepts an image and returns the hidden state
+  of every layer. If it does not, use the next small open VLM that does and record the change.
+- **Three routes for each concept**, all through the same fixed prompt template, same number of image
+  tokens, same read-out position:
+  1. `pixels`: an image of the word (Part I rendering), neutral filler in the text slot.
+  2. `text`: a blank white image, the word typed in the text slot.
+  3. `photo`: a photo of the thing (mean over the concept's 20 photos), neutral filler in the text slot.
+  Route 3 is what separates meaning from reading: `pixels` and `text` can agree through spelling alone.
+- **Read-out:** the hidden state at the last token of the template, at every layer. The template must not
+  ask the model to name the word (otherwise late layers hold the answer trivially). The exact template
+  is fixed before any result is looked at and written into the report.
+- **Concepts and languages:** the Part I set (50 concepts, 1,000 photos) in English, Spanish, Russian
+  and Mandarin for anything involving photos. Route agreement (below) uses 500 English words from the
+  paper's vocabulary, since word images and text cost nothing.
+- **Per layer, each set centered on its own mean (as in Part I):**
+  - rank-1 share and median rank for `pixels`→`text`, `pixels`→`photo`, `text`→`photo`, per language;
+  - cross-language: `pixels` in Mandarin → `text` in English, and the reverse;
+  - route agreement between `pixels` and `text`: shared 10 nearest neighbours and linear CKA, each with
+    a shuffled-label baseline (1,000 permutations). These compare similarity structure, not raw
+    vectors, which answers the instructor's concern about raw cosine between different feature spaces;
+  - logit lens: apply the model's final norm and output layer to the layer's vector; record the rank of
+    the first sub-token of the English word and of the Mandarin word. It favours late layers by
+    construction, so it is read next to the retrieval curves, never alone.
+- **Mandarin question:** for the image of 狗, does "dog" or "狗" rise first in the logit lens, and at
+  which layer does `pixels`(狗) meet `text`(dog)?
+- **Baselines:** shuffled labels at every layer; the layer-0 (embedding) scores; Part I's DINOv3-H and
+  CLIP numbers for `pixels`→`photo` as outside reference.
+- **Output:** `results/<user>/core/vlm_layers.csv` (`model, layer, pair, lang, n, top1, median_rank,
+  shared_nn, cka, p`), `vlm_logit_lens.csv` (`layer, word, lang, route, rank_en, rank_zh`),
+  `vlm_layers.png`, and a section on the results page.
+- **New code:** `src/vlm.py` (load, three routes, all-layer hidden states), `src/agreement.py` (shared
+  neighbours, CKA, with tests on synthetic data), `scripts/run_vlm.py`.
+- **Minimal version for the presentation:** 50 concepts, three routes, four languages, the retrieval
+  curves per layer, and the Mandarin logit-lens panel. Route agreement on 500 words goes to the report.
+- **Related work to check before citing:** the idea note behind this part names several recent papers on
+  where image and text representations meet inside VLMs and on a shared "semantic hub" across languages.
+  None of them has been read or verified by us yet. Verify each before it appears in slides or report.
+
+Done when: the per-layer table exists for all four languages with shuffled baselines, and the template
+and read-out position are stated in `FINDINGS.md`.
+
+## Polysemy mini-test (small, for the report)
+
+Lecture 8.1: one static vector per word cannot separate senses (bank, mouse). Take class names with two
+ImageNet senses or a clear second sense (mouse, crane, bat, tank, pitcher, nail). For each, which sense's
+photos is the word image closest to, in DINOv3-H, CLIP and, if Part V is built, the VLM routes?
+Output: `polysemy.csv` (`model, word, sense, rank, cosine`).
+
 ## Order and split
 
-1. E0 first; everyone depends on it.
+0. Follow the priority table at the top of Part II: V first, for the presentation.
+1. For A to D: E0 first; they all depend on it. V does not need E0.
 2. Then in parallel, one person each: A (plus D1), B, C (plus D2).
 3. Each part adds its table to `FINDINGS.md` and one section to the results page (`scripts/build_site.py`).
 
 New code, one module and one script per part, each with tests on synthetic data:
 `src/vocab.py` + `scripts/build_vocab.py`, `src/intrinsic.py` + `scripts/run_intrinsic.py`,
 `src/translate.py` + `scripts/run_translation.py`, `src/zeroshot.py` + `scripts/run_zeroshot.py`,
-`src/why.py` + `scripts/run_why.py`. `src/embed.py` gains an option to return every block's class token.
+`src/why.py` + `scripts/run_why.py`, and for V `src/vlm.py`, `src/agreement.py`, `scripts/run_vlm.py`.
+`src/embed.py` gains an option to return every block's class token.
 
 Compute, Apple Silicon: E0 about 40 minutes once; A, B and D1 under 5 minutes each from the cache; C about
-12 minutes; D2 about 15 minutes. No training of any neural network.
+12 minutes; D2 about 15 minutes. V: a 7.5 GB download, then an estimated 10 to 20 minutes for the minimal version (to be
+measured in the smoke test). No training of any neural network.
 
 ## Risks and fallbacks
 
@@ -241,12 +335,17 @@ Compute, Apple Silicon: E0 about 40 minutes once; A, B and D1 under 5 minutes ea
   there to show exactly that; Russian is the clean case.
 - **Dictionary coverage for the 200 class names may be low** in some languages. Report coverage and run C
   on the covered subset.
-- **Time.** Minimum useful project: E0, B, D1. Then C. A and D2 last.
+- **The VLM may not run here**, or may not expose every layer. The smoke test settles it in under half
+  an hour; fallback is another small open VLM, or presenting Part I plus B.
+- **V may only show that a VLM can read**, which is known. The photo route and the per-layer curves are
+  what make it more than that; if `pixels`→`photo` never beats the shuffled baseline, say so.
+- **One small model.** V is a case study of that model, not of VLMs in general.
+- **Time.** See the priority table. Minimum for the presentation: Part I plus minimal V.
 
 ## Out of scope
 
 - Training or fine-tuning any model. The diffusion pictures stay an 8-concept illustration.
 - Sentences, grammar, or anything beyond single words.
 - The paper's full rendering protocol (photo backgrounds, control images).
-- Comparing hidden states of language models or vision-language models (the instructor's suggestion),
-  unless a team member takes it as a separate strand.
+- Comparing hidden states across different models. Part V stays inside one VLM, as the instructor advised.
+- Fine-tuning or adapting the VLM.

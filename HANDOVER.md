@@ -35,20 +35,33 @@ Rank-1 share, word image against photos, 50 concepts, chance 0.02:
 - DINOv3-H also reads Spanish and Russian words that share no spelling with English; CLIP-B/16 does not.
 - Arabic, Japanese and Mandarin are at chance for every model.
 
+## Deadlines
+
+- **Presentation: Friday 27 November 2026**, strictly 8 minutes, slides submitted beforehand.
+- **Report: last day of revision week** (date not in the slides; check the course page).
+
 ## Plan (SPEC.md Part II)
+
+Updated at the end of the day after reading lectures 8.1 to 10.3. Proposed priority, to be confirmed by
+the team: **Part V first** (one vision-language model: the word as text, as pixels, and the thing as a
+photo, layer by layer; the instructor's own suggestion), minimal version for the presentation. E0 and A
+to D move to the report. Next concrete step: smoke test that `Qwen/Qwen2.5-VL-3B-Instruct` loads here
+and returns every layer's hidden state.
+
 
 Treat the vision model as a word-embedding model and test it with the course's tools.
 
 | part | what | status |
 |---|---|---|
-| E0 | Vocabulary from MUSE dictionaries (es, fr, ru to en), word frequencies, one cached embedding per word | **next; not started** |
+| V | One VLM, three routes (text, pixels, photo), per-layer retrieval, logit lens, Mandarin question | **next; not started** |
+| E0 | Vocabulary from MUSE dictionaries (es, fr, ru to en), word frequencies, one cached embedding per word | planned, for the report |
 | A | Vision word vectors against fastText: WordSim-353, analogies, space comparison with spelling controlled | planned |
 | B | Translation without text: nearest neighbour and learned linear map, against a spelling-only translator | planned |
 | C | Classify photos from a written label in four languages, against normal CLIP zero-shot | planned |
 | D | Logistic regression on what predicts a hit; layer-by-layer curve | planned |
 
-Order: E0 first (about 40 minutes of compute, everything else depends on it). Then A + D1, B, C + D2 can
-go in parallel, one person each. If time is short: E0, B, D1, then C.
+Order: V first (does not need E0). For A to D: E0 first (about 40 minutes of compute), then A + D1, B,
+C + D2 can go in parallel, one person each.
 
 ## Open items before relying on the results
 
@@ -56,7 +69,11 @@ go in parallel, one person each. If time is short: E0, B, D1, then C.
 - [ ] Merge pull request 1 after review.
 - [ ] `scripts/setup.sh` was rewritten; run it once end to end on a fresh clone.
 - [ ] Full 50-concept run of `scripts/generate.py` (about 45 minutes) if the pictures are wanted beyond the pilot.
-- [ ] Decide deadline-driven scope for Part II and who takes which part.
+- [ ] Team confirms the priority order in SPEC Part II and who takes which part.
+- [ ] Course overlap: the NLP rules forbid reusing another course's project. Do not submit this work to
+      ELEC4542 as well without written permission from both instructors (proposed split in SPEC Part II).
+- [ ] Verify the papers named in the VLM idea note before citing any of them.
+- [ ] Sign up for a presentation slot when the sheet is released.
 - [ ] Find download sources for WordSim-353 and the Google analogy set (not checked yet).
 
 ## Things that are easy to get wrong
