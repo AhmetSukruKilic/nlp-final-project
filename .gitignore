@@ -28,3 +28,6 @@ data/photos/*/
 
 # contact sheets of ImageNet photos (not redistributed)
 results/*/core/nearest/
+
+# single generated images (contact sheets and CSVs are committed)
+results/*/core/generated/

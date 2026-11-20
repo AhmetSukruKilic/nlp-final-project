@@ -107,6 +107,35 @@ and `spelling_split.csv`.
 DINOv3-H fails on some English words that CLIP gets: limo (rank 37), robin (34), liner (34), hay (30),
 acorn (25), hare (23). Per-word ranks: `results/<user>/core/ranks.csv`. Not yet analysed.
 
+### 6. Pictures drawn from word embeddings (pilot, 8 concepts)
+
+`scripts/generate.py` turns a word-image embedding into a picture. The decoder is Stable unCLIP small,
+used as is. A linear map, fitted on 4,750 photos from the 950 ImageNet classes outside our 50, carries
+DINOv3-H embeddings into the decoder's space; it never sees a word image or a tested class. An
+independent ImageNet classifier (ConvNeXt-Tiny) then labels each drawn picture among all 1,000 classes.
+
+Sheet: `results/<user>/core/generated_dinov3_h_subset.jpg`. Green frame = right class in the
+classifier's top 5 of 1,000.
+
+| drawn from | right class in top 5 of 1,000 | right class is best of our 50 |
+|---|---|---|
+| photos of the thing (best case) | 7 of 8 | 7 of 8 |
+| English word image | 2 of 8 | 4 of 8 |
+| Spanish word image | 3 of 8 | 2 of 8 |
+| Russian word image | 1 of 8 | 2 of 8 |
+| Mandarin word image | 0 of 8 | 0 of 8 |
+
+Chance is 0.5% for top 5 of 1,000 and 2% for best of 50.
+
+- The pipeline works: fed real photo embeddings it redraws the right thing 7 times out of 8.
+- Some word images decode to the thing they name: "sock" gives a foot in a sock, "pig" a pig-like
+  animal, "library" and "biblioteca" and "библиотека" all give bookshelves, "hormiga" gives an insect.
+- Mandarin words decode to unrelated pictures, matching the retrieval result.
+- This is 8 hand-picked concepts and one random seed per picture. It illustrates the retrieval result
+  and is not evidence on its own: a decoder fills in plausible detail, and the picture shows the word
+  vector after its language's mean was removed and its length rescaled. The full 50-concept run (about
+  45 minutes) has not been done.
+
 ## What this means
 
 - An image-only model has linked the shapes of written words to the look of the objects they name.
@@ -149,4 +178,5 @@ bash scripts/setup.sh
 .venv/bin/python -m scripts.seed_check
 .venv/bin/python -m scripts.nearest_photos
 .venv/bin/python -m scripts.build_site
+.venv/bin/python -m scripts.generate --words ant fly castle lemon sock volcano pig library   # about 7 GB download
 ```
