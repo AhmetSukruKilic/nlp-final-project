@@ -14,6 +14,9 @@ bash scripts/setup.sh                    # venv, fonts, 1,000 ImageNet photos (a
 Results go to `results/<your git user.name>/core/` (override with `RESULTS_USER=name`): `metrics.csv`,
 `ranks.csv`, one heatmap per model, `words.png`.
 
+Interactive results page: open `site/index.html` in a browser. Rebuild it after a new run with
+`.venv/bin/python -m scripts.build_site`.
+
 ## Layout
 
 - `data/paper_class_names.tsv`: the paper's 200 class names. `src/concepts.py` samples `N_CONCEPTS` of them
