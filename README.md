@@ -1,7 +1,7 @@
 # nlp-final-project
 
-Does a vision model put the written word "tiger", the Mandarin word "老虎" and photos of tigers close
-together? A bare-bones test built on Gjølbye et al. (2026, arXiv:2610.13252, Table 2), on a random sample
+Does a vision model put the written word "tiger", the same word in six other languages, and photos of
+tigers close together? A bare-bones test built on Gjølbye et al. (2026, arXiv:2610.13252, Table 2), on a random sample
 of the paper's 200 class names. Findings: `FINDINGS.md`. Method: `SPEC.md`.
 
 ## Quickstart
@@ -21,9 +21,10 @@ Interactive results page: open `site/index.html` in a browser. Rebuild it after 
 
 - `data/paper_class_names.tsv`: the paper's 200 class names. `src/concepts.py` samples `N_CONCEPTS` of them
   (`src/config.py`; rerun `scripts/fetch_photos.py` after changing it).
-- `data/translations_zh.tsv`: Mandarin word for each sampled name.
+- `data/translations.tsv`: each sampled name in Spanish, French, Russian, Arabic, Japanese, Mandarin.
 - `src/render.py` word images, `src/embed.py` models, `src/compare.py` similarity and statistics.
-- `scripts/fetch_photos.py`, `scripts/run_core.py`, `scripts/seed_check.py` (same test on other random samples).
+- `scripts/fetch_photos.py`, `scripts/run_core.py`, `scripts/seed_check.py` (same test on other random samples),
+  `scripts/nearest_photos.py` (nearest single photos per word).
 - `legacy/`: the earlier full reproduction pipeline, frozen and unused. Its imports assume the old
   layout; to run it, check out `feature/reproduction-pipeline`.
 

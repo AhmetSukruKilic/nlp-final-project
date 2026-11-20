@@ -21,7 +21,7 @@ from PIL import Image
 from scripts.run_core import load_photos
 from src.compare import center
 from src.concepts import load_translations
-from src.config import CORE_DIR, EMBEDDINGS_DIR, MODELS, PHOTO_MANIFEST
+from src.config import CORE_DIR, EMBEDDINGS_DIR, LANG_NAMES, MODELS, PHOTO_MANIFEST
 from src.embed import load_encoder
 from src.render import render_words
 
@@ -33,7 +33,7 @@ def embed_all(key: str, photos: np.ndarray, word_images: dict[str, np.ndarray], 
     path = EMBEDDINGS_DIR / f"photos_{key}.npz"
     if path.exists() and not force:
         z = np.load(path)
-        if len(z["photo"]) == len(photos) and all(len(z[lang]) == len(v) for lang, v in word_images.items()):
+        if len(z["photo"]) == len(photos) and all(lang in z.files and len(z[lang]) == len(v) for lang, v in word_images.items()):
             return {k: z[k] for k in z.files}
     enc = load_encoder(key)
     E = {"photo": enc(photos), **{lang: enc(imgs) for lang, imgs in word_images.items()}}
@@ -62,8 +62,7 @@ def main() -> None:
 
     manifest = json.loads(PHOTO_MANIFEST.read_text())
     words = [c["word"] for c in manifest["concepts"]]
-    zh_of = load_translations()
-    labels = {"en": words, "zh": [zh_of[w] for w in words]}
+    labels = {lang: [load_translations(lang)[w] for w in words] for lang in LANG_NAMES}
     per_concept = load_photos(manifest)
     photos = np.concatenate(per_concept)
     photo_class = np.repeat(np.arange(len(words)), [len(p) for p in per_concept])

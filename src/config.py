@@ -46,10 +46,20 @@ PHOTOS_PER_CONCEPT = 20
 
 IMG_SIZE = 224
 MAX_TEXT_WIDTH = 200
-# Mandarin (Simplified) word for each sampled name; hand-translated, covers the default sample only.
-TRANSLATIONS_ZH_PATH = DATA_DIR / "translations_zh.tsv"
-FONTS = {"en": DATA_DIR / "fonts" / "NotoSans-Regular.ttf", "zh": DATA_DIR / "fonts" / "NotoSansSC-Regular.otf"}
-FONT_SIZE = {"en": 52, "zh": 96}
+# Hand-translated word for each sampled name, one column per language. Covers the default sample only.
+TRANSLATIONS_PATH = DATA_DIR / "translations.tsv"
+
+# Languages under test, in display order. English is the reference (the names come from the paper).
+LANG_NAMES = {"en": "English", "es": "Spanish", "fr": "French", "ru": "Russian", "ar": "Arabic",
+              "ja": "Japanese", "zh": "Mandarin"}
+SCRIPTS = {"en": "Latin", "es": "Latin", "fr": "Latin", "ru": "Cyrillic", "ar": "Arabic",
+           "ja": "Kana and kanji", "zh": "Han"}
+_F = DATA_DIR / "fonts"
+FONTS = {"en": _F / "NotoSans-Regular.ttf", "es": _F / "NotoSans-Regular.ttf", "fr": _F / "NotoSans-Regular.ttf",
+         "ru": _F / "NotoSans-Regular.ttf", "ar": _F / "NotoSansArabic-Regular.ttf",
+         "ja": _F / "NotoSansJP-Regular.otf", "zh": _F / "NotoSansSC-Regular.otf"}
+# Starting size in px; render_word shrinks it until the text is at most MAX_TEXT_WIDTH wide.
+FONT_SIZE = {"en": 52, "es": 52, "fr": 52, "ru": 52, "ar": 64, "ja": 96, "zh": 96}
 
 N_PERM = 10000
 SEED = 0

@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from src.config import CLASS_NAMES_PATH, N_CONCEPTS, SAMPLE_SEED, TRANSLATIONS_ZH_PATH
+from src.config import CLASS_NAMES_PATH, N_CONCEPTS, SAMPLE_SEED, TRANSLATIONS_PATH
 
 
 def load_class_names(path: Path = CLASS_NAMES_PATH) -> list[dict]:
@@ -26,7 +26,10 @@ def sample_concepts(n: int = N_CONCEPTS, seed: int = SAMPLE_SEED, path: Path = C
     return [rows[i] for i in idx]
 
 
-def load_translations(path: Path = TRANSLATIONS_ZH_PATH) -> dict[str, str]:
-    """English name -> Mandarin word (Simplified)."""
+def load_translations(lang: str, path: Path = TRANSLATIONS_PATH) -> dict[str, str]:
+    """English name -> the word in `lang`. For "en" the name itself."""
     with open(path, newline="", encoding="utf-8") as f:
-        return {r["word"]: r["zh"] for r in csv.DictReader(f, delimiter="\t")}
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    if lang != "en" and lang not in rows[0]:
+        raise ValueError(f"no column {lang!r} in {path.name}")
+    return {r["word"]: r["word"] if lang == "en" else r[lang] for r in rows}

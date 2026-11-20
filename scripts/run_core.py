@@ -1,13 +1,13 @@
-"""Core test: are three views of one concept close to each other in a vision model?
+"""Core test: are different views of one concept close to each other in a vision model?
 
-    English word image  <->  photos        (en_photo: the paper's word-class alignment)
-    Mandarin word image <->  photos        (zh_photo)
-    Mandarin word image <->  English word image   (zh_en)
+    <language> word image  <->  photos              (pairs named <lang>_photo; en_photo is the paper's test)
+    <language> word image  <->  English word image  (pairs named <lang>_en)
 
     python -m scripts.run_core [--models dinov3_h clip_b16 untrained_vitb]
 
 Needs data/photos (python -m scripts.fetch_photos) and data/fonts (bash scripts/setup.sh).
-Writes results/<user>/core/: metrics.csv, ranks.csv, heatmap_<model>.png, words.png, site_data.json.
+Writes results/<user>/core/: metrics.csv, ranks.csv, spelling.csv, heatmap_<model>.png, words.png,
+site_data.json.
 """
 
 from __future__ import annotations
@@ -22,18 +22,20 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib import font_manager
 from PIL import Image
 
 from src.compare import correct_ranks, match_gap, permutation_pvalue, similarity, topk_accuracy
 from src.concepts import load_translations
-from src.config import CORE_DIR, EMBEDDINGS_DIR, FONTS, MODELS, N_PERM, PHOTO_MANIFEST, PHOTOS_DIR, SEED
+from src.config import (CORE_DIR, EMBEDDINGS_DIR, LANG_NAMES, MODELS, N_PERM, PHOTO_MANIFEST, PHOTOS_DIR, SCRIPTS,
+                        SEED)
 from src.embed import load_encoder
 from src.render import render_words
+from src.spelling import spelling_similarity
 
+LANGS = tuple(LANG_NAMES)
 # (query set, candidate set): each query is ranked against all candidates; the match is the same concept.
-PAIRS = (("en", "photo"), ("zh", "photo"), ("zh", "en"))
-AXIS = {"en": "English word image", "zh": "Mandarin word image", "photo": "mean photo embedding"}
+PAIRS = tuple((lang, "photo") for lang in LANGS) + tuple((lang, "en") for lang in LANGS if lang != "en")
+COGNATE = 0.5  # spelling similarity to the English name at or above this counts as "looks like English"
 
 
 def load_photos(manifest: dict) -> list[np.ndarray]:
@@ -54,26 +56,19 @@ def tile(images: np.ndarray, per_row: int = 10) -> np.ndarray:
     return np.concatenate([np.concatenate(list(tiles[i:i + per_row]), axis=1) for i in range(0, len(tiles), per_row)])
 
 
-def plot_heatmaps(model: str, sims: dict[str, np.ndarray], labels: dict[str, list[str]], out_path) -> None:
-    zh_font = font_manager.FontProperties(fname=str(FONTS["zh"]), size=6)
-    n = len(labels["en"])
-    size = max(6.5, 0.17 * n + 2)
-    fig, axes = plt.subplots(1, len(sims), figsize=(len(sims) * (size + 0.8), size))
-    for ax, (pair, S) in zip(axes, sims.items()):
-        q, c = pair.split("_")
+def plot_heatmaps(model: str, sims: dict[str, np.ndarray], out_path) -> None:
+    """One panel per language: its word images (rows) against the photo means (columns)."""
+    fig, axes = plt.subplots(2, 4, figsize=(16, 8.4))
+    for ax in axes.ravel():
+        ax.axis("off")
+    for ax, lang in zip(axes.ravel(), LANGS):
+        S = sims[f"{lang}_photo"]
         lim = np.abs(S).max()
-        im = ax.imshow(S, cmap="RdBu_r", vmin=-lim, vmax=lim)
-        ax.set_xticks(range(n), labels["en"], rotation=90, fontsize=7)  # photo columns are labelled in English
-        if q == "zh":
-            ax.set_yticks(range(n), labels["zh"], fontproperties=zh_font)
-        else:
-            ax.set_yticks(range(n), labels["en"], fontsize=7)
-        ax.set_xlabel(AXIS[c])
-        ax.set_ylabel(AXIS[q])
-        ax.set_title(f"{model}, {pair}: centered cosine")
-        fig.colorbar(im, ax=ax, fraction=0.046)
+        ax.imshow(S, cmap="RdBu_r", vmin=-lim, vmax=lim)
+        ax.set_title(f"{LANG_NAMES[lang]}: rank 1 for {topk_accuracy(S, 1):.0%}", fontsize=11)
+    fig.suptitle(f"{model}: word images (rows) against photo means (columns), centered cosine", fontsize=13)
     fig.tight_layout()
-    fig.savefig(out_path, dpi=120)
+    fig.savefig(out_path, dpi=110)
     plt.close(fig)
 
 
@@ -85,38 +80,49 @@ def main() -> None:
 
     manifest = json.loads(PHOTO_MANIFEST.read_text())
     concepts = manifest["concepts"]
-    zh_of = load_translations()
-    missing = [c["word"] for c in concepts if c["word"] not in zh_of]
-    if missing:
-        raise ValueError(f"no Mandarin word in data/translations_zh.tsv for: {', '.join(missing)}")
-    labels = {"en": [c["word"] for c in concepts], "zh": [zh_of[c["word"]] for c in concepts]}
-    n = len(concepts)
+    words = [c["word"] for c in concepts]
+    labels = {}
+    for lang in LANGS:
+        tr = load_translations(lang)
+        missing = [w for w in words if not tr.get(w)]
+        if missing:
+            raise ValueError(f"no {LANG_NAMES[lang]} word in data/translations.tsv for: {', '.join(missing)}")
+        labels[lang] = [tr[w] for w in words]
+    n = len(words)
     photos = load_photos(manifest)
-    word_images = {lang: render_words(labels[lang], lang) for lang in ("en", "zh")}
+    word_images = {lang: render_words(labels[lang], lang) for lang in LANGS}
 
     CORE_DIR.mkdir(parents=True, exist_ok=True)
     EMBEDDINGS_DIR.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(np.concatenate([tile(word_images["en"]), tile(word_images["zh"])])).save(CORE_DIR / "words.png")
+    Image.fromarray(np.concatenate([tile(word_images[lang]) for lang in LANGS])).save(CORE_DIR / "words.png")
 
-    rows = []
-    ranks = {"word": labels["en"], "zh": labels["zh"], "category": [c["category"] for c in concepts]}
-    site = {"words": labels["en"], "zh": labels["zh"], "category": ranks["category"],
+    # How much each translated word looks like the English name (only meaningful within Latin script).
+    look = {lang: np.array([spelling_similarity(t, w) for t, w in zip(labels[lang], words)]) for lang in LANGS}
+    spelling = pd.DataFrame({"word": words, **{f"{lang}": labels[lang] for lang in LANGS if lang != "en"},
+                             **{f"similarity_{lang}": look[lang].round(3) for lang in LANGS if lang != "en"}})
+    spelling.to_csv(CORE_DIR / "spelling.csv", index=False)
+
+    rows, split_rows = [], []
+    ranks = {"word": words, "category": [c["category"] for c in concepts]}
+    site = {"words": words, "labels": labels, "category": ranks["category"],
+            "langs": {lang: {"name": LANG_NAMES[lang], "script": SCRIPTS[lang]} for lang in LANGS},
+            "spelling": {lang: look[lang].round(3).tolist() for lang in LANGS},
             "photos_per_concept": manifest["photos_per_concept"], "sample_seed": manifest["sample_seed"],
             "pairs": ["_".join(p) for p in PAIRS], "models": {}}
     for key in args.models:
         t_model = time.time()
         enc = load_encoder(key)
-        E = {"photo": np.stack([enc(p).mean(axis=0) for p in photos]),  # (n, D) mean photo embedding
-             "en": enc(word_images["en"]), "zh": enc(word_images["zh"])}  # (n, D) one embedding per word image
+        E = {"photo": np.stack([enc(p).mean(axis=0) for p in photos])}   # (n, D) mean photo embedding
+        E.update({lang: enc(word_images[lang]) for lang in LANGS})        # (n, D) one embedding per word image
         del enc
-        np.savez(EMBEDDINGS_DIR / f"core_{key}.npz", words=labels["en"], words_zh=labels["zh"], **E)
+        np.savez(EMBEDDINGS_DIR / f"core_{key}.npz", words=words, **E)
         sims = {}
         for q, c in PAIRS:
             pair = f"{q}_{c}"
             for variant in ("centered", "raw"):
                 S = similarity(E[q], E[c], centered=variant == "centered")
                 rows.append({
-                    "model": key, "pair": pair, "variant": variant, "n": n,
+                    "model": key, "pair": pair, "lang": q, "against": c, "variant": variant, "n": n,
                     "top1": topk_accuracy(S, 1), "top5": topk_accuracy(S, 5),
                     "chance_top1": 1 / n, "chance_top5": 5 / n,
                     "median_rank": float(np.median(correct_ranks(S))),
@@ -124,18 +130,35 @@ def main() -> None:
                     "p_perm": permutation_pvalue(S, N_PERM, SEED),
                 })
             sims[pair] = similarity(E[q], E[c])
-            ranks[f"{key}_{pair}"] = correct_ranks(sims[pair])
+            r = correct_ranks(sims[pair])
+            ranks[f"{key}_{pair}"] = r
+            if SCRIPTS[q] == "Latin" and q != "en":  # same alphabet: split by whether the word looks like English
+                like = look[q] >= COGNATE
+                for name, mask in (("looks like English", like), ("does not", ~like)):
+                    split_rows.append({"model": key, "pair": pair, "group": name, "n": int(mask.sum()),
+                                       "top1": float((r[mask] == 1).mean()) if mask.any() else float("nan")})
         site["models"][key] = {pair: np.round(S.astype(float), 3).tolist() for pair, S in sims.items()}
-        plot_heatmaps(key, sims, labels, CORE_DIR / f"heatmap_{key}.png")
+        plot_heatmaps(key, sims, CORE_DIR / f"heatmap_{key}.png")
         print(f"{key}: {time.time() - t_model:.0f} s", flush=True)
 
     df = pd.DataFrame(rows)
+    split = pd.DataFrame(split_rows)
     df.to_csv(CORE_DIR / "metrics.csv", index=False, float_format="%.4f")
+    split.to_csv(CORE_DIR / "spelling_split.csv", index=False, float_format="%.4f")
     pd.DataFrame(ranks).to_csv(CORE_DIR / "ranks.csv", index=False)
     site["metrics"] = json.loads(df[df.variant == "centered"].round(4).to_json(orient="records"))
+    site["spelling_split"] = json.loads(split.round(4).to_json(orient="records"))
+    site["cognate_threshold"] = COGNATE
     (CORE_DIR / "site_data.json").write_text(json.dumps(site, ensure_ascii=False, separators=(",", ":")))
-    print(df[df.variant == "centered"].drop(columns=["variant", "chance_top1", "chance_top5"])
-          .to_string(index=False, float_format=lambda v: f"{v:.4f}"))
+
+    c = df[df.variant == "centered"]
+    for against in ("photo", "en"):
+        print(f"\nrank-1 share, word image against {'photos' if against == 'photo' else 'English word image'} (chance {1 / n:.2f})")
+        print(c[c.against == against].pivot(index="model", columns="lang", values="top1")
+              .reindex(index=args.models, columns=[l for l in LANGS if (l, against) in PAIRS])
+              .to_string(float_format=lambda v: f"{v:.2f}"))
+    print("\nSpanish and French, split by spelling similarity to the English name")
+    print(split.to_string(index=False, float_format=lambda v: f"{v:.2f}"))
     print(f"\n{n} concepts, {sum(len(p) for p in photos)} photos, {time.time() - t0:.0f} s total. Written to {CORE_DIR}")
 
 

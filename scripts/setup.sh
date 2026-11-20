@@ -16,6 +16,8 @@ mkdir -p data/fonts
 fetch() { [ -s "$2" ] || curl -fsSL -o "$2" "$1"; }
 fetch https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSans/hinted/ttf/NotoSans-Regular.ttf data/fonts/NotoSans-Regular.ttf
 fetch https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/SC/NotoSansSC-Regular.otf data/fonts/NotoSansSC-Regular.otf
+fetch https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/JP/NotoSansJP-Regular.otf data/fonts/NotoSansJP-Regular.otf
+fetch https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSansArabic/hinted/ttf/NotoSansArabic-Regular.ttf data/fonts/NotoSansArabic-Regular.ttf
 
 .venv/bin/python -m scripts.fetch_photos
 .venv/bin/python -m pytest -q tests
