@@ -118,6 +118,18 @@ table.mini { border-collapse: collapse; width: 100%; font-size: 13px }
 .mini td { padding: 3px 6px; border-bottom: 1px solid var(--line) } .mini tr.sel { background: var(--accent-soft) }
 .mini tbody tr { cursor: pointer }
 .split { overflow-x: auto; margin-top: 6px }
+.gen { overflow-x: auto }
+.gen table { border-collapse: separate; border-spacing: 6px; margin: -6px }
+.gen th { font-size: 12px; font-weight: 600; color: var(--muted); text-align: left; padding: 0 2px; white-space: nowrap }
+.gen th.w { color: var(--ink); font-size: 13.5px; vertical-align: middle; padding-right: 8px }
+.gen td { vertical-align: top }
+.gen figure { margin: 0; width: 132px }
+.gen img { display: block; width: 132px; height: 132px; border-radius: 6px; border: 3px solid var(--line) }
+.gen figure.hit img { border-color: var(--accent) }
+.gen figcaption { font-size: 11.5px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums }
+.gen figure.hit figcaption { color: var(--accent); font-weight: 600 }
+.gensum { display: flex; gap: 8px 20px; flex-wrap: wrap; font-size: 13.5px; margin-bottom: 14px }
+.gensum b { font-family: var(--display); font-size: 17px }
 </style>
 
 <div class="wrap">
@@ -160,6 +172,12 @@ table.mini { border-collapse: collapse; width: 100%; font-size: 13px }
     <div class="head"><h2>Every concept</h2><p>Rank of the correct concept for the selected language and comparison, one column per model. Click a header to sort, a row to inspect.</p></div>
     <div class="chips" id="chips"></div>
     <div class="tablebox"><table class="words" id="words"></table></div>
+  </section>
+
+  <section class="panel" id="genPanel" hidden>
+    <div class="head"><h2>Pictures drawn from word embeddings</h2><p>A diffusion decoder draws what <span id="genModel"></span> stored for each word image. The first column is drawn from real photo embeddings and shows the best the pipeline can do. A teal frame means an independent ImageNet classifier puts the right class in its top 5 of 1,000; the caption is the rank it gives the right class. A pilot on <span id="genN"></span> hand-picked concepts with one random seed each: an illustration, not evidence.</p></div>
+    <div class="gensum" id="genSum"></div>
+    <div class="gen"><table id="gen"></table></div>
   </section>
 
   <section class="panel">
@@ -325,10 +343,26 @@ function drawStatic() {
     for (const m of modelKeys) { const r = D.seeds.filter(s => s.model === m); if (r.length) box.append(el("span", "", MODELS[m][0] + ": " + r.map(s => pct(s.top1)).join(", "))); } }
 }
 
+function drawGenerated() {
+  const G = D.generated; if (!G) return;
+  $("genPanel").hidden = false; $("genModel").textContent = MODELS[G.model][0]; $("genN").textContent = G.words.length;
+  const name = c => c === "photo" ? "Photos (best case)" : D.langs[c].name + " word";
+  const sum = $("genSum");
+  for (const c of G.conditions) { const n = G.words.filter(w => G.rank[c][w] <= 5).length; const sp = el("span"); const b = el("b", "num", n + " of " + G.words.length); sp.append(name(c) + ": ", b); sum.append(sp); }
+  const t = $("gen"), hr = el("tr"); hr.append(el("th")); for (const c of G.conditions) hr.append(el("th", "", name(c))); t.append(hr);
+  for (const w of G.words) { const tr = el("tr"); tr.append(el("th", "w", w));
+    for (const c of G.conditions) { const td = el("td"), f = el("figure", G.rank[c][w] <= 5 ? "hit" : ""), im = el("img");
+      im.src = G.img[c][w]; im.loading = "lazy"; im.width = 132; im.height = 132;
+      const lab = c === "photo" ? w : D.labels[c][D.words.indexOf(w)];
+      im.alt = "Picture drawn from " + (c === "photo" ? "photos of " : "the word ") + lab;
+      f.append(im, el("figcaption", "", (c === "photo" ? "" : lab + " \u00b7 ") + "rank " + G.rank[c][w])); td.append(f); tr.append(td); }
+    t.append(tr); }
+}
+
 function render() { drawScore(); drawGrid(); drawInspector(); drawTable(); }
 $("concept").onchange = e => { state.sel = +e.target.value; render(); };
 new ResizeObserver(() => drawGrid()).observe(cv.parentElement);
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
 new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-drawStatic(); render();
+drawStatic(); drawGenerated(); render();
 </script>
