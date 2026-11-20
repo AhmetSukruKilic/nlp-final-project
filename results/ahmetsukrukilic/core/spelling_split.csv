@@ -1,0 +1,25 @@
+model,pair,group,n,top1
+dinov3_h,es_photo,looks like English,13,0.7692
+dinov3_h,es_photo,does not,37,0.2973
+dinov3_h,fr_photo,looks like English,15,0.6000
+dinov3_h,fr_photo,does not,35,0.0857
+dinov3_h,es_en,looks like English,13,0.9231
+dinov3_h,es_en,does not,37,0.2703
+dinov3_h,fr_en,looks like English,15,0.7333
+dinov3_h,fr_en,does not,35,0.1143
+clip_b16,es_photo,looks like English,13,0.7692
+clip_b16,es_photo,does not,37,0.0541
+clip_b16,fr_photo,looks like English,15,0.6000
+clip_b16,fr_photo,does not,35,0.0571
+clip_b16,es_en,looks like English,13,0.9231
+clip_b16,es_en,does not,37,0.1892
+clip_b16,fr_en,looks like English,15,0.9333
+clip_b16,fr_en,does not,35,0.1143
+untrained_vitb,es_photo,looks like English,13,0.0000
+untrained_vitb,es_photo,does not,37,0.0000
+untrained_vitb,fr_photo,looks like English,15,0.0000
+untrained_vitb,fr_photo,does not,35,0.0000
+untrained_vitb,es_en,looks like English,13,0.4615
+untrained_vitb,es_en,does not,37,0.0000
+untrained_vitb,fr_en,looks like English,15,0.7333
+untrained_vitb,fr_en,does not,35,0.0286

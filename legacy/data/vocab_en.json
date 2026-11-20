@@ -1,0 +1,52 @@
+{
+  "lang": "en",
+  "pairs": {
+    "synonym": [
+      ["big", "large"], ["small", "little"], ["fast", "quick"], ["happy", "glad"],
+      ["begin", "start"], ["finish", "complete"], ["smart", "clever"], ["rich", "wealthy"],
+      ["angry", "mad"], ["simple", "easy"], ["difficult", "tough"], ["buy", "purchase"],
+      ["shut", "close"], ["choose", "pick"], ["gift", "present"], ["help", "assist"],
+      ["rock", "stone"], ["road", "street"], ["car", "automobile"], ["couch", "sofa"],
+      ["mistake", "error"], ["answer", "reply"], ["shout", "yell"], ["strange", "odd"],
+      ["chilly", "cool"], ["story", "tale"], ["job", "occupation"], ["sick", "ill"],
+      ["scared", "afraid"], ["tired", "weary"]
+    ],
+    "antonym": [
+      ["hot", "cold"], ["up", "down"], ["good", "bad"], ["old", "young"],
+      ["high", "low"], ["push", "pull"], ["light", "dark"], ["early", "late"],
+      ["win", "lose"], ["love", "hate"], ["true", "false"], ["full", "empty"],
+      ["strong", "weak"], ["wet", "dry"], ["thick", "thin"], ["long", "short"],
+      ["day", "night"], ["alive", "dead"], ["inside", "outside"], ["above", "below"]
+    ],
+    "singular_plural": [
+      ["book", "books"], ["chair", "chairs"], ["window", "windows"], ["bottle", "bottles"],
+      ["city", "cities"], ["baby", "babies"], ["box", "boxes"], ["glass", "glasses"],
+      ["key", "keys"], ["cup", "cups"], ["door", "doors"], ["letter", "letters"],
+      ["shoe", "shoes"], ["river", "rivers"], ["child", "children"], ["man", "men"],
+      ["woman", "women"], ["person", "people"], ["knife", "knives"], ["shelf", "shelves"]
+    ],
+    "country_capital": [
+      ["France", "Paris"], ["Germany", "Berlin"], ["Italy", "Rome"], ["Spain", "Madrid"],
+      ["Japan", "Tokyo"], ["China", "Beijing"], ["Russia", "Moscow"], ["Egypt", "Cairo"],
+      ["Greece", "Athens"], ["Canada", "Ottawa"], ["Kenya", "Nairobi"], ["Peru", "Lima"],
+      ["Norway", "Oslo"], ["Sweden", "Stockholm"], ["Denmark", "Copenhagen"], ["Poland", "Warsaw"],
+      ["Austria", "Vienna"], ["Portugal", "Lisbon"], ["Thailand", "Bangkok"], ["Cuba", "Havana"]
+    ],
+    "one_edit": [
+      ["pen", "pin"], ["map", "mop"], ["bag", "beg"], ["lamp", "limp"],
+      ["fan", "fun"], ["net", "nut"], ["bell", "belt"], ["coat", "boat"],
+      ["mail", "nail"], ["tent", "test"]
+    ]
+  },
+  "categories": {
+    "animal": ["dog", "cat", "horse", "cow", "pig", "sheep", "wolf", "fox", "tiger", "lion", "rabbit", "mouse", "chicken", "duck", "fish"],
+    "body_part": ["hand", "foot", "head", "eye", "ear", "mouth", "nose", "heart", "liver", "lung", "leg", "face", "arm", "tooth", "hair"],
+    "plant": ["tree", "grass", "flower", "bamboo", "pine", "willow", "peach", "plum", "apricot", "lotus", "chrysanthemum", "orchid", "leaf", "root", "wheat"]
+  },
+  "decoys": {},
+  "pseudowords": [
+    "blorque", "florp", "trantik", "glimber", "snorp", "plurk", "mavish", "dreb", "zunt", "quindle",
+    "frell", "brontish", "splink", "vorp", "clanth", "gromp", "nusk", "prindle", "wesk", "stoob"
+  ],
+  "translations": {}
+}

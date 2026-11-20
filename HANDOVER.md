@@ -1,0 +1,101 @@
+# Handover
+
+Date: 2026-11-20
+Branch: `feature/core-word-photo`, pull request 1 into `main` (open, not merged).
+Read in this order: `FINDINGS.md` (what we found), `SPEC.md` (method, and Part II = the plan), this file
+(state and next steps). Results page: `site/index.html`.
+
+## What changed today
+
+The project was cut down from a large reproduction pipeline to one small test, then extended.
+
+| step | what | where |
+|---|---|---|
+| 1 | Old pipeline (photo backgrounds, control images, synonym retrieval, radical control) frozen | `legacy/` |
+| 2 | Core test: word image against the mean of 20 photos, 50 of the paper's 200 class names, 3 models, 3 minutes | `scripts/run_core.py` |
+| 3 | Stability check on three random samples of names | `scripts/seed_check.py` |
+| 4 | Seven languages: English, Spanish, French, Russian, Arabic, Japanese, Mandarin | `data/translations.tsv` |
+| 5 | Spelling control for Spanish and French look-alikes | `src/spelling.py` |
+| 6 | Nearest single photos per word | `scripts/nearest_photos.py` |
+| 7 | Pictures drawn from word embeddings with a diffusion decoder, 8-concept pilot | `scripts/generate.py` |
+| 8 | Interactive results page | `site/`, `scripts/build_site.py` |
+| 9 | Findings written up; expansion planned | `FINDINGS.md`, `SPEC.md` Part II |
+
+## Headline results
+
+Rank-1 share, word image against photos, 50 concepts, chance 0.02:
+
+| model | English | Spanish | French | Russian | Arabic | Japanese | Mandarin |
+|---|---|---|---|---|---|---|---|
+| DINOv3-H (images only) | 0.70 | 0.42 | 0.24 | 0.30 | 0.00 | 0.02 | 0.00 |
+| CLIP-B/16 (English captions) | 0.90 | 0.24 | 0.22 | 0.06 | 0.02 | 0.02 | 0.02 |
+| untrained ViT-B | 0.04 | 0.00 | 0.00 | 0.08 | 0.02 | 0.04 | 0.02 |
+
+- The paper's claim reproduces for English and is stable across samples (0.70 to 0.72).
+- DINOv3-H also reads Spanish and Russian words that share no spelling with English; CLIP-B/16 does not.
+- Arabic, Japanese and Mandarin are at chance for every model.
+
+## Deadlines
+
+- **Presentation: Friday 27 November 2026**, strictly 8 minutes, slides submitted beforehand.
+- **Report: last day of revision week** (date not in the slides; check the course page).
+
+## Plan (SPEC.md Part II)
+
+Updated at the end of the day after reading lectures 8.1 to 10.3. Proposed priority, to be confirmed by
+the team: **Part V first** (one vision-language model: the word as text, as pixels, and the thing as a
+photo, layer by layer; the instructor's own suggestion), minimal version for the presentation. E0 and A
+to D move to the report. Next concrete step: smoke test that `Qwen/Qwen2.5-VL-3B-Instruct` loads here
+and returns every layer's hidden state.
+
+
+Treat the vision model as a word-embedding model and test it with the course's tools.
+
+| part | what | status |
+|---|---|---|
+| V | One VLM, three routes (text, pixels, photo), per-layer retrieval, logit lens, Mandarin question | **next; not started** |
+| E0 | Vocabulary from MUSE dictionaries (es, fr, ru to en), word frequencies, one cached embedding per word | planned, for the report |
+| A | Vision word vectors against fastText: WordSim-353, analogies, space comparison with spelling controlled | planned |
+| B | Translation without text: nearest neighbour and learned linear map, against a spelling-only translator | planned |
+| C | Classify photos from a written label in four languages, against normal CLIP zero-shot | planned |
+| D | Logistic regression on what predicts a hit; layer-by-layer curve | planned |
+
+Order: V first (does not need E0). For A to D: E0 first (about 40 minutes of compute), then A + D1, B,
+C + D2 can go in parallel, one person each.
+
+## Open items before relying on the results
+
+- [ ] Native readers review `data/translations.tsv` (all six languages were translated by one person).
+- [ ] Merge pull request 1 after review.
+- [ ] `scripts/setup.sh` was rewritten; run it once end to end on a fresh clone.
+- [ ] Full 50-concept run of `scripts/generate.py` (about 45 minutes) if the pictures are wanted beyond the pilot.
+- [ ] Team confirms the priority order in SPEC Part II and who takes which part.
+- [ ] Course overlap: the NLP rules forbid reusing another course's project. Do not submit this work to
+      ELEC4542 as well without written permission from both instructors (proposed split in SPEC Part II).
+- [ ] Verify the papers named in the VLM idea note before citing any of them.
+- [ ] Sign up for a presentation slot when the sheet is released.
+- [ ] Find download sources for WordSim-353 and the Google analogy set (not checked yet).
+
+## Things that are easy to get wrong
+
+- Compare words against **photos** for claims about meaning. Word against English word is contaminated
+  by spelling: the untrained model matches 24% of French words to their English look-alikes.
+- Scores here are not comparable with the paper's tables: we rank among 50 candidates, the paper among
+  1,000, and we use one plain rendering per word.
+- Centering matters: each set of vectors has its own mean removed before cosine. Without it DINOv3-H
+  drops from 0.70 to 0.48 on English.
+- ImageNet photos are not committed and must not be: `data/photos/*/`, `results/*/core/nearest/` and the
+  single generated images are gitignored. The results page shows no ImageNet photos.
+- `legacy/` does not run from where it is; use branch `feature/reproduction-pipeline`.
+- `results/<user>/figures/` and `results/<user>/metrics/` from the old pipeline are untracked local files.
+
+## Run
+
+```bash
+bash scripts/setup.sh
+.venv/bin/python -m scripts.run_core        # 3.5 minutes
+.venv/bin/python -m scripts.build_site
+```
+
+Downloads on first use: ImageNet validation parquet 700 MB, DINOv3-H 3.4 GB, CLIP-B 0.6 GB; the diffusion
+decoder for `scripts/generate.py` another 6.4 GB.

@@ -1,0 +1,33 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+
+# large or regenerable assets (see HANDOVER.md for how to recreate)
+data/fonts/
+data/unihan/
+data/backgrounds/*.png
+
+# per-person results live in results/<git-user>/ (see src/config.py results_user):
+# metrics, figures and pilot outputs are committed; embeddings and logs stay local
+results/*/embeddings/
+results/*/logs/
+# legacy top-level paths (temporary symlinks while old runs finish)
+results/embeddings
+results/figures
+results/logs
+results/metrics
+results/pilot
+
+# setup.sh download scratch (archives)
+.downloads/
+
+# core test photos (regenerate with scripts/fetch_photos.py; manifest.json is committed)
+data/photos/*/
+
+# contact sheets of ImageNet photos (not redistributed)
+results/*/core/nearest/
+
+# single generated images (contact sheets and CSVs are committed)
+results/*/core/generated/

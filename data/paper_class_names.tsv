@@ -1,0 +1,201 @@
+word	wnid	imagenet_index	category	class_name
+accordion	n02672831	401	instrument	accordion, piano accordion, squeeze box
+acorn	n12267677	988	other	acorn
+ant	n02219486	310	animal	ant, emmet, pismire
+apron	n02730930	411	clothing	apron
+backpack	n02769748	414	container	backpack, back pack, knapsack, packsack, rucksack, haversack
+badger	n02447366	362	animal	badger
+bagel	n07693725	931	food	bagel, beigel
+banana	n07753592	954	other	banana
+banjo	n02787622	420	instrument	banjo
+barn	n02793495	425	structure	barn
+barrow	n02797295	428	vehicle	barrow, garden cart, lawn cart, wheelbarrow
+bathtub	n02808440	435	container	bathtub, bathing tub, bath, tub
+beagle	n02088364	162	animal	beagle
+beaver	n02363005	337	animal	beaver
+bee	n02206856	309	animal	bee
+bell	n03017168	494	instrument	chime, bell, gong
+bikini	n02837789	445	clothing	bikini, two-piece
+binoculars	n02841315	447	device	binoculars, field glasses, opera glasses
+bison	n02410509	347	animal	bison
+boar	n02396427	342	animal	wild boar, boar, Sus scrofa
+bonnet	n02869837	452	clothing	bonnet, poke bonnet
+bra	n02892767	459	clothing	brassiere, bra, bandeau
+broccoli	n07714990	937	other	broccoli
+broom	n02906734	462	other	broom
+bubble	n09229709	971	other	bubble
+bucket	n02909870	463	container	bucket, pail
+buckle	n02910353	464	device	buckle
+burrito	n07880968	965	food	burrito
+candle	n02948072	470	device	candle, taper, wax light
+cannon	n02950826	471	device	cannon
+carousel	n02966193	476	device	carousel, carrousel, merry-go-round, roundabout, whirligig
+castle	n02980441	483	structure	castle
+cauldron	n02939185	469	container	caldron, cauldron
+cello	n02992211	486	instrument	cello, violoncello
+chainsaw	n03000684	491	device	chain saw, chainsaw
+cheetah	n02130308	293	animal	cheetah, chetah, Acinonyx jubatus
+chihuahua	n02085620	151	animal	Chihuahua
+church	n03028079	497	structure	church, church building
+cleaver	n03041632	499	other	cleaver, meat cleaver, chopper
+cliff	n09246464	972	other	cliff, drop, drop-off
+closet	n04550184	894	other	wardrobe, closet, press
+coast	n09428293	978	other	seashore, coast, seacoast, sea-coast
+cockroach	n02233338	314	animal	cockroach, roach
+corn	n12144580	987	other	corn
+cougar	n02125311	286	animal	cougar, puma, catamount, mountain lion, painter, panther, Felis concolor
+coyote	n02114855	272	animal	coyote, prairie wolf, brush wolf, Canis latrans
+cradle	n03125729	516	other	cradle
+crib	n03131574	520	other	crib, cot
+cricket	n02229544	312	animal	cricket
+cucumber	n07718472	943	other	cucumber, cuke
+cup	n07930864	968	food	cup
+daisy	n11939491	985	plant	daisy
+dam	n03160309	525	structure	dam, dike, dyke
+desk	n03179701	526	other	desk
+diaper	n03188531	529	clothing	diaper, nappy, napkin
+dishwasher	n03207941	534	other	dishwasher, dish washer, dishwashing machine
+dock	n03216828	536	structure	dock, dockage, docking facility
+dome	n03220513	538	other	dome
+dough	n07860988	961	food	dough
+dragonfly	n02268443	319	animal	dragonfly, darning needle, devil's darning needle, sewing needle, snake feeder, snake doctor, mosquito hawk, skeeter hawk
+drake	n01847000	97	animal	drake
+drum	n03249569	541	instrument	drum, membranophone, tympan
+eel	n02526121	390	animal	eel
+espresso	n07920052	967	food	espresso
+ferret	n02443484	359	animal	black-footed ferret, ferret, Mustela nigripes
+fig	n07753113	952	other	fig
+flamingo	n02007558	130	animal	flamingo
+flute	n03372029	558	instrument	flute, transverse flute
+fly	n02190166	308	animal	fly
+fountain	n03388043	562	structure	fountain
+goldfish	n01443537	1	animal	goldfish, Carassius auratus
+goose	n01855672	99	animal	goose
+gorilla	n02480855	366	animal	gorilla, Gorilla gorilla
+gown	n03450230	578	clothing	gown
+greenhouse	n03457902	580	structure	greenhouse, nursery, glasshouse
+grille	n03459775	581	structure	grille, radiator grille
+guillotine	n03467068	583	device	guillotine
+hammer	n03481172	587	other	hammer
+hamper	n03482405	588	container	hamper
+hamster	n02342885	333	animal	hamster
+hare	n02326432	331	animal	hare
+hatchet	n03498962	596	other	hatchet
+hay	n07802026	958	food	hay
+hen	n01514859	8	animal	hen
+hippo	n02398521	344	animal	hippopotamus, hippo, river horse, Hippopotamus amphibius
+holster	n03527444	597	other	holster
+hook	n03532672	600	device	hook, claw
+husky	n02109961	248	animal	Eskimo dog, husky
+impala	n02422699	352	animal	impala, Aepyceros melampus
+jaguar	n02128925	290	animal	jaguar, panther, Panthera onca, Felis onca
+jay	n01580077	17	animal	jay
+jean	n03594734	608	clothing	jean, blue jean, denim
+jeep	n03594945	609	vehicle	jeep, landrover
+jellyfish	n01910747	107	animal	jellyfish
+knot	n03627232	616	device	knot
+koala	n01882714	105	animal	koala, koala bear, kangaroo bear, native bear, Phascolarctos cinereus
+lakeside	n09332890	975	other	lakeside, lakeshore
+laptop	n03642806	620	device	laptop, laptop computer
+lemon	n07749582	951	other	lemon
+leopard	n02128385	288	animal	leopard, Panthera pardus
+library	n03661043	624	structure	library
+lifeboat	n03662601	625	vehicle	lifeboat
+lighter	n03666591	626	device	lighter, light, igniter, ignitor
+lighthouse	n02814860	437	structure	beacon, lighthouse, beacon light, pharos
+limo	n03670208	627	vehicle	limousine, limo
+liner	n03673027	628	vehicle	liner, ocean liner
+lion	n02129165	291	animal	lion, king of beasts, Panthera leo
+lynx	n02127052	287	animal	lynx, catamount
+maltese	n02085936	153	animal	Maltese dog, Maltese terrier, Maltese
+mantis	n02236044	315	animal	mantis, mantid
+mask	n03724870	643	clothing	mask
+maze	n03733281	646	other	maze, labyrinth
+microphone	n03759954	650	device	microphone, mike
+microwave	n03761084	651	other	microwave, microwave oven
+mink	n02442845	357	animal	mink
+monastery	n03781244	663	structure	monastery
+mosque	n03788195	668	structure	mosque
+mower	n03649909	621	other	lawn mower, mower
+mushroom	n07734744	947	other	mushroom
+muzzle	n03803284	676	device	muzzle
+nail	n03804744	677	device	nail
+necklace	n03814906	679	other	necklace
+orange	n07747607	950	other	orange
+ostrich	n01518878	9	animal	ostrich, Struthio camelus
+otter	n02444819	360	animal	otter
+palace	n03877845	698	structure	palace
+parachute	n03888257	701	other	parachute, chute
+peacock	n01806143	84	animal	peacock
+pelican	n02051845	144	animal	pelican
+pickup	n03930630	717	vehicle	pickup, pickup truck
+pig	n02395406	341	animal	hog, pig, grunter, squealer, Sus scrofa
+pineapple	n07753275	953	other	pineapple, ananas
+pitcher	n03950228	725	container	pitcher, ewer
+pizza	n07873807	963	food	pizza, pizza pie
+plow	n03967562	730	other	plow, plough
+pole	n03976657	733	other	pole
+printer	n04004767	742	device	printer
+prison	n04005630	743	structure	prison, prison house
+projectile	n04008634	744	device	projectile, missile
+pug	n02110958	254	animal	pug, pug-dog
+quail	n01806567	85	animal	quail
+quill	n04033901	749	other	quill, quill pen
+ram	n02412080	348	animal	ram, tup
+reel	n04067472	758	device	reel
+restaurant	n04081281	762	structure	restaurant, eating house, eating place, eatery
+revolver	n04086273	763	device	revolver, six-gun, six-shooter
+rifle	n04090263	764	device	rifle
+robin	n01558993	15	animal	robin, American robin, Turdus migratorius
+sax	n04141076	776	instrument	sax, saxophone
+schooner	n04147183	780	vehicle	schooner
+scorpion	n01770393	71	animal	scorpion
+screen	n04152593	782	device	screen, CRT screen
+semi	n04467665	867	vehicle	trailer truck, tractor trailer, trucking rig, rig, articulated lorry, semi
+shovel	n04208210	792	other	shovel
+skillet	n03400231	567	other	frying pan, frypan, skillet
+skunk	n02445715	361	animal	skunk, polecat, wood pussy
+slug	n01945685	114	animal	slug
+snail	n01944390	113	animal	snail
+sock	n04254777	806	clothing	sock
+speaker	n03691459	632	device	loudspeaker, speaker, speaker unit, loudspeaker system, speaker system
+spindle	n04277352	816	other	spindle
+stage	n04296562	819	other	stage
+starfish	n02317335	327	animal	starfish, sea star
+strawberry	n07745940	949	other	strawberry
+stretcher	n04336792	830	other	stretcher
+sturgeon	n02640242	394	animal	sturgeon
+submarine	n04347754	833	vehicle	submarine, pigboat, sub, U-boat
+suit	n04350905	834	clothing	suit, suit of clothes
+sweatshirt	n04370456	841	clothing	sweatshirt
+swing	n04371774	843	device	swing
+syringe	n04376876	845	device	syringe
+tandem	n02835271	444	vehicle	bicycle-built-for-two, tandem bicycle, tandem
+tank	n04389033	847	vehicle	tank, army tank, armored combat vehicle, armoured combat vehicle
+taxi	n02930766	468	vehicle	cab, hack, taxi, taxicab
+teddy	n04399382	850	other	teddy, teddy bear
+television	n04404412	851	other	television, television system
+terrace	n03899768	706	structure	patio, terrace
+throne	n04429376	857	other	throne
+tick	n01776313	78	animal	tick
+tiger	n02129604	292	animal	tiger, Panthera tigris
+toaster	n04442312	859	other	toaster
+torch	n04456115	862	device	torch
+tractor	n04465501	866	vehicle	tractor
+tripod	n04485082	872	device	tripod
+trumpet	n03110669	513	instrument	cornet, horn, trumpet, trump
+umbrella	n04507155	879	other	umbrella
+vacuum	n04517823	882	other	vacuum, vacuum cleaner
+valley	n09468604	979	other	valley, vale
+vase	n04522168	883	container	vase
+velvet	n04525038	885	other	velvet
+violin	n04536866	889	instrument	violin, fiddle
+volcano	n09472597	980	other	volcano
+vulture	n01616318	23	animal	vulture
+wallet	n04548362	893	container	wallet, billfold, notecase, pocketbook
+washer	n04554684	897	other	washer, automatic washer, washing machine
+weasel	n02441942	356	animal	weasel
+wig	n04584207	903	clothing	wig
+wool	n04599235	911	other	wool, woolen, woollen
+wreck	n04606251	913	vehicle	wreck
+zebra	n02391049	340	animal	zebra

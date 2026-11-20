@@ -1,0 +1,54 @@
+{
+  "checks": [
+    {
+      "name": "zh_glyph_not_tofu",
+      "status": "PASS",
+      "detail": "\u5927\u5de8 differ from .notdef and each other"
+    },
+    {
+      "name": "control_matches_outside_bbox",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "control_differs_inside_bbox",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "control_patch_mean_color_close",
+      "status": "PASS",
+      "detail": "max channel diff=0.032"
+    },
+    {
+      "name": "deterministic_rendering",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "embeddings_finite",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "name": "embeddings_shape",
+      "status": "PASS",
+      "detail": "(10, 768)"
+    },
+    {
+      "name": "control_not_noop",
+      "status": "PASS",
+      "detail": "mean cos(word,ctrl)=0.6975"
+    },
+    {
+      "name": "control_not_wildly_off_distribution",
+      "status": "PASS",
+      "detail": "mean cos(word,ctrl)=0.6975"
+    }
+  ],
+  "throughput_images_per_sec": 64.36862717263381,
+  "estimated_full_run_minutes": 37.98123569488526,
+  "decision": "proceed with --n-bg 12 (default)",
+  "device": "mps",
+  "peak_memory_bytes": 1523269632
+}
