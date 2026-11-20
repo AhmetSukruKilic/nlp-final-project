@@ -4,6 +4,9 @@ Bare-bones test built on Gjølbye et al. (2026, arXiv:2610.13252). The earlier, 
 (photo backgrounds, phase-randomized controls, synonym/antonym retrieval, radical control) is frozen in
 `legacy/`; this is the base to build on.
 
+This file has two parts. Part I, below, is built and has results. Part II, at the end, is the plan for
+the expansion.
+
 ## Question
 
 For a frozen vision model, several views of one concept: an image of the word in each of seven languages
@@ -84,3 +87,166 @@ So `top1`, `top5` and `median_rank` are far easier here and not comparable with 
 - `<lang>_en` pairs are confounded by spelling: words spelled alike are similar pictures. Use
   `<lang>_photo` for claims about meaning.
 - Photos are not screened for visible text (the paper found this makes little difference: 0.230 vs 0.234).
+
+---
+
+# Part II: planned expansion (not built yet)
+
+Everything above is built and has results (`FINDINGS.md`). This part is the plan for what comes next.
+
+## Thesis
+
+The core test shows that DINOv3-H, trained on images only, links written words to the things they name,
+in several languages. Part II treats the model as an accidental **word-embedding model** and asks three
+things with the course's own tools: how good are its word vectors, what can be done with them, and why
+do they exist.
+
+| part | question | course material |
+|---|---|---|
+| E0 | shared vocabulary and embedding cache | Lecture 1.2 preprocessing |
+| A | how do vision word vectors compare with text word vectors? | Lecture 3 word embedding, intrinsic evaluation |
+| B | can the model translate words it was never taught? | Lecture 6 and 6.2, MT and alignment |
+| C | can it classify photos from a written label, in any language? | Lecture 1.2 ranked retrieval, Lecture 2 classification and its metrics |
+| D | which words does it read, and where in the network? | Lecture 2.2 logistic regression, Lecture 1.X tf-idf, Lecture 7 Transformer |
+
+Languages for A to D: English, Spanish, French, Russian (the ones with signal in Part I). Arabic,
+Japanese and Mandarin stay in the Part I scoreboard as negative results.
+Models throughout: `dinov3_h`, `clip_b16`, `untrained_vitb`.
+
+## E0. Shared foundation
+
+Replaces the hand translations with public dictionaries and caches one embedding per word.
+
+- **Dictionaries:** MUSE bilingual dictionaries (checked 2026-11-20, public):
+  `https://dl.fbaipublicfiles.com/arrival/dictionaries/<l>-en.0-5000.txt` (train split) and
+  `<l>-en.5000-6500.txt` (test split) for `l` in es, fr, ru. One "source target" pair per line; a source
+  word can have several valid targets.
+- **Filter:** both words alphabetic, one token, 3 to 12 letters, lowercase. Per language keep the first
+  2,000 distinct source words of the train split and the first 1,000 of the test split. English
+  vocabulary = every English target of a kept source word.
+- **Word properties** (`data/vocab/<l>.tsv`): `word`, `split`, `zipf` (`wordfreq.zipf_frequency`,
+  package checked on PyPI), `length`, `spelling_similarity` to its closest English target
+  (`src/spelling.py`).
+- **Embedding cache:** `results/<user>/embeddings/vocab_<model>_<lang>.npz` with `words` and `emb`, one
+  black-on-white image per word, same rendering as Part I. About 15,000 images; DINOv3-H runs about
+  7 images per second, so about 40 minutes once.
+- **Centering:** every vector is centered over its own language's vocabulary before any cosine.
+- **Text baseline:** fastText aligned vectors `wiki.<l>.align.vec`
+  (`https://dl.fbaipublicfiles.com/fasttext/vectors-aligned/`, checked). The files are 2 to 6 GB and sorted
+  by frequency; read only the first 200,000 lines of each.
+- **Form baseline:** character 2-gram and 3-gram tf-idf vectors of the spelled word (Lecture 1.X),
+  cosine similarity. This is what a model that only sees letter shapes could know.
+
+Done when: the three vocabularies and all caches exist and a test checks that every kept word renders
+with the configured font.
+
+## A. Vision word vectors against text word vectors
+
+- **A1 Word similarity (English):** WordSim-353. Spearman correlation between human scores and cosine of
+  centered vision vectors, over pairs where both words are single tokens. Report the number of pairs
+  used.
+- **A2 Analogies (English):** Google analogy set, capital-country and plural sections, 3CosAdd with the
+  three query words excluded, top-1 accuracy. The paper reports consistent capital offsets; this tests
+  whether they support retrieval.
+- **A3 Space comparison (all four languages):** sample 1,000 words per language. Spearman correlation
+  between the vision model's pairwise cosines and fastText's, over all word pairs. Then the partial
+  correlation controlling for form (character n-gram cosine) and length difference. Significance by
+  permuting word labels (Mantel test), 1,000 permutations. This is the partial-correlation analysis of
+  the original proposal, now on any language.
+- **Reference rows:** fastText itself (ceiling for A1, A2), untrained ViT-B (floor), character n-gram
+  vectors (form only).
+- **Output:** `results/<user>/core/intrinsic.csv`: `model, lang, test, n, score, p`.
+
+Done when: all three tests have a row for every model and reference, with the same word lists.
+
+## B. Translation without text
+
+Bilingual lexicon induction (the task of building a dictionary from two embedding spaces) for
+es→en, fr→en, ru→en. Candidates are all words of the English vocabulary. A translation counts as right
+if it is any of the dictionary's targets for that source word.
+
+- **B1 No training:** nearest English word image by centered cosine.
+- **B2 Learned map:** fit an orthogonal map (Procrustes) and a ridge map from the source language's
+  vectors to English vectors on train-split pairs; evaluate on test-split words only. Learning curve
+  over 250, 500, 1,000 and 2,000 training pairs.
+- **B3 Photo pivot (small, optional):** for the paper's 200 class names only: source word → nearest
+  class photo mean → that class's English name.
+- **Metrics:** precision at 1 and at 5, mean reciprocal rank.
+- **Baselines:** aligned fastText nearest neighbour (ceiling), character n-gram nearest neighbour (pick
+  the most similarly spelled English word: the form-only translator), untrained ViT-B.
+- **Controls:** every score also split by spelling similarity to the correct target (below 0.5 or not)
+  and by frequency tercile. A claim of translation rests on the "below 0.5" rows only, and for Russian
+  on all rows (different alphabet).
+- **Output:** `results/<user>/core/translation.csv`: `model, pair, method, n_train, split_group, n,
+  p_at_1, p_at_5, mrr`, plus `translation_examples.csv` (source, top 5 predicted, correct).
+
+Done when: B1 and B2 are reported for three language pairs and three models with all baselines, and the
+form-only translator is beaten or the report says it is not.
+
+## C. Classifying photos from a written label
+
+- **Photos:** the paper's 200 classes, 20 validation photos each (4,000 photos, about 10 minutes of
+  DINOv3-H). Photo vectors are centered with the mean of a separate set of photos (the 4,750 bridge
+  photos of `scripts/generate.py`), so no test photo is used for centering.
+- **Labels:** the 200 class names rendered as images, in English, and in Spanish, French and Russian
+  where the MUSE en-`l` dictionary has the name (report coverage; no hand translation).
+- **Photo → label (classification):** each photo is assigned the nearest label image. Top-1 and top-5
+  accuracy, mean reciprocal rank, macro precision, recall and F1 over classes.
+- **Label → photo (retrieval):** for each label, rank all 4,000 photos. Mean average precision and
+  precision at 10.
+- **Baselines:** CLIP-B/16 used the normal way (its text encoder, prompt "a photo of a {name}"); CLIP with
+  rendered labels; untrained ViT-B; chance 1/200.
+- **Output:** `results/<user>/core/zeroshot.csv`: `model, label_lang, label_kind, direction, n, top1,
+  top5, mrr, macro_p, macro_r, macro_f1, map, p_at_10`.
+
+Done when: the table exists for four label languages and the per-class F1 list is saved for error
+analysis.
+
+## D. Why it works
+
+- **D1 Which words (logistic regression, Lecture 2.2):** one row per (model, language, word). Outcome:
+  the word's correct English translation is ranked first in B1. Features, standardized: `zipf`, `length`,
+  `spelling_similarity`, character n-gram cosine to the target, rendered font size. Fit one model per
+  (vision model, language) with L2 regularization. Report coefficients with bootstrap 95% intervals
+  (1,000 resamples) and 5-fold cross-validated AUC. The paper guesses that reading comes from text seen
+  in training photos; if so, frequency should predict success after spelling is accounted for.
+- **D2 Where in the network (Lecture 7):** save the class token after every transformer block for the
+  Part I set (50 concepts, 7 languages, 1,000 photos). For each block: rank-1 share of word against
+  photos, per language, plus the spelling-only score (word against the English word) to see where form
+  and meaning separate. Photos are embedded once per block; about 4 minutes extra per model.
+- **Output:** `why_regression.csv` (`model, lang, feature, coef, ci_low, ci_high, auc`), `layers.csv`
+  (`model, block, pair, top1`), `layers_<model>.png`.
+
+Done when: both tables exist and the layer plot is on the results page.
+
+## Order and split
+
+1. E0 first; everyone depends on it.
+2. Then in parallel, one person each: A (plus D1), B, C (plus D2).
+3. Each part adds its table to `FINDINGS.md` and one section to the results page (`scripts/build_site.py`).
+
+New code, one module and one script per part, each with tests on synthetic data:
+`src/vocab.py` + `scripts/build_vocab.py`, `src/intrinsic.py` + `scripts/run_intrinsic.py`,
+`src/translate.py` + `scripts/run_translation.py`, `src/zeroshot.py` + `scripts/run_zeroshot.py`,
+`src/why.py` + `scripts/run_why.py`. `src/embed.py` gains an option to return every block's class token.
+
+Compute, Apple Silicon: E0 about 40 minutes once; A, B and D1 under 5 minutes each from the cache; C about
+12 minutes; D2 about 15 minutes. No training of any neural network.
+
+## Risks and fallbacks
+
+- **Vision vectors may score near zero on WordSim-353** (the paper found synonyms weak). Report it; A3
+  and B do not depend on it.
+- **Translation may be explained by spelling.** The form-only translator and the "below 0.5" split are
+  there to show exactly that; Russian is the clean case.
+- **Dictionary coverage for the 200 class names may be low** in some languages. Report coverage and run C
+  on the covered subset.
+- **Time.** Minimum useful project: E0, B, D1. Then C. A and D2 last.
+
+## Out of scope
+
+- Training or fine-tuning any model. The diffusion pictures stay an 8-concept illustration.
+- Sentences, grammar, or anything beyond single words.
+- The paper's full rendering protocol (photo backgrounds, control images).
+- Comparing hidden states of language models or vision-language models (the instructor's suggestion),
+  unless a team member takes it as a separate strand.
