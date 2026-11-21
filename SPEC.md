@@ -90,9 +90,12 @@ So `top1`, `top5` and `median_rank` are far easier here and not comparable with 
 
 ---
 
-# Part II: planned expansion (not built yet)
+# Part II: planned expansion (partly built)
 
 Everything above is built and has results (`FINDINGS.md`). This part is the plan for what comes next.
+
+Status (2026-11-21): V minimal version built (`FINDINGS.md` section 7); V in full, V+ (extensions to
+V), E0, A to D and the polysemy mini-test not built yet.
 
 ## Schedule and priorities (updated 2026-11-20)
 
@@ -109,7 +112,7 @@ the team):
 |---|---|---|
 | 1 | **V. One VLM: word as text, word as pixels, thing as photo** (minimal version) | presentation |
 | 2 | Slides: Part I results, then V | presentation |
-| 3 | V in full (agreement scores, more words), D1, polysemy mini-test | report |
+| 3 | V in full (agreement scores, more words), V+5, V+1, D1, polysemy mini-test | report |
 | 4 | E0 + B (translation), C (zero-shot classification) | report, if time allows |
 | 5 | A (WordSim-353, analogies), D2 | last; A is the riskiest for the least payoff |
 
@@ -261,9 +264,9 @@ Part I found that an image-only model links English word images to photos and fa
 vision-language model (VLM) is trained on pixels and text together. Inside one such model, at which
 layer does the image of a word start to behave like the word, and like the thing?
 
-- **Model:** one small open VLM, `Qwen/Qwen2.5-VL-3B-Instruct` (about 7.5 GB). Not yet tested on this
-  machine: the first step is a smoke test that it loads, accepts an image and returns the hidden state
-  of every layer. If it does not, use the next small open VLM that does and record the change.
+- **Model:** one small open VLM, `Qwen/Qwen2.5-VL-3B-Instruct` (about 7.5 GB download). Tested on this
+  machine on 2026-11-21: loads on Apple Silicon in float32 (about 15 GB in memory), accepts an image and
+  returns the hidden state of every layer (37 states).
 - **Three routes for each concept**, all through the same fixed prompt template, same number of image
   tokens, same read-out position:
   1. `pixels`: an image of the word (Part I rendering), neutral filler in the text slot.
@@ -294,7 +297,7 @@ layer does the image of a word start to behave like the word, and like the thing
   `vlm_layers.png`, and a section on the results page.
 - **New code:** `src/vlm.py` (load, three routes, all-layer hidden states), `src/agreement.py` (shared
   neighbours, CKA, with tests on synthetic data), `scripts/run_vlm.py`.
-- **Minimal version for the presentation:** 50 concepts, three routes, four languages, the retrieval
+- **Minimal version for the presentation (built 2026-11-21):** 50 concepts, three routes, four languages, the retrieval
   curves per layer, and the Mandarin logit-lens panel. Route agreement on 500 words goes to the report.
 - **Related work to check before citing:** the idea note behind this part names several recent papers on
   where image and text representations meet inside VLMs and on a shared "semantic hub" across languages.
@@ -309,6 +312,35 @@ Lecture 8.1: one static vector per word cannot separate senses (bank, mouse). Ta
 ImageNet senses or a clear second sense (mouse, crane, bat, tank, pitcher, nail). For each, which sense's
 photos is the word image closest to, in DINOv3-H, CLIP and, if Part V is built, the VLM routes?
 Output: `polysemy.csv` (`model, word, sense, rank, cosine`).
+
+## V+. Extensions to V (added 2026-11-21, for the report)
+
+All reuse `src/vlm.py` and the Part I data; no training. Each is fixed here before any result is seen.
+
+- **V+1 Conflict test:** render a word onto a photo of a different concept ("dog" on a cat photo), for
+  the 50 concepts in English and Mandarin, word-concept pairs drawn at random with a fixed seed. At every
+  layer, rank the result against the photo means: is it closer to the written concept or to the pictured
+  one? Baselines: the same photos with no word, and with a non-word string of the same length. Output:
+  `vlm_conflict.csv` (`layer, lang, readout, n, share_written, share_pictured, p`). About 20 minutes.
+- **V+2 Causal test (activation patching):** take the last-token hidden state at layer L from the
+  `pixels` run of concept A and write it into the `photo` run of concept B at the same position and
+  layer. Record whether the next-token distribution moves from B's name to A's (logit difference of
+  the first sub-tokens), for every L. This tests whether the late layers where the routes meet are the
+  ones that drive the answer, rather than only correlating with it. Output: `vlm_patching.csv`
+  (`layer, lang, n, logit_diff_mean, flip_share`).
+- **V+3 Behaviour against representation:** ask the model once per input "What is shown in this
+  image? Answer with one word." (greedy decoding). Score the reply against the concept's names. Report
+  whether the concepts it names correctly are the ones with a rank-1 hit in the retrieval curves
+  (agreement and a 2x2 table per language). Output: `vlm_behaviour.csv` (`lang, route, word, reply,
+  correct, hit_rank1`).
+- **V+4 Rendering robustness:** repeat word image → photos (Part I models and V, best layer only) with 3
+  to 4 more fonts, including one handwriting-like font, and with one fixed font size across languages.
+  Output: `rendering.csv` (`model, lang, font, size_rule, top1`).
+- **V+5 Confidence intervals:** bootstrap over concepts (1,000 resamples) for every rank-1 share in
+  Part I and V; add `ci_low, ci_high` columns to `metrics.csv` and `vlm_layers.csv` and show the
+  intervals in the results page tables and plots.
+
+Priority among these: V+5 and V+1 first, then V+3 and V+4, V+2 if time allows.
 
 ## Order and split
 
