@@ -136,6 +136,87 @@ Chance is 0.5% for top 5 of 1,000 and 2% for best of 50.
   vector after its language's mean was removed and its length rescaled. The full 50-concept run (about
   45 minutes) has not been done.
 
+### 7. Inside one vision-language model (SPEC Part V, minimal version)
+
+Model: `Qwen/Qwen2.5-VL-3B-Instruct` (36 blocks, width 2048), run on 2026-11-21. Same 50 concepts and
+1,000 photos, in English, Spanish, Russian and Mandarin. Each concept enters by three routes through
+one template that asks nothing:
+
+```
+<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n
+<|vision_start|>[64 image tokens]<|vision_end|>{slot}<|im_end|>\n<|im_start|>assistant\n
+```
+
+| route | image | text slot |
+|---|---|---|
+| `pixels` | image of the written word | `.` |
+| `text` | blank white image | the word |
+| `photo` | a photo (hidden states averaged over the concept's 20) | `.` |
+
+Two read-outs per layer, both fixed before any result was seen: `last` (hidden state at the final
+template token, the SPEC's read-out) and `mean` (mean over all token positions). Layer 0 is the input to
+the first block; for the `last` read-out it is the same vector for every input, so it has no score.
+Rank-1 share among 50, each set centered on its own mean, chance 0.02:
+
+`last` read-out:
+
+| pair | language | layer 6 | 12 | 18 | 24 | 28 | 32 | 34 | 36 |
+|---|---|---|---|---|---|---|---|---|---|
+| word image → typed word | English | 0.44 | 0.62 | 0.46 | 0.52 | 0.82 | 0.88 | 0.98 | 0.96 |
+| | Mandarin | 0.32 | 0.28 | 0.30 | 0.24 | 0.62 | 0.78 | 0.98 | 0.96 |
+| word image → photos | English | 0.08 | 0.22 | 0.14 | 0.16 | 0.64 | 0.78 | 0.90 | 0.88 |
+| | Spanish | 0.02 | 0.02 | 0.04 | 0.04 | 0.22 | 0.32 | 0.38 | 0.48 |
+| | Russian | 0.00 | 0.10 | 0.04 | 0.18 | 0.40 | 0.48 | 0.44 | 0.50 |
+| | Mandarin | 0.14 | 0.08 | 0.08 | 0.08 | 0.28 | 0.48 | 0.76 | 0.84 |
+| typed word → photos | English | 0.10 | 0.14 | 0.16 | 0.28 | 0.44 | 0.70 | 0.80 | 0.78 |
+| | Mandarin | 0.16 | 0.22 | 0.26 | 0.40 | 0.74 | 0.78 | 0.98 | 0.92 |
+| Mandarin word image → English typed word | | 0.00 | 0.06 | 0.06 | 0.18 | 0.40 | 0.62 | 0.76 | 0.74 |
+
+`mean` read-out:
+
+| pair | language | layer 0 | 1 | 6 | 12 | 18 | 36 |
+|---|---|---|---|---|---|---|---|
+| word image → typed word | English | 0.14 | 0.88 | 0.96 | 1.00 | 1.00 | 1.00 |
+| | Mandarin | 0.08 | 0.84 | 0.88 | 0.96 | 0.96 | 0.96 |
+| word image → photos | English | 0.56 | 0.62 | 0.82 | 0.96 | 0.94 | 0.92 |
+| | Spanish | 0.18 | 0.20 | 0.26 | 0.76 | 0.68 | 0.68 |
+| | Russian | 0.10 | 0.08 | 0.26 | 0.72 | 0.66 | 0.68 |
+| | Mandarin | 0.74 | 0.74 | 0.76 | 0.94 | 0.96 | 0.90 |
+| typed word → photos | English | 0.02 | 0.24 | 0.44 | 0.94 | 0.96 | 0.88 |
+| | Mandarin | 0.02 | 0.38 | 0.44 | 1.00 | 0.98 | 0.96 |
+| Mandarin word image → English typed word | | 0.04 | 0.24 | 0.38 | 0.80 | 0.80 | 0.78 |
+
+All rows: `results/<user>/core/vlm_layers.csv`; figure: `vlm_layers.png`.
+
+- **The three routes meet.** In this model the image of a word, the typed word and photos of the thing
+  end up near each other. Word image → photos reaches 0.90 for English and 0.84 for Mandarin at the
+  last token, 0.96 for both with the mean read-out.
+- **Mandarin works here.** Every image-only and English-caption model in Part I was at chance on
+  Mandarin (0.00 to 0.02). This model, trained on Chinese and English text, links the image of a
+  Mandarin word to photos as well as it does for English.
+- **Where they meet depends on where you read.** Averaged over all tokens, the routes agree by about
+  layer 12 and stay flat. At the last template token nothing agrees until about layer 28, then it rises
+  steeply. The information is in the sequence early and is moved to the position that writes the reply
+  late.
+- **The vision tower has already done part of the work.** At layer 0 with the mean read-out (the image
+  tokens as they enter the language model, before any language-model block), English word images match
+  photos at 0.56 and Mandarin at 0.74. Typed words match photos at chance there (0.02) and need about 12
+  blocks.
+- **Spanish and Russian are weaker** (0.48 to 0.78 for word image → photos), also for typed words
+  (Spanish 0.50 to 0.72), so this is not only a reading problem.
+- **Mandarin question** (logit lens at the last token, median rank over 50 concepts among 151,936
+  tokens; `vlm_logit_lens.csv`, `vlm_logit_lens.png`): shown the image of a Mandarin word, the model
+  reaches for the Mandarin word, not the English one. The Mandarin token is at median rank 4 by layer 34
+  while the English token never gets past 449. Shown the image of an English word it is the mirror
+  image: English at rank 1 at layer 34, Mandarin no better than 102. Nothing is readable before layer 31.
+  We see no sign of an English intermediate step with this lens, and the lens cannot rule one out.
+  The Mandarin word image meets the English typed word at 0.76 (layer 34, last token).
+
+Limits of this part: one small model; the lens is biased to late layers; word image → typed word can be
+passed by spelling alone, which is why the photo pairs carry the claim; the `mean` read-out includes the
+input tokens themselves, so its early-layer scores partly reflect the inputs rather than processing;
+route agreement (shared neighbours, CKA) on 500 words is not done yet.
+
 ## What this means
 
 - An image-only model has linked the shapes of written words to the look of the objects they name.
@@ -179,4 +260,6 @@ bash scripts/setup.sh
 .venv/bin/python -m scripts.nearest_photos
 .venv/bin/python -m scripts.build_site
 .venv/bin/python -m scripts.generate --words ant fly castle lemon sock volcano pig library   # about 7 GB download
+.venv/bin/python -m scripts.run_vlm --smoke   # 7.5 GB download, then under a minute
+.venv/bin/python -m scripts.run_vlm           # about 8 minutes on Apple Silicon, 15 GB of memory
 ```

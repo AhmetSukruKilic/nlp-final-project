@@ -41,11 +41,28 @@ def generated() -> dict | None:
     return {"model": GENERATED_MODEL, "conditions": conditions, "words": words, "rank": rank, "img": img}
 
 
+def vlm() -> dict | None:
+    """Per-layer curves from scripts/run_vlm.py: rank-1 share per pair and language, and median lens ranks."""
+    files = [CORE_DIR / n for n in ("vlm_layers.csv", "vlm_logit_lens.csv", "vlm_meta.json")]
+    if not all(f.exists() for f in files):
+        return None
+    df, lens, meta = pd.read_csv(files[0]), pd.read_csv(files[1], keep_default_na=False), json.loads(files[2].read_text())
+    layers = {r: {p: {l: [None if pd.isna(v) else v for v in g.sort_values("layer").top1.round(4)] for l, g in d.groupby("lang")}
+                  for p, d in dr.groupby("pair")} for r, dr in df.groupby("readout")}
+    med = lens.groupby(["route", "lang", "layer"])[["rank_en", "rank_zh"]].median().reset_index()
+    panels = {}
+    for (route, lang), g in med.groupby(["route", "lang"]):
+        g = g.sort_values("layer")
+        panels[route + ("_" + lang if lang else "")] = {"en": g.rank_en.tolist(), "zh": g.rank_zh.tolist()}
+    return {"meta": meta, "layers": layers, "lens": panels}
+
+
 def main() -> None:
     data = json.loads((CORE_DIR / "site_data.json").read_text())
     seeds = CORE_DIR / "seed_check.csv"
     data["seeds"] = json.loads(pd.read_csv(seeds)[["model", "seed", "top1"]].to_json(orient="records")) if seeds.exists() else []
     data["generated"] = generated()
+    data["vlm"] = vlm()
     template = (ROOT / "site" / "template.html").read_text()
     if template.count("/*DATA*/") != 1:
         raise ValueError("site/template.html must contain the /*DATA*/ marker exactly once")
