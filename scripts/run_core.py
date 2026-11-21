@@ -4,6 +4,7 @@
     <language> word image  <->  English word image  (pairs named <lang>_en)
 
     python -m scripts.run_core [--models dinov3_h clip_b16 untrained_vitb]
+    python -m scripts.run_core --from-cache   # reuse results/<user>/embeddings/core_<model>.npz, no encoding
 
 Needs data/photos (python -m scripts.fetch_photos) and data/fonts (bash scripts/setup.sh).
 Writes results/<user>/core/: metrics.csv, ranks.csv, spelling.csv, heatmap_<model>.png, words.png,
@@ -24,10 +25,10 @@ import numpy as np
 import pandas as pd
 from PIL import Image
 
-from src.compare import correct_ranks, match_gap, permutation_pvalue, similarity, topk_accuracy
+from src.compare import bootstrap_ci, correct_ranks, match_gap, permutation_pvalue, similarity, topk_accuracy
 from src.concepts import load_translations
-from src.config import (CORE_DIR, EMBEDDINGS_DIR, LANG_NAMES, MODELS, N_PERM, PHOTO_MANIFEST, PHOTOS_DIR, SCRIPTS,
-                        SEED)
+from src.config import (CORE_DIR, EMBEDDINGS_DIR, LANG_NAMES, MODELS, N_BOOT, N_PERM, PHOTO_MANIFEST, PHOTOS_DIR,
+                        SCRIPTS, SEED)
 from src.embed import load_encoder
 from src.render import render_words
 from src.spelling import spelling_similarity
@@ -75,6 +76,7 @@ def plot_heatmaps(model: str, sims: dict[str, np.ndarray], out_path) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", nargs="+", default=list(MODELS), choices=list(MODELS))
+    ap.add_argument("--from-cache", action="store_true", help="reuse saved embeddings instead of running the models")
     args = ap.parse_args()
     t0 = time.time()
 
@@ -89,7 +91,8 @@ def main() -> None:
             raise ValueError(f"no {LANG_NAMES[lang]} word in data/translations.tsv for: {', '.join(missing)}")
         labels[lang] = [tr[w] for w in words]
     n = len(words)
-    photos = load_photos(manifest)
+    photos = None if args.from_cache else load_photos(manifest)
+    n_photos = sum(len(v) for v in manifest["photos"].values())
     word_images = {lang: render_words(labels[lang], lang) for lang in LANGS}
 
     CORE_DIR.mkdir(parents=True, exist_ok=True)
@@ -111,19 +114,27 @@ def main() -> None:
             "pairs": ["_".join(p) for p in PAIRS], "models": {}}
     for key in args.models:
         t_model = time.time()
-        enc = load_encoder(key)
-        E = {"photo": np.stack([enc(p).mean(axis=0) for p in photos])}   # (n, D) mean photo embedding
-        E.update({lang: enc(word_images[lang]) for lang in LANGS})        # (n, D) one embedding per word image
-        del enc
-        np.savez(EMBEDDINGS_DIR / f"core_{key}.npz", words=words, **E)
+        cache = EMBEDDINGS_DIR / f"core_{key}.npz"
+        if args.from_cache:
+            with np.load(cache) as z:
+                if list(z["words"]) != words:
+                    raise ValueError(f"{cache} holds other concepts; rerun without --from-cache")
+                E = {k: z[k] for k in ("photo", *LANGS)}
+        else:
+            enc = load_encoder(key)
+            E = {"photo": np.stack([enc(p).mean(axis=0) for p in photos])}   # (n, D) mean photo embedding
+            E.update({lang: enc(word_images[lang]) for lang in LANGS})        # (n, D) one embedding per word image
+            del enc
+            np.savez(cache, words=words, **E)
         sims = {}
         for q, c in PAIRS:
             pair = f"{q}_{c}"
             for variant in ("centered", "raw"):
                 S = similarity(E[q], E[c], centered=variant == "centered")
+                ci_low, ci_high = bootstrap_ci(correct_ranks(S) == 1, N_BOOT, SEED)
                 rows.append({
                     "model": key, "pair": pair, "lang": q, "against": c, "variant": variant, "n": n,
-                    "top1": topk_accuracy(S, 1), "top5": topk_accuracy(S, 5),
+                    "top1": topk_accuracy(S, 1), "ci_low": ci_low, "ci_high": ci_high, "top5": topk_accuracy(S, 5),
                     "chance_top1": 1 / n, "chance_top5": 5 / n,
                     "median_rank": float(np.median(correct_ranks(S))),
                     "match_cos": float(np.diag(S).mean()), "gap": match_gap(S),
@@ -159,7 +170,7 @@ def main() -> None:
               .to_string(float_format=lambda v: f"{v:.2f}"))
     print("\nSpanish and French, split by spelling similarity to the English name")
     print(split.to_string(index=False, float_format=lambda v: f"{v:.2f}"))
-    print(f"\n{n} concepts, {sum(len(p) for p in photos)} photos, {time.time() - t0:.0f} s total. Written to {CORE_DIR}")
+    print(f"\n{n} concepts, {n_photos} photos, {time.time() - t0:.0f} s total. Written to {CORE_DIR}")
 
 
 if __name__ == "__main__":

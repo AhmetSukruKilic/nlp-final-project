@@ -42,6 +42,19 @@ def match_gap(S: np.ndarray) -> float:
     return float(diag - off)
 
 
+def bootstrap_ci(values: np.ndarray, n_boot: int, seed: int, level: float = 0.95) -> tuple[float, float]:
+    """Percentile interval for the mean of per-concept values (for example rank-1 hits), resampling
+    concepts with replacement. The candidate set and the centering stay fixed: the interval says how much
+    the share would move with another draw of concepts, not with another set of candidates."""
+    values = np.asarray(values, dtype=float)
+    if values.ndim != 1 or len(values) == 0:
+        raise ValueError(f"need a non-empty 1-D array, got shape {values.shape}")
+    rng = np.random.default_rng(seed)
+    means = values[rng.integers(0, len(values), size=(n_boot, len(values)))].mean(axis=1)
+    tail = (1 - level) / 2
+    return float(np.quantile(means, tail)), float(np.quantile(means, 1 - tail))
+
+
 def permutation_pvalue(S: np.ndarray, n_perm: int, seed: int) -> float:
     """One-sided p for match_gap: shuffle which word goes with which concept, keep S fixed."""
     rng = np.random.default_rng(seed)

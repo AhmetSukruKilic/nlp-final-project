@@ -49,12 +49,15 @@ def vlm() -> dict | None:
     df, lens, meta = pd.read_csv(files[0]), pd.read_csv(files[1], keep_default_na=False), json.loads(files[2].read_text())
     layers = {r: {p: {l: [None if pd.isna(v) else v for v in g.sort_values("layer").top1.round(4)] for l, g in d.groupby("lang")}
                   for p, d in dr.groupby("pair")} for r, dr in df.groupby("readout")}
+    ci = {r: {p: {l: {k: [None if pd.isna(v) else v for v in g.sort_values("layer")[f"ci_{k}"].round(4)] for k in ("low", "high")}
+                      for l, g in d.groupby("lang")} for p, d in dr.groupby("pair")} for r, dr in df.groupby("readout")} \
+        if "ci_low" in df else None
     med = lens.groupby(["route", "lang", "layer"])[["rank_en", "rank_zh"]].median().reset_index()
     panels = {}
     for (route, lang), g in med.groupby(["route", "lang"]):
         g = g.sort_values("layer")
         panels[route + ("_" + lang if lang else "")] = {"en": g.rank_en.tolist(), "zh": g.rank_zh.tolist()}
-    return {"meta": meta, "layers": layers, "lens": panels}
+    return {"meta": meta, "layers": layers, "ci": ci, "lens": panels}
 
 
 def main() -> None:

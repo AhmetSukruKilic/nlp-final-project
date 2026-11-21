@@ -19,8 +19,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from src.compare import correct_ranks, match_gap, permutation_pvalue, similarity, topk_accuracy
-from src.config import IMG_SIZE, SEED
+from src.compare import bootstrap_ci, correct_ranks, match_gap, permutation_pvalue, similarity
+from src.config import IMG_SIZE, N_BOOT, SEED
 
 VLM_KEY = "qwen25_vl_3b"
 VLM_ID = "Qwen/Qwen2.5-VL-3B-Instruct"
@@ -58,11 +58,14 @@ def layer_rows(Q: np.ndarray, C: np.ndarray, n_perm: int = N_PERM_LAYER, seed: i
     for layer in range(Q.shape[1]):
         q, c = Q[:, layer], C[:, layer]
         if min(np.ptp(q, axis=0).max(), np.ptp(c, axis=0).max()) == 0:
-            rows.append({"layer": layer, "n": len(q), "top1": nan, "median_rank": nan, "gap": nan, "p": nan})
+            rows.append({"layer": layer, "n": len(q), "top1": nan, "ci_low": nan, "ci_high": nan,
+                         "median_rank": nan, "gap": nan, "p": nan})
             continue
         S = similarity(q, c)
-        rows.append({"layer": layer, "n": len(S), "top1": topk_accuracy(S, 1),
-                     "median_rank": float(np.median(correct_ranks(S))), "gap": match_gap(S),
+        ranks = correct_ranks(S)
+        low, high = bootstrap_ci(ranks == 1, N_BOOT, seed)
+        rows.append({"layer": layer, "n": len(S), "top1": float((ranks == 1).mean()), "ci_low": low, "ci_high": high,
+                     "median_rank": float(np.median(ranks)), "gap": match_gap(S),
                      "p": permutation_pvalue(S, n_perm, seed)})
     return rows
 

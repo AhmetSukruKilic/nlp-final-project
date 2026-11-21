@@ -45,6 +45,25 @@ Bold: permutation p = 0.0001. CLIP Russian is p = 0.008 with 3 of 50 hits; CLIP 
 with 1 of 50. Neither is corrected for the 21 tests in this table. Full numbers:
 `results/<user>/core/metrics.csv`.
 
+95% intervals (SPEC V+5, added 2026-11-21): bootstrap over the 50 concepts, 1,000 resamples, percentile
+interval. The candidate set and the centering stay fixed, so the interval answers "how much would this
+share move with another draw of 50 concepts", not "with other candidates". Columns `ci_low`, `ci_high`.
+
+| model | English | Spanish | French | Russian |
+|---|---|---|---|---|
+| DINOv3-H | 0.58–0.82 | 0.30–0.56 | 0.12–0.36 | 0.18–0.42 |
+| CLIP-B/16 | 0.82–0.98 | 0.12–0.36 | 0.10–0.34 | 0.00–0.14 |
+| untrained ViT-B | 0.00–0.10 | (0 of 50) | (0 of 50) | 0.02–0.16 |
+
+- One concept is 2 points, so every interval is about ±0.12 wide. Differences under about 0.15 between
+  two cells are not supported by these data.
+- At 0 of 50 the bootstrap has no width (every resample is 0). The exact binomial upper bound for 0 of 50
+  is 0.07; use that wording, not "0.00–0.00".
+- Arabic, Japanese and Mandarin intervals all lie within 0.00–0.06: consistent with chance (0.02).
+- Overlapping intervals are not a test of a difference. For claims of the form "DINOv3-H reads Spanish
+  better than CLIP" (0.42 against 0.24, intervals overlap slightly), the right test is a paired bootstrap
+  of the difference over the same concepts; not done yet.
+
 ### 1. English words land on their photos
 
 DINOv3-H, which never saw text labels, matches 35 of 50 written English words to the right photos.
@@ -187,6 +206,11 @@ Rank-1 share among 50, each set centered on its own mean, chance 0.02:
 | Mandarin word image → English typed word | | 0.04 | 0.24 | 0.38 | 0.80 | 0.80 | 0.78 |
 
 All rows: `results/<user>/core/vlm_layers.csv`; figure: `vlm_layers.png`.
+
+95% bootstrap intervals for every layer are in the `ci_low`, `ci_high` columns and shaded in the figure
+(same method as Part I). At layer 36, last token, word image → photos: English 0.78–0.96, Mandarin
+0.74–0.94, Spanish 0.34–0.62, Russian 0.36–0.64. English and Mandarin cannot be told apart; both are
+clearly above Spanish and Russian.
 
 - **The three routes meet.** In this model the image of a word, the typed word and photos of the thing
   end up near each other. Word image → photos reaches 0.90 for English and 0.84 for Mandarin at the

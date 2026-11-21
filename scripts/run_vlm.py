@@ -3,6 +3,7 @@
     python -m scripts.run_vlm --smoke        # 3 concepts, 2 photos each: does the model load and expose every layer?
     python -m scripts.run_vlm                # 50 concepts, 4 languages, 3 routes, every layer
     python -m scripts.run_vlm --from-cache   # recompute tables and figures from the saved hidden states
+    python -m scripts.run_vlm --layers-only  # only vlm_layers.csv and vlm_layers.png, from the saved states, no model
 
 Routes, template and read-outs are defined in src/vlm.py. Needs data/photos and data/fonts, as run_core.
 Writes results/<user>/core/: vlm_layers.csv, vlm_logit_lens.csv, vlm_layers.png, vlm_logit_lens.png,
@@ -103,6 +104,7 @@ def plot_layers(df: pd.DataFrame, out_path) -> None:
             for lang in LANGS:
                 d = df[(df.readout == readout) & (df.pair == pair) & (df.lang == lang)].sort_values("layer")
                 ax.plot(d.layer, d.top1, color=COLORS[lang], label=LANG_NAMES[lang], lw=1.8)
+                ax.fill_between(d.layer, d.ci_low, d.ci_high, color=COLORS[lang], alpha=0.12, lw=0)
             ax.axhline(chance, color="gray", ls=":", lw=1)
             ax.set_title(f"{title} ({readout} read-out)", fontsize=11)
             ax.set_ylim(-0.02, 1.02)
@@ -111,7 +113,8 @@ def plot_layers(df: pd.DataFrame, out_path) -> None:
             if j == 0:
                 ax.set_ylabel("rank-1 share")
     axes[0, 0].legend(frameon=False)
-    fig.suptitle(f"{VLM_ID}: same concept, different route, by layer (dotted: chance)", fontsize=13)
+    fig.suptitle(f"{VLM_ID}: same concept, different route, by layer (bands: 95% bootstrap interval; dotted: chance)",
+                 fontsize=13)
     fig.tight_layout()
     fig.savefig(out_path, dpi=120)
     plt.close(fig)
@@ -142,8 +145,19 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true", help="3 concepts, 2 photos each; prints checks, writes nothing")
     ap.add_argument("--from-cache", action="store_true", help="reuse saved hidden states (the logit lens still loads the model)")
+    ap.add_argument("--layers-only", action="store_true",
+                    help="rebuild vlm_layers.csv and vlm_layers.png from saved hidden states; no model, lens untouched")
     args = ap.parse_args()
     t0 = time.time()
+    cache = EMBEDDINGS_DIR / f"vlm_{VLM_KEY}.npz"
+    if args.layers_only:
+        with np.load(cache) as z:
+            H = {k: z[k] for k in z.files if k != "words"}
+        df = layers_table(H)
+        df.to_csv(CORE_DIR / "vlm_layers.csv", index=False, float_format="%.4f")
+        plot_layers(df, CORE_DIR / "vlm_layers.png")
+        print(f"vlm_layers.csv and vlm_layers.png rebuilt from {cache} in {time.time() - t0:.0f} s")
+        return
 
     manifest = json.loads(PHOTO_MANIFEST.read_text())
     concepts = manifest["concepts"]
@@ -157,7 +171,6 @@ def main() -> None:
         labels[lang] = [tr[w] for w in words]
     word_images = {lang: render_words(labels[lang], lang) for lang in LANGS}
 
-    cache = EMBEDDINGS_DIR / f"vlm_{VLM_KEY}.npz"
     vlm = VLM()
     print(f"loaded {VLM_ID} on {vlm.device}: {time.time() - t0:.0f} s", flush=True)
     n_image_tokens = vlm.image_token_count()
