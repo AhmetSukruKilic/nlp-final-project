@@ -8,6 +8,7 @@
   --bg: #f4f6f8; --surface: #ffffff; --ink: #16202b; --muted: #5a6775; --line: #d8dee6;
   --accent: #0f6e6a; --accent-soft: #d9eeec; --pos: #0f6e6a; --neg: #b4532a; --warn: #8a6400; --warn-soft: #f4e9c8;
   --stim-bg: #ffffff; --stim-ink: #000000;
+  --l-en: #1f6fb4; --l-es: #b86200; --l-ru: #2b8a3e; --l-zh: #c2333a;
   --display: "Space Grotesk", "Inter", system-ui, sans-serif;
   --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --cjk: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
@@ -15,10 +16,12 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #0f141a; --surface: #171e26; --ink: #e8edf2; --muted: #95a2b0; --line: #2b3541;
   --accent: #4fc4bd; --accent-soft: #173a3a; --pos: #4fc4bd; --neg: #e08a5c; --warn: #e2bd5a; --warn-soft: #3a3115;
+  --l-en: #6cb2ee; --l-es: #f0a04b; --l-ru: #6fcf83; --l-zh: #f0787e;
   color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #0f141a; --surface: #171e26; --ink: #e8edf2; --muted: #95a2b0; --line: #2b3541;
   --accent: #4fc4bd; --accent-soft: #173a3a; --pos: #4fc4bd; --neg: #e08a5c; --warn: #e2bd5a; --warn-soft: #3a3115;
+  --l-en: #6cb2ee; --l-es: #f0a04b; --l-ru: #6fcf83; --l-zh: #f0787e;
   color-scheme: dark }
 * { box-sizing: border-box }
 body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5 }
@@ -130,6 +133,20 @@ table.mini { border-collapse: collapse; width: 100%; font-size: 13px }
 .gen figure.hit figcaption { color: var(--accent); font-weight: 600 }
 .gensum { display: flex; gap: 8px 20px; flex-wrap: wrap; font-size: 13.5px; margin-bottom: 14px }
 .gensum b { font-family: var(--display); font-size: 17px }
+
+/* VLM study */
+.charts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px }
+.charts.four { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+@media (max-width: 860px) { .charts, .charts.four { grid-template-columns: minmax(0, 1fr) } }
+.chart h3 { font-size: 13.5px; font-weight: 600; margin: 0 0 4px }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible }
+.chart text { font-family: var(--body); font-size: 11px; fill: var(--muted) }
+.chart .axis { stroke: var(--line); stroke-width: 1 } .chart .chance { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3 }
+.chart path { fill: none; stroke-width: 2; stroke-linejoin: round }
+.keys { display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: 13px; margin: 0 0 12px }
+.keys i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px }
+.vsub { margin: 20px 0 10px } .vsub p { color: var(--muted); font-size: 13.5px; max-width: 72ch }
+.tpl { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; overflow-x: auto; white-space: pre; margin-top: 12px }
 </style>
 
 <div class="wrap">
@@ -178,6 +195,17 @@ table.mini { border-collapse: collapse; width: 100%; font-size: 13px }
     <div class="head"><h2>Pictures drawn from word embeddings</h2><p>A diffusion decoder draws what <span id="genModel"></span> stored for each word image. The first column is drawn from real photo embeddings and shows the best the pipeline can do. A teal frame means an independent ImageNet classifier puts the right class in its top 5 of 1,000; the caption is the rank it gives the right class. A pilot on <span id="genN"></span> hand-picked concepts with one random seed each: an illustration, not evidence.</p></div>
     <div class="gensum" id="genSum"></div>
     <div class="gen"><table id="gen"></table></div>
+  </section>
+
+  <section class="panel" id="vlmPanel" hidden>
+    <div class="head"><h2>Inside one vision-language model</h2><p><span id="vlmModel"></span> gets each concept by three routes through one fixed template: an image of the written word, the word typed as text next to a blank image, and photos of the thing. At every layer, a query from one route is ranked against all <span id="vlmN"></span> candidates from another, each set centered on its own mean. The template asks the model nothing.</p></div>
+    <div class="seg" id="vlmRead" role="group" aria-label="Read-out"></div>
+    <div class="keys" id="vlmKeys"></div>
+    <div class="charts" id="vlmCharts"></div>
+    <div class="vsub"><h2>Which word does it reach for?</h2><p>Logit lens at the last template token: each layer's vector is passed through the model's final norm and output layer, and the first token of the English and of the Mandarin word is ranked among the whole vocabulary. Median over concepts, log scale, rank 1 at the top. The lens favours late layers by construction, so read it next to the curves above.</p></div>
+    <div class="keys" id="lensKeys"></div>
+    <div class="charts four" id="lensCharts"></div>
+    <div class="tpl" id="vlmTpl"></div>
   </section>
 
   <section class="panel">
@@ -359,10 +387,44 @@ function drawGenerated() {
     t.append(tr); }
 }
 
+const SVGNS = "http://www.w3.org/2000/svg";
+const svgEl = (tag, attrs, text) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+// series: [{color, values}] over layers; y maps a value to 0 (bottom) .. 1 (top); ticks: [[value, label]].
+function lineChart(title, series, y, ticks, dashed) {
+  const W = 340, H = 210, L = 36, R = 8, T = 8, B = 26, n = series[0].values.length;
+  const X = i => L + (W - L - R) * i / (n - 1), Y = v => T + (H - T - B) * (1 - y(v));
+  const box = el("div", "chart"); box.append(el("h3", "", title));
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": title });
+  for (const [v, lab] of ticks) { svg.append(svgEl("line", { class: "axis", x1: L, x2: W - R, y1: Y(v), y2: Y(v) }), svgEl("text", { x: L - 6, y: Y(v) + 4, "text-anchor": "end" }, lab)); }
+  for (let i = 0; i < n; i += 6) svg.append(svgEl("text", { x: X(i), y: H - 8, "text-anchor": "middle" }, i));
+  svg.append(svgEl("text", { x: W - R, y: H - 8, "text-anchor": "end" }, "layer"));
+  if (dashed != null) svg.append(svgEl("line", { class: "chance", x1: L, x2: W - R, y1: Y(dashed), y2: Y(dashed) }));
+  for (const s of series) svg.append(svgEl("path", { d: s.values.map((v, i) => v == null ? "" : (i && s.values[i - 1] != null ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join(""), stroke: `var(${s.color})` }));
+  box.append(svg); return box;
+}
+const keyRow = (box, items) => { box.textContent = ""; for (const [color, label] of items) { const sp = el("span"), i = el("i"); i.style.background = `var(${color})`; sp.append(i, label); box.append(sp); } };
+const vlmState = { readout: "last" };
+function drawVlm() {
+  const V = D.vlm; if (!V) return;
+  $("vlmPanel").hidden = false; $("vlmModel").textContent = V.meta.model; $("vlmN").textContent = V.meta.n;
+  $("vlmTpl").textContent = "template: " + V.meta.template.replace(/\n/g, "\\n") + "\nfiller in the text slot: " + JSON.stringify(V.meta.filler) + " \u00b7 image tokens: " + V.meta.image_tokens + " \u00b7 layer 0 = input embeddings";
+  const names = { last: "Last template token", mean: "Mean over all tokens" }, seg = $("vlmRead"); seg.textContent = "";
+  for (const r of V.meta.readouts) { const b = el("button", "", names[r] || r); b.setAttribute("aria-pressed", String(vlmState.readout === r)); b.onclick = () => { vlmState.readout = r; drawVlm(); }; seg.append(b); }
+  keyRow($("vlmKeys"), V.meta.langs.map(l => ["--l-" + l, D.langs[l].name]).concat([["--muted", "chance (dashed)"]]));
+  const titles = { pixels_text: "Word image \u2192 typed word", pixels_photo: "Word image \u2192 photos", text_photo: "Typed word \u2192 photos" };
+  const pctTicks = [0, .25, .5, .75, 1].map(v => [v, pct(v)]), charts = $("vlmCharts"); charts.textContent = "";
+  for (const p in titles) charts.append(lineChart(titles[p], V.meta.langs.map(l => ({ color: "--l-" + l, values: V.layers[vlmState.readout][p][l] })), v => v, pctTicks, 1 / V.meta.n));
+  keyRow($("lensKeys"), [["--l-en", "English word"], ["--l-zh", "Mandarin word"]]);
+  const lt = { pixels_zh: "Image of the Mandarin word", text_zh: "Mandarin word typed", pixels_en: "Image of the English word", photo: "Photo of the thing" };
+  const top = Math.log10(V.meta.vocab), ly = v => 1 - Math.log10(v) / top, lTicks = [1, 10, 100, 1000, 10000, 100000].map(v => [v, v >= 1000 ? v / 1000 + "k" : String(v)]);
+  const lens = $("lensCharts"); lens.textContent = "";
+  for (const k in lt) if (V.lens[k]) lens.append(lineChart(lt[k], [{ color: "--l-en", values: V.lens[k].en }, { color: "--l-zh", values: V.lens[k].zh }], ly, lTicks));
+}
+
 function render() { drawScore(); drawGrid(); drawInspector(); drawTable(); }
 $("concept").onchange = e => { state.sel = +e.target.value; render(); };
 new ResizeObserver(() => drawGrid()).observe(cv.parentElement);
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
 new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-drawStatic(); drawGenerated(); render();
+drawStatic(); drawGenerated(); drawVlm(); render();
 </script>

@@ -1,7 +1,7 @@
 # Handover
 
-Date: 2026-11-20
-Branch: `main`. The work was done on `feature/core-word-photo` and merged through pull request 1 on
+Date: 2026-11-21
+Branch: `feature/vlm-layers` (Part V, not yet committed or merged). Before that: `main`. The work was done on `feature/core-word-photo` and merged through pull request 1 on
 2026-11-20; start new work on a fresh branch off `main`.
 Read in this order: `FINDINGS.md` (what we found), `SPEC.md` (method, and Part II = the plan), this file
 (state and next steps). Results page: `site/index.html`.
@@ -21,6 +21,7 @@ The project was cut down from a large reproduction pipeline to one small test, t
 | 7 | Pictures drawn from word embeddings with a diffusion decoder, 8-concept pilot | `scripts/generate.py` |
 | 8 | Interactive results page | `site/`, `scripts/build_site.py` |
 | 9 | Findings written up; expansion planned | `FINDINGS.md`, `SPEC.md` Part II |
+| 10 | (2026-11-21) Part V minimal version: one VLM, three routes, every layer, logit lens | `scripts/run_vlm.py` |
 
 ## Headline results
 
@@ -35,6 +36,15 @@ Rank-1 share, word image against photos, 50 concepts, chance 0.02:
 - The paper's claim reproduces for English and is stable across samples (0.70 to 0.72).
 - DINOv3-H also reads Spanish and Russian words that share no spelling with English; CLIP-B/16 does not.
 - Arabic, Japanese and Mandarin are at chance for every model.
+
+## Part V, 2026-11-21
+
+`Qwen/Qwen2.5-VL-3B-Instruct` loads on Apple Silicon (float32, 15 GB) and exposes all 37 states. Code:
+`src/vlm.py`, `scripts/run_vlm.py`, `tests/test_vlm.py`; results page has a new section. Headline: inside
+this model the image of a word, the typed word and photos meet, for Mandarin as well as English (word
+image → photos 0.90 and 0.84 at the last token). Averaged over tokens they agree by layer 12; at the
+last token only from layer 28. Shown the image of a Mandarin word, the model reaches for the Mandarin
+word, not the English one. Next for the presentation: slides (Part I, then V).
 
 ## Deadlines
 
@@ -54,7 +64,7 @@ Treat the vision model as a word-embedding model and test it with the course's t
 
 | part | what | status |
 |---|---|---|
-| V | One VLM, three routes (text, pixels, photo), per-layer retrieval, logit lens, Mandarin question | **next; not started** |
+| V | One VLM, three routes (text, pixels, photo), per-layer retrieval, logit lens, Mandarin question | **minimal version done 2026-11-21** (`FINDINGS.md` section 7); route agreement on 500 words left for the report |
 | E0 | Vocabulary from MUSE dictionaries (es, fr, ru to en), word frequencies, one cached embedding per word | planned, for the report |
 | A | Vision word vectors against fastText: WordSim-353, analogies, space comparison with spelling controlled | planned |
 | B | Translation without text: nearest neighbour and learned linear map, against a spelling-only translator | planned |
