@@ -364,7 +364,7 @@ All reuse `src/vlm.py` and the Part I data; no training. Each is fixed here befo
   `vlm_behaviour_summary.csv` (`lang, route, ask, n, correct, hit_rank1, both, only_correct, only_hit,
   neither, agreement, p`), p from Fisher's exact test on the 2x2 table. Script:
   `scripts/run_behaviour.py`.
-- **V+4 Rendering robustness:** repeat word image → photos (Part I models and V, best layer only) with 3
+- **V+4 Rendering robustness (built 2026-11-22):** repeat word image → photos (Part I models and V, best layer only) with 3
   to 4 more fonts, including one handwriting-like font, and with one fixed font size across languages.
   Output: `rendering.csv` (`model, lang, font, size_rule, top1`).
   Details fixed 2026-11-22, before the run: languages English, Spanish, Russian, Mandarin. Fonts:

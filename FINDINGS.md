@@ -336,6 +336,33 @@ English words). `vlm_behaviour.csv`, `vlm_behaviour_summary.csv`, `vlm_behaviour
   why: "What is shown in this image?" made the model answer "Word" for word images, and "What does the
   word name?" gave categories ("Insect" for ant).
 
+### 10. The results do not hang on the font (SPEC V+4)
+
+Word image → photos again, with each word drawn in 4 styles (sans, the Part I font; serif; bold;
+handwriting: Caveat for Latin and Cyrillic, Ma Shan Zheng for Mandarin) and 2 size rules (each
+language's Part I size, or one 64 px size for all). All three Part I models, and the VLM at each
+language's best Part V layer (34 to 36, last token). `rendering.csv`, `rendering.png`,
+`rendering_examples.png`, `scripts/run_rendering.py`. The sans, language-size cells reproduce Part I
+and Part V exactly.
+
+| model | English | Spanish | Russian | Mandarin |
+|---|---|---|---|---|
+| DINOv3-H | 0.66–0.70 | 0.42–0.48 | 0.22–0.32 | 0.00–0.04 |
+| CLIP-B/16 | 0.88–0.94 | 0.22–0.24 | 0.00–0.08 | 0.00–0.06 |
+| untrained ViT-B | 0.02–0.04 | 0.00–0.04 | 0.00–0.08 | 0.00–0.10 |
+| Qwen2.5-VL-3B | 0.88–0.94 | 0.36–0.52 | 0.38–0.52 | 0.82–0.90 |
+
+Lowest to highest rank-1 share over the 8 renderings (chance 0.02).
+
+- No font or size changes the story. The widest spread is 0.16 (the VLM on Spanish), about one
+  interval's half-width; most cells move by 0.06 or less.
+- Handwriting costs little: DINOv3-H still matches 0.68 of English and 0.42 to 0.48 of Spanish words
+  written in Caveat; the VLM 0.86 to 0.88 of Mandarin words in a brush-style font.
+- Mandarin stays at chance in the Part I models in every font and at 64 px as well as 96 px, so its
+  failure there is not an artefact of one font or of the larger Han size. The VLM reads it in all of them.
+- Limits: one font per style; Caveat is drawn smaller than the others at the same pixel size; the VLM
+  layer was chosen on the sans rendering, which favours sans slightly.
+
 ## What this means
 
 - An image-only model has linked the shapes of written words to the look of the objects they name.
@@ -383,4 +410,6 @@ bash scripts/setup.sh
 .venv/bin/python -m scripts.run_vlm           # about 8 minutes on Apple Silicon, 15 GB of memory
 .venv/bin/python -m scripts.run_conflict      # needs run_vlm's saved states; about 2 minutes
 .venv/bin/python -m scripts.run_paired        # from ranks.csv, no model, seconds
+.venv/bin/python -m scripts.run_behaviour     # needs run_vlm and run_conflict states; about 7 minutes
+.venv/bin/python -m scripts.run_rendering     # needs run_core and run_vlm; about 12 minutes
 ```
