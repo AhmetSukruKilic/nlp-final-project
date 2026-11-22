@@ -299,6 +299,43 @@ Bold: permutation p ≤ 0.002 at layers 34 to 36 (0.001 is the smallest possible
   and one English non-word ("darn") is a real word. The written and pictured shares are rank-1 among 50,
   so both can be low at once.
 
+### 9. What the model says against what its last layer holds (SPEC V+3)
+
+Same model, greedy replies. Each input is asked for the English word for what it shows; word images are
+also asked to read the word. A reply counts if it contains an English name of the concept (ImageNet
+synonyms; for reading, a name in any language). Set beside it: whether the same input is a rank-1
+retrieval hit at the last layer (word image or typed word against photos; the photo against the typed
+English words). `vlm_behaviour.csv`, `vlm_behaviour_summary.csv`, `vlm_behaviour.png`,
+`scripts/run_behaviour.py`.
+
+| input | reads the word | gives the English name | rank-1 hit, last layer | agreement | Fisher p |
+|---|---|---|---|---|---|
+| English word image | 1.00 | 1.00 | 0.88 | 0.88 | 1.0 |
+| English typed | | 0.86 | 0.78 | 0.80 | 0.03 |
+| Spanish word image | 1.00 | 0.44 | 0.48 | 0.80 | <0.001 |
+| Spanish typed | | 0.46 | 0.50 | 0.80 | <0.001 |
+| Russian word image | 0.96 | 0.54 | 0.50 | 0.72 | 0.004 |
+| Russian typed | | 0.62 | 0.70 | 0.72 | 0.01 |
+| Mandarin word image | 1.00 | 0.58 | 0.84 | 0.66 | 0.06 |
+| Mandarin typed | | 0.68 | 0.92 | 0.64 | 1.0 |
+| photo | | 0.40 | 0.48 | 0.64 | 0.08 |
+
+- Reading is not the bottleneck. The model reads the word back from the image in all four scripts,
+  Mandarin included (50 of 50). What fails is the step to meaning.
+- For Spanish and Russian, saying and retrieving go together: the concepts it translates are mostly the
+  ones whose word lands on its photos (agreement 0.72 to 0.80, Fisher p at most 0.011). Wrong replies
+  are often a neighbour in meaning or form: Mosquito for mosca (fly), Cuckoo for codorniz (quail), lock
+  for замок (which means both castle and lock).
+- For Mandarin the last layer holds more than the reply shows: 15 concepts are retrieved but not named.
+  Part of that is our scoring and translations: the replies include "cruise ship" for 邮轮 (which means
+  cruise ship; the class is liner), "washing basket", "wild rabbit", "dry grass", "luxury car". These
+  count as wrong under the rule fixed before the run.
+- Photos are named correctly only 0.40 of the time: one photo each, and the ImageNet class is often not
+  the main thing in it (the accordion photo is a street scene).
+- The questions changed twice during smoke tests on 3 concepts, before the full run, and SPEC records
+  why: "What is shown in this image?" made the model answer "Word" for word images, and "What does the
+  word name?" gave categories ("Insect" for ant).
+
 ## What this means
 
 - An image-only model has linked the shapes of written words to the look of the objects they name.

@@ -337,14 +337,45 @@ All reuse `src/vlm.py` and the Part I data; no training. Each is fixed here befo
   the first sub-tokens), for every L. This tests whether the late layers where the routes meet are the
   ones that drive the answer, rather than only correlating with it. Output: `vlm_patching.csv`
   (`layer, lang, n, logit_diff_mean, flip_share`).
-- **V+3 Behaviour against representation:** ask the model once per input "What is shown in this
+- **V+3 Behaviour against representation (built 2026-11-22):** ask the model once per input "What is shown in this
   image? Answer with one word." (greedy decoding). Score the reply against the concept's names. Report
   whether the concepts it names correctly are the ones with a rank-1 hit in the retrieval curves
   (agreement and a 2x2 table per language). Output: `vlm_behaviour.csv` (`lang, route, word, reply,
   correct, hit_rank1`).
+  Details fixed 2026-11-22, before the run: languages and routes as in Part V (English, Spanish,
+  Russian, Mandarin; `pixels` and `text`), plus `photo` with no language, using the same one photo per
+  concept as V+1. The `text` route shows a blank image, so its question is "What does this word name?
+  Answer with one word." after the typed word; `photo` gets the question above. `pixels` was meant to
+  get it too, but the 3-concept smoke test answered "Word" and "Text" to it, which is true and tests
+  nothing. A second smoke test with "What does the word in this image name?" got categories ("Insect"
+  for ant). Final questions, fixed before the full run: every route is asked for the English word
+  (`ask = english`: `photo` as above, `pixels` "What is the English word for what is written in this
+  image?", `text` "What is the English word for this?", each with "Answer with one word."), and word
+  images are also asked to read (`ask = read`: "What word is written in this image? Answer with the
+  word only."). The 2x2 for `english` scores `correct_en` (English names only, so an untranslated reply
+  does not count); for `read` it scores `correct` (any name). Greedy, at
+  most 12 new tokens. A reply is correct if, lower-cased and with accents kept, it contains one of the
+  concept's names as a whole word (an `s` or `es` plural allowed), or as a substring for Han, kana and
+  Arabic: the names are every ImageNet synonym in `data/paper_class_names.tsv` and the concept's word
+  in all 7 languages of `data/translations.tsv`, so a reply in any of those languages counts.
+  `hit_rank1`: rank 1 among the 50 concepts at the last layer (36), last-token read-out, centered as in
+  Part V, for `pixels` against `photo` means, `text` against `photo` means, and the one `photo` against
+  the typed English words (`text_en`); all from the saved Part V and V+1 hidden states. Summary
+  `vlm_behaviour_summary.csv` (`lang, route, ask, n, correct, hit_rank1, both, only_correct, only_hit,
+  neither, agreement, p`), p from Fisher's exact test on the 2x2 table. Script:
+  `scripts/run_behaviour.py`.
 - **V+4 Rendering robustness:** repeat word image → photos (Part I models and V, best layer only) with 3
   to 4 more fonts, including one handwriting-like font, and with one fixed font size across languages.
   Output: `rendering.csv` (`model, lang, font, size_rule, top1`).
+  Details fixed 2026-11-22, before the run: languages English, Spanish, Russian, Mandarin. Fonts:
+  `sans` (Noto Sans / Noto Sans SC, the Part I font), `serif` (Noto Serif / Noto Serif SC), `bold`
+  (Noto Sans Bold / Noto Sans SC Bold), `hand` (Caveat / Ma Shan Zheng; both cover every character
+  used). Size rules: `lang` (Part I sizes: 52 px Latin and Cyrillic, 96 px Mandarin) and `fixed` (64 px
+  for every language); either way the renderer still shrinks a word wider than 200 px. Models: the three
+  Part I models against their saved photo means, and the VLM at each language's best Part V layer for
+  word image → photos (last-token read-out, earliest layer on a tie) against its saved photo means.
+  `sans` + `lang` is the Part I setting and must reproduce Part I and Part V numbers. Extra columns:
+  `layer` (VLM only), `n`, `ci_low`, `ci_high`, `median_rank`. Script: `scripts/run_rendering.py`.
 - **V+5 Confidence intervals (built 2026-11-21):** bootstrap over concepts (1,000 resamples) for every rank-1 share in
   Part I and V; add `ci_low, ci_high` columns to `metrics.csv` and `vlm_layers.csv` and show the
   intervals in the results page tables and plots.
