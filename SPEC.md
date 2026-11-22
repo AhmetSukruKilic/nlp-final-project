@@ -317,11 +317,20 @@ Output: `polysemy.csv` (`model, word, sense, rank, cosine`).
 
 All reuse `src/vlm.py` and the Part I data; no training. Each is fixed here before any result is seen.
 
-- **V+1 Conflict test:** render a word onto a photo of a different concept ("dog" on a cat photo), for
+- **V+1 Conflict test (built 2026-11-22):** render a word onto a photo of a different concept ("dog" on a cat photo), for
   the 50 concepts in English and Mandarin, word-concept pairs drawn at random with a fixed seed. At every
   layer, rank the result against the photo means: is it closer to the written concept or to the pictured
   one? Baselines: the same photos with no word, and with a non-word string of the same length. Output:
   `vlm_conflict.csv` (`layer, lang, readout, n, share_written, share_pictured, p`). About 20 minutes.
+  Details fixed 2026-11-22, before the run: one photo per concept, picked with the fixed seed; the
+  candidates are the photo means with that photo left out, so no query photo sits inside its own target.
+  The word is drawn with the Part I font and size, on a white label box at the bottom centre of the photo.
+  One derangement (no concept gets its own word) serves English, Mandarin and both baselines, so in the
+  baselines `share_written` is the chance reference. Non-words: random lower-case letters (English) or
+  random characters from the 50 Mandarin labels, excluding those of the written and the pictured concept
+  (Mandarin), never equal to a label. Extra columns: `condition` (`word`, `nonword`, `none`; `none` has
+  no language) and 95% bootstrap intervals for both shares. `p` is the one-sided permutation p for the
+  written concept (match gap, as in Part I). Script: `scripts/run_conflict.py`.
 - **V+2 Causal test (activation patching):** take the last-token hidden state at layer L from the
   `pixels` run of concept A and write it into the `photo` run of concept B at the same position and
   layer. Record whether the next-token distribution moves from B's name to A's (logit difference of
