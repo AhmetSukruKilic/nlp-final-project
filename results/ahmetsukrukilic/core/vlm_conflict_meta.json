@@ -1,0 +1,467 @@
+{
+ "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+ "n": 50,
+ "seed": 0,
+ "n_perm": 1000,
+ "filler": ".",
+ "pairs": [
+  {
+   "pictured": "accordion",
+   "written": "hamper",
+   "photo": 17,
+   "word_en": "hamper",
+   "nonword_en": "wqnhib",
+   "word_zh": "洗衣篮",
+   "nonword_zh": "基野注"
+  },
+  {
+   "pictured": "acorn",
+   "written": "backpack",
+   "photo": 12,
+   "word_en": "backpack",
+   "nonword_en": "baevqxnp",
+   "word_zh": "背包",
+   "nonword_zh": "兔馆"
+  },
+  {
+   "pictured": "ant",
+   "written": "hammer",
+   "photo": 10,
+   "word_en": "hammer",
+   "nonword_en": "zsqooy",
+   "word_zh": "锤子",
+   "nonword_zh": "鹈兔"
+  },
+  {
+   "pictured": "backpack",
+   "written": "liner",
+   "photo": 5,
+   "word_en": "liner",
+   "nonword_en": "hvrak",
+   "word_zh": "邮轮",
+   "nonword_zh": "结钟"
+  },
+  {
+   "pictured": "badger",
+   "written": "leopard",
+   "photo": 6,
+   "word_en": "leopard",
+   "nonword_en": "woatswe",
+   "word_zh": "豹",
+   "nonword_zh": "轮"
+  },
+  {
+   "pictured": "bagel",
+   "written": "hare",
+   "photo": 0,
+   "word_en": "hare",
+   "nonword_en": "cwao",
+   "word_zh": "野兔",
+   "nonword_zh": "海锤"
+  },
+  {
+   "pictured": "bathtub",
+   "written": "library",
+   "photo": 1,
+   "word_en": "library",
+   "nonword_en": "chmkkaa",
+   "word_zh": "图书馆",
+   "nonword_zh": "钟城三"
+  },
+  {
+   "pictured": "bell",
+   "written": "dock",
+   "photo": 0,
+   "word_en": "dock",
+   "nonword_en": "darn",
+   "word_zh": "码头",
+   "nonword_zh": "哥比"
+  },
+  {
+   "pictured": "bikini",
+   "written": "bell",
+   "photo": 3,
+   "word_en": "bell",
+   "nonword_en": "qgqt",
+   "word_zh": "钟",
+   "nonword_zh": "哥"
+  },
+  {
+   "pictured": "bubble",
+   "written": "coast",
+   "photo": 16,
+   "word_en": "coast",
+   "nonword_en": "jlzuz",
+   "word_zh": "海岸",
+   "nonword_zh": "印床"
+  },
+  {
+   "pictured": "burrito",
+   "written": "limo",
+   "photo": 12,
+   "word_en": "limo",
+   "nonword_en": "jryq",
+   "word_zh": "豪华轿车",
+   "nonword_zh": "脚畔更鹌"
+  },
+  {
+   "pictured": "castle",
+   "written": "ant",
+   "photo": 18,
+   "word_en": "ant",
+   "nonword_en": "vrs",
+   "word_zh": "蚂蚁",
+   "nonword_zh": "蝎脚"
+  },
+  {
+   "pictured": "coast",
+   "written": "lemon",
+   "photo": 10,
+   "word_en": "lemon",
+   "nonword_en": "kwdps",
+   "word_zh": "柠檬",
+   "nonword_zh": "鹈轮"
+  },
+  {
+   "pictured": "crib",
+   "written": "lakeside",
+   "photo": 12,
+   "word_en": "lakeside",
+   "nonword_en": "vnjikmsx",
+   "word_zh": "湖畔",
+   "nonword_zh": "城兔"
+  },
+  {
+   "pictured": "daisy",
+   "written": "knot",
+   "photo": 19,
+   "word_en": "knot",
+   "nonword_en": "bynj",
+   "word_zh": "绳结",
+   "nonword_zh": "锤注"
+  },
+  {
+   "pictured": "dock",
+   "written": "weasel",
+   "photo": 14,
+   "word_en": "weasel",
+   "nonword_en": "rogisp",
+   "word_zh": "黄鼠狼",
+   "nonword_zh": "包牛毛"
+  },
+  {
+   "pictured": "fly",
+   "written": "jay",
+   "photo": 12,
+   "word_en": "jay",
+   "nonword_en": "nit",
+   "word_zh": "松鸦",
+   "nonword_zh": "清海"
+  },
+  {
+   "pictured": "hammer",
+   "written": "hay",
+   "photo": 10,
+   "word_en": "hay",
+   "nonword_en": "kix",
+   "word_zh": "干草",
+   "nonword_zh": "架猪"
+  },
+  {
+   "pictured": "hamper",
+   "written": "tripod",
+   "photo": 11,
+   "word_en": "tripod",
+   "nonword_en": "gfsqbc",
+   "word_zh": "三脚架",
+   "nonword_zh": "獾鹕蚂"
+  },
+  {
+   "pictured": "hare",
+   "written": "jean",
+   "photo": 18,
+   "word_en": "jean",
+   "nonword_en": "jvku",
+   "word_zh": "牛仔裤",
+   "nonword_zh": "豹三松"
+  },
+  {
+   "pictured": "hay",
+   "written": "shovel",
+   "photo": 5,
+   "word_en": "shovel",
+   "nonword_en": "iguwcb",
+   "word_zh": "铲子",
+   "nonword_zh": "黄手"
+  },
+  {
+   "pictured": "jay",
+   "written": "necklace",
+   "photo": 16,
+   "word_en": "necklace",
+   "nonword_en": "riodwlxu",
+   "word_zh": "项链",
+   "nonword_zh": "獾铲"
+  },
+  {
+   "pictured": "jean",
+   "written": "bikini",
+   "photo": 13,
+   "word_en": "bikini",
+   "nonword_en": "sftbok",
+   "word_zh": "比基尼",
+   "nonword_zh": "草风头"
+  },
+  {
+   "pictured": "knot",
+   "written": "fly",
+   "photo": 0,
+   "word_en": "fly",
+   "nonword_en": "zfy",
+   "word_zh": "苍蝇",
+   "nonword_zh": "獾脚"
+  },
+  {
+   "pictured": "lakeside",
+   "written": "bagel",
+   "photo": 7,
+   "word_en": "bagel",
+   "nonword_en": "cqpxh",
+   "word_zh": "百吉饼",
+   "nonword_zh": "橡结鼠"
+  },
+  {
+   "pictured": "lemon",
+   "written": "printer",
+   "photo": 17,
+   "word_en": "printer",
+   "nonword_en": "xrxftyb",
+   "word_zh": "打印机",
+   "nonword_zh": "裤橡华"
+  },
+  {
+   "pictured": "leopard",
+   "written": "scorpion",
+   "photo": 11,
+   "word_en": "scorpion",
+   "nonword_en": "jqcnqtyk",
+   "word_zh": "蝎子",
+   "nonword_zh": "头手"
+  },
+  {
+   "pictured": "library",
+   "written": "acorn",
+   "photo": 0,
+   "word_en": "acorn",
+   "nonword_en": "lmyfm",
+   "word_zh": "橡子",
+   "nonword_zh": "项打"
+  },
+  {
+   "pictured": "lighthouse",
+   "written": "robin",
+   "photo": 15,
+   "word_en": "robin",
+   "nonword_en": "blyqj",
+   "word_zh": "知更鸟",
+   "nonword_zh": "邮手萝"
+  },
+  {
+   "pictured": "limo",
+   "written": "pig",
+   "photo": 14,
+   "word_en": "pig",
+   "nonword_en": "zpy",
+   "word_zh": "猪",
+   "nonword_zh": "百"
+  },
+  {
+   "pictured": "liner",
+   "written": "syringe",
+   "photo": 16,
+   "word_en": "syringe",
+   "nonword_en": "alvtkmk",
+   "word_zh": "注射器",
+   "nonword_zh": "鹌纺鸦"
+  },
+  {
+   "pictured": "mosque",
+   "written": "pineapple",
+   "photo": 3,
+   "word_en": "pineapple",
+   "nonword_en": "nfuckhtts",
+   "word_zh": "菠萝",
+   "nonword_zh": "鹑豪"
+  },
+  {
+   "pictured": "necklace",
+   "written": "bubble",
+   "photo": 1,
+   "word_en": "bubble",
+   "nonword_en": "yyecds",
+   "word_zh": "泡泡",
+   "nonword_zh": "背铲"
+  },
+  {
+   "pictured": "ostrich",
+   "written": "mosque",
+   "photo": 17,
+   "word_en": "mosque",
+   "nonword_en": "zyrzwa",
+   "word_zh": "清真寺",
+   "nonword_zh": "鼠岸篮"
+  },
+  {
+   "pictured": "pelican",
+   "written": "accordion",
+   "photo": 0,
+   "word_en": "accordion",
+   "nonword_en": "dwczvyjdn",
+   "word_zh": "手风琴",
+   "nonword_zh": "城哥菊"
+  },
+  {
+   "pictured": "pig",
+   "written": "washer",
+   "photo": 10,
+   "word_en": "washer",
+   "nonword_en": "zjxjvf",
+   "word_zh": "洗衣机",
+   "nonword_zh": "兔蝎钟"
+  },
+  {
+   "pictured": "pineapple",
+   "written": "volcano",
+   "photo": 1,
+   "word_en": "volcano",
+   "nonword_en": "migxudy",
+   "word_zh": "火山",
+   "nonword_zh": "塔蚂"
+  },
+  {
+   "pictured": "printer",
+   "written": "quail",
+   "photo": 5,
+   "word_en": "quail",
+   "nonword_en": "zglor",
+   "word_zh": "鹌鹑",
+   "nonword_zh": "浴项"
+  },
+  {
+   "pictured": "quail",
+   "written": "spindle",
+   "photo": 9,
+   "word_en": "spindle",
+   "nonword_en": "ldyrbvt",
+   "word_zh": "纺锤",
+   "nonword_zh": "饼码"
+  },
+  {
+   "pictured": "robin",
+   "written": "wool",
+   "photo": 8,
+   "word_en": "wool",
+   "nonword_en": "epna",
+   "word_zh": "羊毛",
+   "nonword_zh": "篮蝎"
+  },
+  {
+   "pictured": "scorpion",
+   "written": "castle",
+   "photo": 8,
+   "word_en": "castle",
+   "nonword_en": "ysiact",
+   "word_zh": "城堡",
+   "nonword_zh": "结西"
+  },
+  {
+   "pictured": "shovel",
+   "written": "burrito",
+   "photo": 0,
+   "word_en": "burrito",
+   "nonword_en": "dnxygbm",
+   "word_zh": "墨西哥卷饼",
+   "nonword_zh": "射豹真袜百"
+  },
+  {
+   "pictured": "sock",
+   "written": "crib",
+   "photo": 0,
+   "word_en": "crib",
+   "nonword_en": "vqbq",
+   "word_zh": "婴儿床",
+   "nonword_zh": "柠吉知"
+  },
+  {
+   "pictured": "spindle",
+   "written": "lighthouse",
+   "photo": 2,
+   "word_en": "lighthouse",
+   "nonword_en": "iflwzdotgh",
+   "word_zh": "灯塔",
+   "nonword_zh": "黄儿"
+  },
+  {
+   "pictured": "syringe",
+   "written": "sock",
+   "photo": 0,
+   "word_en": "sock",
+   "nonword_en": "gfxf",
+   "word_zh": "袜子",
+   "nonword_zh": "结牛"
+  },
+  {
+   "pictured": "tripod",
+   "written": "ostrich",
+   "photo": 13,
+   "word_en": "ostrich",
+   "nonword_en": "fdduhup",
+   "word_zh": "鸵鸟",
+   "nonword_zh": "书真"
+  },
+  {
+   "pictured": "volcano",
+   "written": "badger",
+   "photo": 10,
+   "word_en": "badger",
+   "nonword_en": "wotvbo",
+   "word_zh": "獾",
+   "nonword_zh": "车"
+  },
+  {
+   "pictured": "washer",
+   "written": "daisy",
+   "photo": 12,
+   "word_en": "daisy",
+   "nonword_en": "lhlkm",
+   "word_zh": "雏菊",
+   "nonword_zh": "裤鹕"
+  },
+  {
+   "pictured": "weasel",
+   "written": "bathtub",
+   "photo": 5,
+   "word_en": "bathtub",
+   "nonword_en": "vvqsyqj",
+   "word_zh": "浴缸",
+   "nonword_zh": "百结"
+  },
+  {
+   "pictured": "wool",
+   "written": "pelican",
+   "photo": 12,
+   "word_en": "pelican",
+   "nonword_en": "cogpawy",
+   "word_zh": "鹈鹕",
+   "nonword_zh": "鹌机"
+  }
+ ],
+ "examples": "vlm_conflict_examples.png rows: none, word_en, word_zh, nonword_en, nonword_zh; first 10 pairs",
+ "replies_first_pair": {
+  "none": "The image appears to be a black and white photograph of an",
+  "word_en": "I'm not sure what you mean by \"hamper.\"",
+  "nonword_en": "I'm not sure what you mean by \"wqnhib",
+  "word_zh": "The image shows a person standing under an awning, holding",
+  "nonword_zh": "I'm sorry, but I don't have any specific information"
+ }
+}
