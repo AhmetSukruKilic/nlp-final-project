@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from src.compare import center, correct_ranks, cross_cosine, match_gap, permutation_pvalue, similarity, topk_accuracy
+from src.compare import bootstrap_ci, center, correct_ranks, cross_cosine, match_gap, permutation_pvalue, similarity, topk_accuracy
 
 
 def test_center_zero_mean():
@@ -46,3 +46,20 @@ def test_topk_counts_rank_of_correct_concept():
     assert topk_accuracy(S, 1) == pytest.approx(1 / 3)
     assert topk_accuracy(S, 2) == pytest.approx(2 / 3)
     assert topk_accuracy(S, 3) == 1.0
+
+
+def test_bootstrap_ci_brackets_the_share_and_shrinks_with_n():
+    hits = np.array([1] * 35 + [0] * 15, dtype=float)  # share 0.70 over 50 concepts
+    low, high = bootstrap_ci(hits, 1000, 0)
+    assert low < 0.70 < high
+    assert 0.12 < high - low < 0.35  # binomial: about +-0.13 for n=50
+    low_big, high_big = bootstrap_ci(np.tile(hits, 10), 1000, 0)
+    assert high_big - low_big < (high - low) / 2
+
+
+def test_bootstrap_ci_is_seeded_and_handles_degenerate_input():
+    hits = np.random.default_rng(3).integers(0, 2, 40).astype(float)
+    assert bootstrap_ci(hits, 500, 7) == bootstrap_ci(hits, 500, 7)
+    assert bootstrap_ci(np.ones(50), 500, 0) == (1.0, 1.0)
+    with pytest.raises(ValueError):
+        bootstrap_ci(np.array([]), 500, 0)

@@ -62,6 +62,7 @@ FONTS = {"en": _F / "NotoSans-Regular.ttf", "es": _F / "NotoSans-Regular.ttf", "
 FONT_SIZE = {"en": 52, "es": 52, "fr": 52, "ru": 52, "ar": 64, "ja": 96, "zh": 96}
 
 N_PERM = 10000
+N_BOOT = 1000  # bootstrap resamples over concepts for every rank-1 share's 95% interval (SPEC V+5)
 SEED = 0
 BATCH_SIZE = 32
 

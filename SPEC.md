@@ -336,7 +336,7 @@ All reuse `src/vlm.py` and the Part I data; no training. Each is fixed here befo
 - **V+4 Rendering robustness:** repeat word image → photos (Part I models and V, best layer only) with 3
   to 4 more fonts, including one handwriting-like font, and with one fixed font size across languages.
   Output: `rendering.csv` (`model, lang, font, size_rule, top1`).
-- **V+5 Confidence intervals:** bootstrap over concepts (1,000 resamples) for every rank-1 share in
+- **V+5 Confidence intervals (built 2026-11-21):** bootstrap over concepts (1,000 resamples) for every rank-1 share in
   Part I and V; add `ci_low, ci_high` columns to `metrics.csv` and `vlm_layers.csv` and show the
   intervals in the results page tables and plots.
 

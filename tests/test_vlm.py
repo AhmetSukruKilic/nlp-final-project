@@ -29,6 +29,8 @@ def test_layer_rows_finds_the_layer_where_two_routes_meet():
     assert [r["layer"] for r in rows] == [0, 1]
     assert rows[0]["top1"] < 0.3 and rows[0]["p"] > 0.01
     assert rows[1]["top1"] == 1.0 and rows[1]["median_rank"] == 1.0 and rows[1]["p"] < 0.01
+    assert rows[0]["ci_low"] <= rows[0]["top1"] <= rows[0]["ci_high"]
+    assert rows[1]["ci_low"] == rows[1]["ci_high"] == 1.0
     with pytest.raises(ValueError):
         layer_rows(Q, C[:, :1])
 
@@ -39,3 +41,4 @@ def test_layer_rows_gives_nan_when_a_set_is_constant():
     C = np.tile(rng.normal(size=(1, 1, 8)), (10, 1, 1))  # every concept has the same vector
     row = layer_rows(Q, C, n_perm=50)[0]
     assert np.isnan(row["top1"]) and np.isnan(row["median_rank"]) and np.isnan(row["p"])
+    assert np.isnan(row["ci_low"]) and np.isnan(row["ci_high"])

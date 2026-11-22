@@ -54,6 +54,7 @@ button:focus-visible, canvas:focus-visible, tr:focus-visible { outline: 2px soli
 .track { height: 6px; border-radius: 3px; background: var(--line); position: relative; overflow: hidden }
 .track i { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 3px }
 .track b { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); opacity: .55 }
+.track s { position: absolute; top: 0; bottom: 0; background: var(--ink); opacity: .18; text-decoration: none }
 .cell .sub { font-size: 12px; color: var(--muted) }
 
 /* working area */
@@ -143,6 +144,7 @@ table.mini { border-collapse: collapse; width: 100%; font-size: 13px }
 .chart text { font-family: var(--body); font-size: 11px; fill: var(--muted) }
 .chart .axis { stroke: var(--line); stroke-width: 1 } .chart .chance { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3 }
 .chart path { fill: none; stroke-width: 2; stroke-linejoin: round }
+.chart path.band { stroke: none; opacity: .14 }
 .keys { display: flex; gap: 6px 16px; flex-wrap: wrap; font-size: 13px; margin: 0 0 12px }
 .keys i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px }
 .vsub { margin: 20px 0 10px } .vsub p { color: var(--muted); font-size: 13.5px; max-width: 72ch }
@@ -157,7 +159,7 @@ table.mini { border-collapse: collapse; width: 100%; font-size: 13px }
   </header>
 
   <section class="panel">
-    <div class="head"><h2>Scoreboard</h2><p>Share of concepts matched at rank 1, per language and model. The dark tick marks chance. Pick a cell to explore it below.</p></div>
+    <div class="head"><h2>Scoreboard</h2><p>Share of concepts matched at rank 1, per language and model. The dark tick marks chance; the shaded stretch of each bar is the 95% bootstrap interval over concepts. Pick a cell to explore it below.</p></div>
     <div class="seg" id="against" role="group" aria-label="Compare word images against"></div>
     <div class="score"><table id="score"></table></div>
   </section>
@@ -263,9 +265,12 @@ function drawScore() {
       const b = el("button", "cell");
       b.setAttribute("aria-pressed", String(m === state.model && l === state.lang));
       const big = el("div", "big num", pct(x.top1)); big.append(el("small", "", Math.round(x.top1 * N) + " of " + N));
-      const tk = el("div", "track"), fill = el("i"), tick = el("b");
-      fill.style.width = (x.top1 * 100) + "%"; tick.style.left = (100 / N) + "%"; tk.append(fill, tick);
-      b.append(big, tk, el("div", "sub num", "median rank " + x.median_rank));
+      const tk = el("div", "track"), fill = el("i"), tick = el("b"), band = el("s");
+      fill.style.width = (x.top1 * 100) + "%"; tick.style.left = (100 / N) + "%";
+      band.style.left = (x.ci_low * 100) + "%"; band.style.width = ((x.ci_high - x.ci_low) * 100) + "%";
+      tk.append(fill, band, tick);
+      const ci = x.ci_low === x.ci_high ? "no interval (every concept " + (x.top1 ? "hit" : "missed") + ")" : "95% " + pct(x.ci_low) + "\u2013" + pct(x.ci_high);
+      b.append(big, tk, el("div", "sub num", ci + " \u00b7 median rank " + x.median_rank));
       b.onclick = () => { state.model = m; state.lang = l; render(); };
       td.append(b); tr.append(td);
     }
@@ -399,6 +404,11 @@ function lineChart(title, series, y, ticks, dashed) {
   for (let i = 0; i < n; i += 6) svg.append(svgEl("text", { x: X(i), y: H - 8, "text-anchor": "middle" }, i));
   svg.append(svgEl("text", { x: W - R, y: H - 8, "text-anchor": "end" }, "layer"));
   if (dashed != null) svg.append(svgEl("line", { class: "chance", x1: L, x2: W - R, y1: Y(dashed), y2: Y(dashed) }));
+  const line = vals => vals.map((v, i) => v == null ? "" : (i && vals[i - 1] != null ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join("");
+  for (const s of series) if (s.band) {  // interval: upper edge left to right, lower edge back, closed
+    const idx = s.band.low.map((v, i) => v == null ? null : i).filter(i => i != null);
+    if (idx.length) svg.append(svgEl("path", { class: "band", style: `fill: var(${s.color})`, d: "M" + idx.map(i => X(i).toFixed(1) + " " + Y(s.band.high[i]).toFixed(1)).join("L") + "L" + idx.slice().reverse().map(i => X(i).toFixed(1) + " " + Y(s.band.low[i]).toFixed(1)).join("L") + "Z" }));
+  }
   for (const s of series) svg.append(svgEl("path", { d: s.values.map((v, i) => v == null ? "" : (i && s.values[i - 1] != null ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join(""), stroke: `var(${s.color})` }));
   box.append(svg); return box;
 }
@@ -410,10 +420,10 @@ function drawVlm() {
   $("vlmTpl").textContent = "template: " + V.meta.template.replace(/\n/g, "\\n") + "\nfiller in the text slot: " + JSON.stringify(V.meta.filler) + " \u00b7 image tokens: " + V.meta.image_tokens + " \u00b7 layer 0 = input embeddings";
   const names = { last: "Last template token", mean: "Mean over all tokens" }, seg = $("vlmRead"); seg.textContent = "";
   for (const r of V.meta.readouts) { const b = el("button", "", names[r] || r); b.setAttribute("aria-pressed", String(vlmState.readout === r)); b.onclick = () => { vlmState.readout = r; drawVlm(); }; seg.append(b); }
-  keyRow($("vlmKeys"), V.meta.langs.map(l => ["--l-" + l, D.langs[l].name]).concat([["--muted", "chance (dashed)"]]));
+  keyRow($("vlmKeys"), V.meta.langs.map(l => ["--l-" + l, D.langs[l].name]).concat([["--muted", "chance (dashed); shading: 95% interval"]]));
   const titles = { pixels_text: "Word image \u2192 typed word", pixels_photo: "Word image \u2192 photos", text_photo: "Typed word \u2192 photos" };
   const pctTicks = [0, .25, .5, .75, 1].map(v => [v, pct(v)]), charts = $("vlmCharts"); charts.textContent = "";
-  for (const p in titles) charts.append(lineChart(titles[p], V.meta.langs.map(l => ({ color: "--l-" + l, values: V.layers[vlmState.readout][p][l] })), v => v, pctTicks, 1 / V.meta.n));
+  for (const p in titles) charts.append(lineChart(titles[p], V.meta.langs.map(l => ({ color: "--l-" + l, values: V.layers[vlmState.readout][p][l], band: V.ci && V.ci[vlmState.readout][p][l] })), v => v, pctTicks, 1 / V.meta.n));
   keyRow($("lensKeys"), [["--l-en", "English word"], ["--l-zh", "Mandarin word"]]);
   const lt = { pixels_zh: "Image of the Mandarin word", text_zh: "Mandarin word typed", pixels_en: "Image of the English word", photo: "Photo of the thing" };
   const top = Math.log10(V.meta.vocab), ly = v => 1 - Math.log10(v) / top, lTicks = [1, 10, 100, 1000, 10000, 100000].map(v => [v, v >= 1000 ? v / 1000 + "k" : String(v)]);
