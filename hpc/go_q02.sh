@@ -22,7 +22,7 @@ say "scratch folder: $WORK"
 command -v bsub >/dev/null || fail "bsub not found. Run this on the HPC login node (ssh $USER@login.hpc.dtu.dk), not on your Mac."
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "run this from inside the nlp-final-project folder."
 grep -q '"fr", "ru", "ar", "ja"' scripts/run_vlm.py \
-  || fail "this checkout has the old 4-language code. Run: git fetch && git checkout uffe0520/q02-code"
+  || fail "this checkout has the old 4-language code. Run: git checkout main && git pull"
 
 # 2. Setup, only if something is missing.
 if [ ! -x .venv/bin/python ] || [ ! -d "$WORK/hf_cache/hub/models--Qwen--Qwen2.5-VL-3B-Instruct" ]; then

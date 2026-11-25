@@ -19,7 +19,6 @@ Type your DTU password and approve the Authenticator prompt.
 ```bash
 git clone https://github.com/AhmetSukruKilic/nlp-final-project.git
 cd nlp-final-project
-git checkout uffe0520/q02-code
 ```
 
 If GitHub asks for a password, the repo is private: use a GitHub personal access token as the
@@ -57,7 +56,8 @@ the error to Claude.
 | what you see | what to do |
 |---|---|
 | `bsub not found` | You are on your Mac. Log in first (step 1). |
-| `old 4-language code` | `git fetch && git checkout uffe0520/q02-code`, then step 3 again. |
+| `old 4-language code` | `git checkout main && git pull`, then step 3 again. |
 | Job ends fast, log mentions `CUDA out of memory` | It got a 16 GB card. Rerun with `QUEUE=gpua100`. |
 | `no CUDA GPU in this job` | The queue was not a GPU queue. Check `bqueues` and set `QUEUE=`. |
 | `Disk quota exceeded` | The downloads went to home. Set `WORK=` to your scratch path. |
+| Download slow or cut off | Rerun the same command; downloads resume where they stopped. |

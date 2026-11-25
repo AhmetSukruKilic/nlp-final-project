@@ -23,6 +23,10 @@ module load python3 2>/dev/null || echo "no python3 module loaded; using $(comma
 bash scripts/setup.sh
 
 # Qwen weights, so the GPU job does not download them (compute nodes may have no internet).
+# hf_transfer downloads in parallel chunks, much faster than one stream; an interrupted download
+# resumes when this script runs again.
+.venv/bin/pip install -q hf_transfer
+export HF_HUB_ENABLE_HF_TRANSFER=1
 .venv/bin/python - <<'EOF'
 from huggingface_hub import snapshot_download
 from src.vlm import VLM_ID
