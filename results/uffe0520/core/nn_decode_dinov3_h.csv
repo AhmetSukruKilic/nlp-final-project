@@ -1,0 +1,108 @@
+model,lang,word,shown,rank1_concept,views,right,decoded_as,outcome,imagenet_top1,picture
+dinov3_h,en,lemon,lemon,lemon,concept;language,True,lemon,true,cucumber,generated/dinov3_h/nn_decode/en/lemon.png
+dinov3_h,en,mosque,mosque,mosque,language,True,spindle,neither,strainer,generated/dinov3_h/nn_decode/en/mosque.png
+dinov3_h,en,shovel,shovel,shovel,language,True,backpack,neither,ashcan,generated/dinov3_h/nn_decode/en/shovel.png
+dinov3_h,en,acorn,acorn,hay,language,False,robin,neither,hummingbird,generated/dinov3_h/nn_decode/en/acorn.png
+dinov3_h,en,coast,coast,dock,language,False,dock,pick,car mirror,generated/dinov3_h/nn_decode/en/coast.png
+dinov3_h,en,weasel,weasel,badger,language,False,tripod,neither,oil filter,generated/dinov3_h/nn_decode/en/weasel.png
+dinov3_h,es,lemon,limón,lemon,concept;language,True,lemon,true,lemon,generated/dinov3_h/nn_decode/es/lemon.png
+dinov3_h,es,library,biblioteca,library,language,True,library,true,bookcase,generated/dinov3_h/nn_decode/es/library.png
+dinov3_h,es,scorpion,escorpión,scorpion,language,True,scorpion,true,rhinoceros beetle,generated/dinov3_h/nn_decode/es/scorpion.png
+dinov3_h,es,acorn,bellota,necklace,language,False,wool,neither,maraca,generated/dinov3_h/nn_decode/es/acorn.png
+dinov3_h,es,backpack,mochila,wool,language,False,fly,neither,dragonfly,generated/dinov3_h/nn_decode/es/backpack.png
+dinov3_h,es,badger,tejón,wool,language,False,crib,neither,rocking chair,generated/dinov3_h/nn_decode/es/badger.png
+dinov3_h,fr,leopard,léopard,leopard,language,True,quail,neither,ruffed grouse,generated/dinov3_h/nn_decode/fr/leopard.png
+dinov3_h,fr,library,bibliothèque,library,language,True,library,true,bookcase,generated/dinov3_h/nn_decode/fr/library.png
+dinov3_h,fr,pineapple,ananas,pineapple,language,True,lemon,neither,fig,generated/dinov3_h/nn_decode/fr/pineapple.png
+dinov3_h,fr,acorn,gland,castle,language,False,shovel,neither,window shade,generated/dinov3_h/nn_decode/fr/acorn.png
+dinov3_h,fr,ant,fourmi,hammer,language,False,hare,neither,Siberian husky,generated/dinov3_h/nn_decode/fr/ant.png
+dinov3_h,fr,backpack,sac à dos,syringe,language,False,accordion,neither,bittern,generated/dinov3_h/nn_decode/fr/backpack.png
+dinov3_h,ru,leopard,леопард,leopard,language,True,bell,neither,wallaby,generated/dinov3_h/nn_decode/ru/leopard.png
+dinov3_h,ru,library,библиотека,library,language,True,library,true,library,generated/dinov3_h/nn_decode/ru/library.png
+dinov3_h,ru,scorpion,скорпион,scorpion,language,True,hammer,neither,triceratops,generated/dinov3_h/nn_decode/ru/scorpion.png
+dinov3_h,ru,acorn,жёлудь,knot,language,False,dock,neither,Pomeranian,generated/dinov3_h/nn_decode/ru/acorn.png
+dinov3_h,ru,ant,муравей,syringe,language,False,pelican,neither,quill,generated/dinov3_h/nn_decode/ru/ant.png
+dinov3_h,ru,backpack,рюкзак,mosque,language,False,bubble,neither,reel,generated/dinov3_h/nn_decode/ru/backpack.png
+dinov3_h,ar,lemon,ليمون,spindle,concept;language,False,weasel,neither,malamute,generated/dinov3_h/nn_decode/ar/lemon.png
+dinov3_h,ar,mosque,مسجد,daisy,language,False,necklace,neither,reel,generated/dinov3_h/nn_decode/ar/mosque.png
+dinov3_h,ar,scorpion,عقرب,necklace,language,False,wool,neither,cowboy boot,generated/dinov3_h/nn_decode/ar/scorpion.png
+dinov3_h,ja,lemon,レモン,lemon,concept;language,True,pig,neither,Rhodesian ridgeback,generated/dinov3_h/nn_decode/ja/lemon.png
+dinov3_h,ja,leopard,ヒョウ,coast,language,False,pig,neither,Great Pyrenees,generated/dinov3_h/nn_decode/ja/leopard.png
+dinov3_h,ja,mosque,モスク,coast,language,False,pig,neither,basset,generated/dinov3_h/nn_decode/ja/mosque.png
+dinov3_h,ja,scorpion,サソリ,coast,language,False,bathtub,neither,studio couch,generated/dinov3_h/nn_decode/ja/scorpion.png
+dinov3_h,zh,lemon,柠檬,accordion,concept;language,False,hammer,neither,buckle,generated/dinov3_h/nn_decode/zh/lemon.png
+dinov3_h,zh,mosque,清真寺,lemon,language,False,bikini,neither,gown,generated/dinov3_h/nn_decode/zh/mosque.png
+dinov3_h,zh,scorpion,蝎子,ostrich,language,False,accordion,neither,prison,generated/dinov3_h/nn_decode/zh/scorpion.png
+dinov3_h,fr,lemon,citron,lemon,concept,True,necklace,neither,goldfish,generated/dinov3_h/nn_decode/fr/lemon.png
+dinov3_h,ru,lemon,лимон,lemon,concept,True,backpack,neither,strawberry,generated/dinov3_h/nn_decode/ru/lemon.png
+dinov3_h,en,bathtub,bathtub,bathtub,concept,True,bathtub,true,tub,generated/dinov3_h/nn_decode/en/bathtub.png
+dinov3_h,es,bathtub,bañera,bathtub,concept,True,bathtub,true,tub,generated/dinov3_h/nn_decode/es/bathtub.png
+dinov3_h,fr,bathtub,baignoire,tripod,concept,False,hamper,neither,doormat,generated/dinov3_h/nn_decode/fr/bathtub.png
+dinov3_h,ru,bathtub,ванна,bathtub,concept,True,bathtub,true,tub,generated/dinov3_h/nn_decode/ru/bathtub.png
+dinov3_h,ar,bathtub,حوض استحمام,printer,concept,False,bathtub,true,Pekinese,generated/dinov3_h/nn_decode/ar/bathtub.png
+dinov3_h,ja,bathtub,浴槽,hare,concept,False,hammer,neither,buckle,generated/dinov3_h/nn_decode/ja/bathtub.png
+dinov3_h,zh,bathtub,浴缸,quail,concept,False,hamper,neither,shopping basket,generated/dinov3_h/nn_decode/zh/bathtub.png
+dinov3_h,en,bell,bell,bell,concept,True,bell,true,ladle,generated/dinov3_h/nn_decode/en/bell.png
+dinov3_h,es,bell,campana,castle,concept,False,backpack,neither,oil filter,generated/dinov3_h/nn_decode/es/bell.png
+dinov3_h,fr,bell,cloche,wool,concept,False,knot,neither,shopping basket,generated/dinov3_h/nn_decode/fr/bell.png
+dinov3_h,ru,bell,колокол,limo,concept,False,bagel,neither,window shade,generated/dinov3_h/nn_decode/ru/bell.png
+dinov3_h,ar,bell,جرس,necklace,concept,False,bubble,neither,fig,generated/dinov3_h/nn_decode/ar/bell.png
+dinov3_h,ja,bell,鐘,hare,concept,False,accordion,neither,doormat,generated/dinov3_h/nn_decode/ja/bell.png
+dinov3_h,zh,bell,钟,shovel,concept,False,hammer,neither,fire screen,generated/dinov3_h/nn_decode/zh/bell.png
+dinov3_h,en,wool,wool,wool,concept,True,hare,neither,llama,generated/dinov3_h/nn_decode/en/wool.png
+dinov3_h,es,wool,lana,necklace,concept,False,backpack,neither,stole,generated/dinov3_h/nn_decode/es/wool.png
+dinov3_h,fr,wool,laine,tripod,concept,False,tripod,pick,television,generated/dinov3_h/nn_decode/fr/wool.png
+dinov3_h,ru,wool,шерсть,burrito,concept,False,washer,neither,forklift,generated/dinov3_h/nn_decode/ru/wool.png
+dinov3_h,ar,wool,صوف,ant,concept,False,accordion,neither,jigsaw puzzle,generated/dinov3_h/nn_decode/ar/wool.png
+dinov3_h,ja,wool,羊毛,knot,concept,False,weasel,neither,window screen,generated/dinov3_h/nn_decode/ja/wool.png
+dinov3_h,zh,wool,羊毛,knot,concept,False,hammer,neither,racket,generated/dinov3_h/nn_decode/zh/wool.png
+dinov3_h,photo,accordion,accordion,accordion,ceiling,True,accordion,true,violin,generated/dinov3_h/nn_decode/photo/accordion.png
+dinov3_h,photo,acorn,acorn,acorn,ceiling,True,pineapple,neither,flatworm,generated/dinov3_h/nn_decode/photo/acorn.png
+dinov3_h,photo,ant,ant,ant,ceiling,True,ant,true,ground beetle,generated/dinov3_h/nn_decode/photo/ant.png
+dinov3_h,photo,backpack,backpack,backpack,ceiling,True,backpack,true,backpack,generated/dinov3_h/nn_decode/photo/backpack.png
+dinov3_h,photo,badger,badger,badger,ceiling,True,weasel,neither,weasel,generated/dinov3_h/nn_decode/photo/badger.png
+dinov3_h,photo,bagel,bagel,bagel,ceiling,True,bagel,true,cheeseburger,generated/dinov3_h/nn_decode/photo/bagel.png
+dinov3_h,photo,bathtub,bathtub,bathtub,ceiling,True,bathtub,true,tub,generated/dinov3_h/nn_decode/photo/bathtub.png
+dinov3_h,photo,bell,bell,bell,ceiling,True,bell,true,hook,generated/dinov3_h/nn_decode/photo/bell.png
+dinov3_h,photo,bikini,bikini,bikini,ceiling,True,bikini,true,bikini,generated/dinov3_h/nn_decode/photo/bikini.png
+dinov3_h,photo,bubble,bubble,bubble,ceiling,True,necklace,neither,balloon,generated/dinov3_h/nn_decode/photo/bubble.png
+dinov3_h,photo,burrito,burrito,burrito,ceiling,True,bagel,neither,cheeseburger,generated/dinov3_h/nn_decode/photo/burrito.png
+dinov3_h,photo,castle,castle,castle,ceiling,True,castle,true,castle,generated/dinov3_h/nn_decode/photo/castle.png
+dinov3_h,photo,coast,coast,coast,ceiling,True,coast,true,seashore,generated/dinov3_h/nn_decode/photo/coast.png
+dinov3_h,photo,crib,crib,crib,ceiling,True,crib,true,crib,generated/dinov3_h/nn_decode/photo/crib.png
+dinov3_h,photo,daisy,daisy,daisy,ceiling,True,daisy,true,daisy,generated/dinov3_h/nn_decode/photo/daisy.png
+dinov3_h,photo,dock,dock,dock,ceiling,True,dock,true,dock,generated/dinov3_h/nn_decode/photo/dock.png
+dinov3_h,photo,fly,fly,fly,ceiling,True,fly,true,bee,generated/dinov3_h/nn_decode/photo/fly.png
+dinov3_h,photo,hammer,hammer,hammer,ceiling,True,hammer,true,hammer,generated/dinov3_h/nn_decode/photo/hammer.png
+dinov3_h,photo,hamper,hamper,hamper,ceiling,True,hamper,true,hamper,generated/dinov3_h/nn_decode/photo/hamper.png
+dinov3_h,photo,hare,hare,hare,ceiling,True,pelican,neither,drake,generated/dinov3_h/nn_decode/photo/hare.png
+dinov3_h,photo,hay,hay,hay,ceiling,True,hay,true,barn,generated/dinov3_h/nn_decode/photo/hay.png
+dinov3_h,photo,jay,jay,jay,ceiling,True,jay,true,jay,generated/dinov3_h/nn_decode/photo/jay.png
+dinov3_h,photo,jean,jean,jean,ceiling,True,jean,true,handkerchief,generated/dinov3_h/nn_decode/photo/jean.png
+dinov3_h,photo,knot,knot,knot,ceiling,True,knot,true,knot,generated/dinov3_h/nn_decode/photo/knot.png
+dinov3_h,photo,lakeside,lakeside,lakeside,ceiling,True,lakeside,true,canoe,generated/dinov3_h/nn_decode/photo/lakeside.png
+dinov3_h,photo,lemon,lemon,lemon,ceiling,True,lemon,true,lemon,generated/dinov3_h/nn_decode/photo/lemon.png
+dinov3_h,photo,leopard,leopard,leopard,ceiling,True,leopard,true,leopard,generated/dinov3_h/nn_decode/photo/leopard.png
+dinov3_h,photo,library,library,library,ceiling,True,library,true,library,generated/dinov3_h/nn_decode/photo/library.png
+dinov3_h,photo,lighthouse,lighthouse,lighthouse,ceiling,True,lighthouse,true,breakwater,generated/dinov3_h/nn_decode/photo/lighthouse.png
+dinov3_h,photo,limo,limo,limo,ceiling,True,limo,true,cab,generated/dinov3_h/nn_decode/photo/limo.png
+dinov3_h,photo,liner,liner,liner,ceiling,True,liner,true,liner,generated/dinov3_h/nn_decode/photo/liner.png
+dinov3_h,photo,mosque,mosque,mosque,ceiling,True,castle,neither,balloon,generated/dinov3_h/nn_decode/photo/mosque.png
+dinov3_h,photo,necklace,necklace,necklace,ceiling,True,necklace,true,necklace,generated/dinov3_h/nn_decode/photo/necklace.png
+dinov3_h,photo,ostrich,ostrich,ostrich,ceiling,True,pelican,neither,llama,generated/dinov3_h/nn_decode/photo/ostrich.png
+dinov3_h,photo,pelican,pelican,pelican,ceiling,True,lakeside,neither,bittern,generated/dinov3_h/nn_decode/photo/pelican.png
+dinov3_h,photo,pig,pig,pig,ceiling,True,pig,true,wild boar,generated/dinov3_h/nn_decode/photo/pig.png
+dinov3_h,photo,pineapple,pineapple,pineapple,ceiling,True,pineapple,true,pineapple,generated/dinov3_h/nn_decode/photo/pineapple.png
+dinov3_h,photo,printer,printer,printer,ceiling,True,printer,true,space heater,generated/dinov3_h/nn_decode/photo/printer.png
+dinov3_h,photo,quail,quail,quail,ceiling,True,robin,neither,junco,generated/dinov3_h/nn_decode/photo/quail.png
+dinov3_h,photo,robin,robin,robin,ceiling,True,jay,neither,brambling,generated/dinov3_h/nn_decode/photo/robin.png
+dinov3_h,photo,scorpion,scorpion,scorpion,ceiling,True,scorpion,true,long-horned beetle,generated/dinov3_h/nn_decode/photo/scorpion.png
+dinov3_h,photo,shovel,shovel,shovel,ceiling,True,shovel,true,grille,generated/dinov3_h/nn_decode/photo/shovel.png
+dinov3_h,photo,sock,sock,sock,ceiling,True,sock,true,sock,generated/dinov3_h/nn_decode/photo/sock.png
+dinov3_h,photo,spindle,spindle,spindle,ceiling,True,spindle,true,bolete,generated/dinov3_h/nn_decode/photo/spindle.png
+dinov3_h,photo,syringe,syringe,syringe,ceiling,True,syringe,true,water bottle,generated/dinov3_h/nn_decode/photo/syringe.png
+dinov3_h,photo,tripod,tripod,tripod,ceiling,True,tripod,true,tripod,generated/dinov3_h/nn_decode/photo/tripod.png
+dinov3_h,photo,volcano,volcano,volcano,ceiling,True,volcano,true,volcano,generated/dinov3_h/nn_decode/photo/volcano.png
+dinov3_h,photo,washer,washer,washer,ceiling,True,washer,true,washer,generated/dinov3_h/nn_decode/photo/washer.png
+dinov3_h,photo,weasel,weasel,weasel,ceiling,True,weasel,true,weasel,generated/dinov3_h/nn_decode/photo/weasel.png
+dinov3_h,photo,wool,wool,wool,ceiling,True,wool,true,bonnet,generated/dinov3_h/nn_decode/photo/wool.png

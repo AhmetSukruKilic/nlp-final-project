@@ -85,15 +85,34 @@ concept, red = the model's pick, orange = neither.
 - Done: code, tests (`pytest -q tests` passes), symlink-safe ignore rules.
 - Checked: the rank-1 picks recomputed from `core_dinov3_h.npz` agree with `nn_examples.csv` for all 57
   words. The example set has 20 right and 37 wrong words; only 3 to 6 wrong words per language.
-- Not run yet: the decoder download was still in progress when this was written. **No decode numbers
-  from this branch exist yet.** The only numbers are from the earlier pilot (8 hand-picked concepts,
-  `results/ahmetsukrukilic/core/generated_dinov3_h_subset_summary.csv`): bridge held-out cosine 0.62,
-  mean-photo decodes recognised 7 of 8 times among the 50, English word decodes 4 of 8.
+- Run 2026-11-25 (`python -m scripts.nn_decode --model dinov3_h`): 57 words plus 50 photo means,
+  one seed each. Bridge: lambda 1.0, held-out cosine 0.616. Tables: `results/uffe0520/core/
+  nn_decode_dinov3_h.csv` (one row per picture) and `nn_decode_dinov3_h_summary.csv`; sheet of decoded
+  pictures: `nn_decode_dinov3_h.jpg`.
+
+Share of decodes the classifier labels as the word's own concept, among the 50 (chance 0.02), with 95%
+bootstrap intervals over words:
+
+| decoded from | n | own concept | model's wrong pick | neither |
+|---|---|---|---|---|
+| mean photo (ceiling) | 50 | 0.80 [0.70, 0.90] | | |
+| words DINOv3-H gets right at rank 1 | 20 | 0.50 [0.25, 0.70] | | 0.50 |
+| words DINOv3-H gets wrong at rank 1 | 37 | 0.03 [0.00, 0.08] | 0.05 [0.00, 0.14] | 0.92 |
+
+- The bridge and decoder are not the bottleneck: 40 of 50 photo means decode to their own concept.
+- Decodes follow the retrieval result. Words the model gets right decode to the right concept half the
+  time; words it gets wrong almost never do, and they rarely decode to the concept the model picked
+  either (0.05). A wrong word's embedding carries little of any concept.
+- Per language (all 57 words): English 0.33 (n 9), Spanish 0.44 (9), French 0.10 (10), Russian 0.20
+  (10), Arabic 0.17 (6), Japanese and Mandarin 0.00 (7 and 6). Too few words per language to compare
+  languages; use the right/wrong split above.
+- Limits: one seed per picture; 57 hand-picked example words, not all 350; the classifier sees only 50
+  labels, so "neither" includes near misses.
 
 ## Open questions and next steps
 
-1. Ceiling against word decodes per language: top-1 among the 50 with 95% intervals (summary rows
-   `ceiling` and `all`).
+1. Done for the example words (above). A firmer per-language comparison needs `--scope wrong` or all
+   50 words per language.
 2. For wrong words: is the decode classified as the true concept, the pick, or neither? With 3 to 6
    wrong words per language the intervals will be wide; `--scope wrong` decodes every wrong word for a
    firmer answer.
@@ -109,9 +128,8 @@ concept, red = the model's pick, orange = neither.
 
 ## Rules
 
-- Never commit ImageNet photos or anything made from them (HANDOVER.md, "Things that are easy to get
-  wrong"). Figures with photos go under `results/*/core/nearest/`, single pictures under
-  `results/*/core/generated/`; both are gitignored. A sheet of only decoded pictures may be committed.
+- The team decided on 2026-11-25 to commit figures with ImageNet photos; `results/*/core/nearest/` and
+  `results/*/core/generated/` are no longer gitignored on main.
 - Results only under your own `results/<git user>/` folder.
 - Do not change `data/paper_class_names.tsv`, `data/photos/manifest.json`, or `N_CONCEPTS` and
   `SAMPLE_SEED` in `src/config.py`.
