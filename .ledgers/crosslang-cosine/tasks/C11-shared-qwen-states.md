@@ -173,6 +173,8 @@ Expected: tests pass; `C11 ok: … arrays; Part V reproduced for en, es, ru, zh`
 Use a checkout that contains the C11 commit (`crosslang-cosine` after the controller's merge, or `main`
 after the PR). Run from a clean tree so the meta's `git_commit` has no `-dirty`. No other Qwen job may run
 at the same time (about 15 GB in float32), and not the unCLIP decode either.
+The script stops before rendering if Pillow has no raqm (without it Arabic renders left to right, unjoined;
+Kenji's Mac lacks it), and the meta records `raqm` (its version).
 
 ```bash
 .venv/bin/python -c "from src.config import CORE_DIR; print(CORE_DIR)"   # must be results/ahmetsukrukilic/core

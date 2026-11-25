@@ -4,7 +4,8 @@
     python -m scripts.run_qwen_states           # 50 concepts, 7 languages: word images, typed words, 1,000 photos
 
 Vision stages (S0, S1, S2) are defined in src/qwen_states.py; LM layers, template and read-outs in src/vlm.py,
-built exactly as scripts/run_vlm.py builds them. Needs data/photos and data/fonts, as run_core.
+built exactly as scripts/run_vlm.py builds them. Needs data/photos and data/fonts, as run_core, and Pillow
+with raqm (Arabic letters are joined and set right to left only with raqm; the script refuses to run without).
 Writes results/<user>/embeddings/qwen_states_qwen25_vl_3b.npz (not committed) and
 results/<user>/core/qwen_states_meta.json (model, template, keys with shapes, git commit, sha256 of the npz).
 """
@@ -15,9 +16,11 @@ import argparse
 import hashlib
 import json
 import subprocess
+import sys
 import time
 
 import numpy as np
+from PIL import features
 
 from scripts.run_core import load_photos
 from src.concepts import load_translations
@@ -77,6 +80,15 @@ def hook_gaps(vlm: VLM, images: np.ndarray) -> dict[str, float]:
             "S2": float(np.abs(vision_states(vlm, images)["S2"] - tokens).max())}
 
 
+def require_raqm() -> None:
+    """Stop before rendering if Pillow lays out text without raqm: Arabic would come out left to right with
+    unjoined letters, and the arrays would be wrong without any error."""
+    if not features.check("raqm"):
+        sys.exit("Pillow has no raqm layout, so Arabic and other complex scripts render wrongly. Install it "
+                 "(macOS: brew install fribidi, then reinstall Pillow if needed) and check with: "
+                 "python -c \"from PIL import features; print(features.check('raqm'))\"")
+
+
 def git_commit() -> str:
     return subprocess.run(["git", "describe", "--always", "--dirty", "--abbrev=40"], cwd=ROOT,
                           capture_output=True, text=True, check=False).stdout.strip()
@@ -94,6 +106,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true", help="3 concepts, 2 photos each; prints checks, writes nothing")
     args = ap.parse_args()
+    require_raqm()
     t0 = time.time()
 
     manifest = json.loads(PHOTO_MANIFEST.read_text())
@@ -156,7 +169,7 @@ def main() -> None:
             "template": template, "filler": FILLER, "image_tokens": n_image_tokens, "n": len(words),
             "langs": list(LANGS), "vision_stages": list(VISION_STAGES), "readouts": list(READOUTS),
             "photos_per_concept": manifest["photos_per_concept"], "device": str(vlm.device),
-            "transformers": transformers.__version__, "torch": torch.__version__,
+            "transformers": transformers.__version__, "torch": torch.__version__, "raqm": features.version("raqm"),
             "keys": {"words": [len(words)], "langs": [len(LANGS)], **shapes}}
     (CORE_DIR / "qwen_states_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
     print(f"{len(H) + 2} arrays, {len(words)} concepts, {time.time() - t0:.0f} s total")
