@@ -95,8 +95,6 @@ C + D2 can go in parallel, one person each.
   1,000, and we use one plain rendering per word.
 - Centering matters: each set of vectors has its own mean removed before cosine. Without it DINOv3-H
   drops from 0.70 to 0.48 on English.
-- ImageNet photos are not committed and must not be: `data/photos/*/`, `results/*/core/nearest/` and the
-  single generated images are gitignored. The results page shows no ImageNet photos.
 - `legacy/` does not run from where it is; use branch `feature/reproduction-pipeline`. Its commit
   history is on `main` too, because the merged branch was cut from it.
 - `results/<user>/figures/` and `results/<user>/metrics/` from the old pipeline are untracked local files.
