@@ -1,5 +1,5 @@
 # C11 — Shared Qwen embedding extraction (all stages, 7 languages)
-REPO: this · Depends: — · Status: todo
+REPO: this · Depends: — · Status: in_progress (code done, run pending on Ahmet's Mac)
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -80,8 +80,8 @@ commit, sha256 of the npz. Changing any name or shape after merge needs a new AD
 - `results/<user>/embeddings/qwen_states_qwen25_vl_3b.npz` — create (gitignored)
 
 ## Steps
-- [ ] Write `src/qwen_states.py` to the frozen interface.
-- [ ] Tests (tiny random `Qwen2_5_VLConfig`, no download): (1) pooled shapes per stage; (2) one image alone
+- [x] Write `src/qwen_states.py` to the frozen interface.
+- [x] Tests (tiny random `Qwen2_5_VLConfig`, no download): (1) pooled shapes per stage; (2) one image alone
       gives the same vectors as inside a batch of two (no cross-image mixing); (3) the slice check raises on
       a hand-made permutation that crosses images (negative case); (4) `lm_states` returns exactly what
       `vlm.states` returns.
@@ -93,7 +93,8 @@ commit, sha256 of the npz. Changing any name or shape after merge needs a new AD
       `## Notes`.
 - [ ] Open a PR and get it merged to `main`, then tell Uffe (qwen-lora Q15 is waiting) and update the
       "Blocked by other ledgers" lines in `.ledgers/qwen-lora-1-gate/STATE.md` (C11 done).
-- [ ] Hygiene: check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged).
+- [x] Hygiene: check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged). (Done for the
+      code commit; do it again for the meta-json commit after the run.)
 
 ## Definition of done
 - npz has all keys above for 7 languages; meta json committed; Part V rows reproduced to 1e-9.
@@ -127,3 +128,71 @@ EOF
 Expected: tests pass; `C11 ok: … arrays; Part V reproduced for en, es, ru, zh`.
 
 ## Notes
+
+- 2026-11-25 (Kenji's session, lane C): code and tests done, not run. Kenji decided the run happens on
+  Ahmet's Mac (Qwen is not in the HF cache on Kenji's Mac, and float32 needs about 15 GB of its 18 GB).
+- Installed here: transformers 5.24.1, torch 2.15.0. Re-anchored in
+  `transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py` (5.24.1): vision forward :430-489;
+  `patch_embed` :456 returns `(N*256, 1280)` rows in the processor's order; the window reorder
+  (`permute_input_for_window_attn` :422, applied :459) comes after it; blocks :466; `reverse_indices` :482,
+  merger :483, reorder back :484; returns `BaseModelOutputWithPooling(last_hidden_state=<block output, window
+  order>, pooler_output=<merger output, processor order>)` :486-488. The window index is
+  `transformers.vision_utils.get_vision_window_index` (vision_utils.py:130), offset per image (:180, :183).
+- Definitions hold as written: S0 = forward hook on `visual.patch_embed`, S1 = `last_hidden_state` and S2 =
+  `pooler_output` from a forward hook on `visual` (also accepts a tuple, for `return_dict=False`). Hooks are
+  added per call and removed in `finally`, so the VLM object is left as it was.
+- Correction to the trap note above: in 5.24.1 only S1 is in window order. S0 is captured before the reorder
+  and S2 after it is undone. `vision_states` rebuilds S1's row order with the same window-index function as
+  the forward pass (`window_order`) and `check_own_slices` raises unless every image's 256 rows come from
+  its own slice; then the mean per slice is taken. Older transformers without `vision_utils`: falls back to
+  `visual.get_window_index` (untested here).
+- Pixel inputs: `vlm.processor.image_processor(images=pil, return_tensors="pt")`. `VLM._inputs` passes the
+  same image kwargs (`padding=True` is a text kwarg; the processor sets no image defaults), so the vision
+  pass sees Part V's `pixel_values`. `--smoke` checks this on the real processor (gap must be 0) and checks
+  pooled S2 against the mean of `get_image_features` (the image tokens the LM gets; gap must be < 1e-4).
+- Non-flash vision attention runs each `cu_seqlens` chunk separately (modeling :316), so images in one batch
+  do not attend to each other; test (2) confirms it on the tiny model.
+- LM arrays: `lm_states` calls `vlm.states(images, slots)` with its default batch size. The script's
+  `extract` makes the same `states` calls as `scripts/run_vlm.py` `extract` (per language: word images with
+  FILLER, then blank images with the typed words; then all 1,000 photos in one call), so batches match
+  Part V. `mean__text_{lang}` comes from the same call (ADR-XL12).
+- npz: 56 arrays (`words`, `langs`, 24 vision, 30 LM), about 455 MB uncompressed (`np.savez`, as Part V).
+  The script writes `qwen_states_meta.json` itself after a full run: model, template, filler, image tokens,
+  langs, stages, read-outs, keys with shapes, `git describe --always --dirty` commit, sha256, device,
+  transformers and torch versions.
+- Tests (`tests/test_qwen_states.py`, 6, about 4 s, offline): (1) shapes per stage, and S0/S1/S2 equal the
+  patch embeddings / block output put back in order / `get_image_features` mean; hooks removed; (2) one image
+  alone = same image in a batch of two, and batch size 2 vs 16 give the same vectors; (3) `window_order` is
+  the reorder the forward applies before block 0, the real order passes `check_own_slices`, a hand-made swap
+  across images and a non-permutation raise; (4) `lm_states` returns `vlm.states`' arrays unchanged; plus
+  the script's `extract` writes exactly the frozen key list (with `mean__text_*`), and the smoke checks pass
+  on a working model.
+
+### Run on Ahmet's Mac
+
+Use a checkout that contains the C11 commit (`crosslang-cosine` after the controller's merge, or `main`
+after the PR). Run from a clean tree so the meta's `git_commit` has no `-dirty`. No other Qwen job may run
+at the same time (about 15 GB in float32), and not the unCLIP decode either.
+
+```bash
+.venv/bin/python -c "from src.config import CORE_DIR; print(CORE_DIR)"   # must be results/ahmetsukrukilic/core
+.venv/bin/python -m pytest -q tests
+.venv/bin/python -m scripts.run_qwen_states --smoke                    # a few minutes, writes nothing
+nohup .venv/bin/python -m scripts.run_qwen_states > qwen_states.log 2>&1 &   # about 1.5-2 h; in Claude Code use run_in_background
+```
+
+Then run this file's Verification command.
+
+What to check:
+- Smoke: the template equals `vlm_meta.json`'s; 64 image tokens; 37 layers;
+  `pixel_values vs Part V inputs: max gap 0.00e+00`; S2 gap below 1e-4; `S0__pixels_en` and `S1__pixels_en`
+  `[3, 1280]`, `S2__pixels_en` and `S2__photo` `[3, 2048]`, `last__pixels_en` and `mean__text_zh`
+  `[3, 37, 2048]`; `smoke test passed`.
+- Full run: the log shows `en: done` ... `zh: done`, then `56 arrays, 50 concepts` and the sha256; both
+  `embeddings/qwen_states_qwen25_vl_3b.npz` and `core/qwen_states_meta.json` exist; the meta's
+  `transformers` version is recorded.
+- Verification prints `C11 ok: 56 arrays; Part V reproduced for en, es, ru, zh`. The reference is the
+  committed `results/ahmetsukrukilic/core/vlm_layers.csv`, made on the same Mac (MPS); if a row differs,
+  look at that row before calling it a bug.
+- Then: commit only `results/ahmetsukrukilic/core/qwen_states_meta.json` (never the npz), put the npz on
+  the team drive, write its path here, and tick the run, reproduction and meta steps.
