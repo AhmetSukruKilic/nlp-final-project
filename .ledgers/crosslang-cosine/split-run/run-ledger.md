@@ -52,3 +52,6 @@ controller, one at a time; lanes run tests and seconds-long scripts only, and ne
 - `C01: implemented 3f64aba (DONE_WITH_CONCERNS: wording notes for XL02/XL10, C09 stale deviation → STATE backlog)`
 - `C01: complete (2c8ef0c..3f64aba, verification passed: 51 tests, heading line 385, 22 crosslang_ mentions, one removed line = status line)`
 - `C01: merged into integration (db8d07f); forwarded to lanes: none needed now (lane B gets it by branching)`
+- `C02: implemented 60bcf1d (DONE_WITH_CONCERNS: verification command's `-q ... -v` cancel, so `grep -c PASSED` prints 0 for any code; with `-v` alone 17 PASSED; full suite 68 passed; import check ok)`
+- `C02: complete (1ef2911..60bcf1d, verification passed except the command defect above)`
+- `C02: merged into integration; ADR-XL13 appended (empty output never agrees) → follow-up commit in lane A before C03`

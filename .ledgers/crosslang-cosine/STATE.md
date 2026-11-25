@@ -25,7 +25,7 @@ and "Last session ended" line → commit as `C{NN}: <title>` → **STOP. Do not 
 ## Current task
 
 **Parallel run (2026-11-25):** a controller session runs lanes; read `split-run/run-ledger.md` and
-`git log` before picking anything. In flight: C02 (lane A), C11 code (lane C). Next: C03, C07, C06 code.
+`git log` before picking anything. Done: C01, C02. In flight: C11 code (lane C). Next: ADR-XL13 fix + C03 (lane A), C07 (lane B, after the bridge cache), C06 code (lane C).
 
 **C11 — Shared Qwen embedding extraction** (this repo). First, because the Qwen ledgers wait for it:
 `.ledgers/qwen-lora-1-gate/` Q15 (the training gate) imports `src/qwen_states.py` and scores its npz, and
@@ -97,7 +97,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 | ID | Title | Repo | Status | Depends on |
 |----|-------|------|--------|------------|
 | C01 | SPEC section X: cross-language agreement of outputs | | done | — |
-| C02 | Scoring module `src/crosslang.py` with tests | | todo | — |
+| C02 | Scoring module `src/crosslang.py` with tests | | done | — |
 | C03 | Embeddings: Part I image models, 21 language pairs | | todo | C01, C02 |
 | C04 | Embeddings: Qwen LM layers 0–36, seven languages | | todo | C03, C11 |
 | C05 | Embeddings: Qwen vision stages S0–S2 | | todo | C03, C11 |
@@ -118,6 +118,8 @@ Can start now: C01, C02; then C03, C06, C07 in parallel (C06 holds the Qwen lock
 - **`setup.sh` does not check raqm** (project-wide, not this ledger's files) — trigger: fired 2026-11-25 on
   Kenji's Mac (Open blockers 3). A one-line check in `scripts/setup.sh` or `src/render.py` that refuses to
   render Arabic without raqm; needs the owner's agreement (shared script).
+- **C02's verification command** has `pytest -q ... -v`, which cancel, so `grep -c PASSED` prints 0 for any
+  code (with `-v` alone: 17 PASSED). Left as written; fix the command if the task is ever rerun.
 - **C09 before it runs** (from C01's review): its "leave S0-S2 out if Q15 failed" deviation is stale since
   ADR-XL11 (S0-S2 come from C11) and is in no ADR; ADR-XL10 puts reply/label in "a second panel" while
   C09's task file says "two panels (text path, picture path)". Settle both with one ADR before C09's run.

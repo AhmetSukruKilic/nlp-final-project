@@ -228,3 +228,20 @@ read-outs), so no extra forward pass and no other key changes. The frozen functi
 **Consequences:** additive only: every key qwen-lora Q15/Q16 read keeps its name and shape, so no ADR is
 needed in `.ledgers/qwen-lora/`. `qwen_states_meta.json` lists the extra key. REFERENCE "Inputs on disk"
 updated to `{last,mean}__text_{l}`.
+
+## ADR-XL13 — 2026-11-25 — An empty output never agrees
+
+**Context:** C02's `agreement_rows` compares outputs with `==`, so two replies that are empty after
+`normalize_reply` (a reply of only punctuation) count as "the same reply". Found in the controller's review
+of C02, before any reply or label exists.
+
+**Decision:** An empty output (`""` or `None`) is no answer: it never agrees, not even with another empty
+output, in `same` and in every shuffle behind `chance_same` and `p`. `n` stays the number of concepts (50),
+so an empty reply counts as a disagreement. Labels (`label50`, integers) are never empty, so C08 is
+unaffected.
+
+**Why:** "Two languages give the same reply" should mean the model named the same thing; agreeing on
+nothing would inflate `same` (a false positive is the worse error for this question).
+
+**Consequences:** a small follow-up change to `src/crosslang.py` `agreement_rows` and one test (lane A,
+before C03); C06 lists the empty replies it finds in its Notes.
