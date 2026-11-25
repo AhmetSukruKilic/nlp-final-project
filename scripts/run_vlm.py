@@ -29,13 +29,14 @@ from src.config import CORE_DIR, EMBEDDINGS_DIR, LANG_NAMES, PHOTO_MANIFEST
 from src.render import render_words
 from src.vlm import FILLER, N_PERM_LAYER, READOUTS, VLM, VLM_ID, VLM_KEY, blank_images, layer_rows, token_ranks
 
-LANGS = ("en", "es", "ru", "zh")
+LANGS = ("en", "es", "fr", "ru", "ar", "ja", "zh")
 # (query route, query language, candidate route, candidate language); "photo" has no language.
 PAIRS = ([("pixels", lang, "text", lang) for lang in LANGS]
          + [("pixels", lang, "photo", "") for lang in LANGS]
          + [("text", lang, "photo", "") for lang in LANGS]
          + [("pixels", "zh", "text", "en"), ("pixels", "en", "text", "zh")])
-COLORS = {"en": "#1f77b4", "es": "#ff7f0e", "ru": "#2ca02c", "zh": "#d62728"}
+COLORS = {"en": "#1f77b4", "es": "#ff7f0e", "fr": "#9467bd", "ru": "#2ca02c", "ar": "#8c564b",
+          "ja": "#e377c2", "zh": "#d62728"}
 
 
 def key_of(route: str, lang: str) -> str:

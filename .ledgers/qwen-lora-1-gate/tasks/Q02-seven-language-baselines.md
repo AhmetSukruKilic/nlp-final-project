@@ -1,5 +1,5 @@
 # Q02 — Part V and V+3 on seven languages, base baselines
-REPO: this · Depends: — · Status: todo
+REPO: this · Depends: — · Status: in_progress (code done, run pending on DTU HPC)
 Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
@@ -70,7 +70,8 @@ import io, subprocess, pandas as pd
 from src.config import CORE_DIR, ROOT
 for name, keys in (("vlm_layers.csv", ["readout", "pair", "lang", "layer"]),
                    ("vlm_behaviour_summary.csv", ["lang", "route", "ask"])):
-    rel = (CORE_DIR / name).relative_to(ROOT).as_posix()
+    # The published 4-language numbers are Ahmet's (results/ahmetsukrukilic/); new runs land in CORE_DIR.
+    rel = f"results/ahmetsukrukilic/core/{name}"
     old = pd.read_csv(io.StringIO(subprocess.check_output(["git", "show", f"main:{rel}"], text=True)))
     new = pd.read_csv(CORE_DIR / name)
     assert set(new.lang.dropna()) >= {"en", "es", "fr", "ru", "ar", "ja", "zh"}, name
@@ -85,3 +86,18 @@ EOF
 Expected: tests pass, then two `ok:` lines.
 
 ## Notes
+
+- 2026-11-25 (Uffe's session): code done, not run. `LANGS` is all 7 languages in `run_vlm.py` and
+  `run_behaviour.py`; `COLORS` and the site's `--l-*` colours cover fr, ar, ja; the behaviour plot widens
+  with the number of bars. The site's Part V section is data-driven (`meta.langs`), so no other template
+  change; the logit-lens panels stay en/zh on purpose.
+- The Mac has 17 GB of memory and Qwen in float32 needs about 15 GB, so the run moves to DTU HPC:
+  `hpc/setup.sh` (one-time, login node) and `hpc/q02.lsf` (one A100 or 32 GB V100 job: run_vlm,
+  run_conflict for its cache, run_behaviour). This pulls a small part of Q08 forward; Q08 extends `hpc/`.
+- Verification fix: the old check read `main:results/<CORE_DIR user>/...`, but the published numbers are
+  in `results/ahmetsukrukilic/`, and the run writes to `results/uffe0520/`. The check now reads
+  Ahmet's files on `main`.
+- Risk: the 4-language numbers were made on Apple MPS; CUDA float32 differs in the last bits. Shares of
+  hits out of 50 should not move, but a near-tie can flip. If the check fails, compare the differing rows
+  before calling it a bug.
+- Next: copy back `results/uffe0520/core/vlm_*` from the cluster, run Verification, record fr/ar/ja numbers.

@@ -28,7 +28,7 @@ from src.config import CORE_DIR, EMBEDDINGS_DIR, LANG_NAMES, PHOTO_MANIFEST
 from src.render import render_words
 from src.vlm import VLM, VLM_ID, VLM_KEY, blank_images
 
-LANGS = ("en", "es", "ru", "zh")
+LANGS = ("en", "es", "fr", "ru", "ar", "ja", "zh")
 # Questions (SPEC V+3; the word-image ones changed after smoke tests, see SPEC). "english" is the one in
 # the 2x2; "read" only says whether the model can read the word at all.
 ASK = {
@@ -49,7 +49,7 @@ def plot(summary: pd.DataFrame, out_path) -> None:
     labels = [("photo" if r.route == "photo" else f"{LANG_NAMES[r.lang]} {'word image' if r.route == 'pixels' else 'typed'}")
               for r in summary.itertuples()]
     x = np.arange(len(summary))
-    fig, ax = plt.subplots(figsize=(11, 4.2))
+    fig, ax = plt.subplots(figsize=(max(11, 0.75 * len(summary)), 4.2))
     ax.bar(x - 0.2, summary.correct, 0.4, label="gives an English name of the concept", color="#d62728")
     ax.bar(x + 0.2, summary.hit_rank1, 0.4, label="rank-1 retrieval hit, last layer", color="#1f77b4")
     for i, r in enumerate(summary.itertuples()):

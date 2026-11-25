@@ -45,7 +45,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 | ID | Title | Repo | Status | Depends on |
 |----|-------|------|--------|------------|
 | Q01 | SPEC Part F and the out-of-scope change | | todo | — |
-| Q02 | Part V and V+3 on seven languages, base baselines | | todo | — |
+| Q02 | Part V and V+3 on seven languages, base baselines | | in_progress | — |
 | Q15 | Stage diagnostic on the base model (cosine gate) | | todo | Q02, C11 (crosslang-cosine) |
 
 ## Critical path
