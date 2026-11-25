@@ -1,5 +1,5 @@
 # C06 — Text generator: Qwen next-token output and replies
-REPO: this · Depends: C01, C02 · Status: todo
+REPO: this · Depends: C01, C02 · Status: in_progress (code done, run pending on Ahmet's Mac)
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -64,7 +64,8 @@ text `ASK["pixels", "english"]`, greedy decoding with at most 12 new tokens.
 - `results/<user>/embeddings/crosslang_text_qwen25_vl_3b.npz` — create (gitignored)
 
 ## Steps
-- [ ] Write the script; `--smoke` first (loads Qwen, 21 images; check the printed first-token checks).
+- [x] Write the script; `--smoke` first (loads Qwen, 21 images; check the printed first-token checks).
+      (Script written and dry-run with a stub; `--smoke` not run yet, see "Run on Ahmet's Mac".)
 - [ ] Full run in the background; note the wall time (estimate 15-25 minutes: load, one states pass, 350 replies).
 - [ ] Rows: `state` layers 0-36 (route pixels, readout last), `prob`, `logprob`; look-alike rows; replies
       and agreement tables; three heatmaps.
@@ -103,3 +104,62 @@ Expected: tests pass; mean rank-1 for `prob` and `logprob`; a 21-row agreement t
 is run in Steps, in the background; this command only checks its outputs.)
 
 ## Notes
+
+- 2026-11-25 (Kenji's session, lane C): code done, not run. Kenji's Mac has no Qwen, and Kenji decided the
+  Qwen runs happen on Ahmet's Mac. Same raqm guard as C11 (`require_raqm` from `scripts/run_qwen_states.py`),
+  called before any rendering, in smoke and in the full run.
+- Structure: `build_inputs` (manifest words, the shown word per language, `render_words`) → `run_model(vlm,
+  images, slot)`, the only part that needs Qwen (one `VLM.states` call for the 350 images, `VLM.lens` on
+  `last[:, -1]` in chunks of 50, one `VLM.reply(image, slot, max_new_tokens=12).strip()` per image, lens
+  argmax decoded with `vlm.processor.tokenizer`) → `replies_table`, `behaviour_check`, then scoring only
+  through `src.crosslang` (`pair_rows`, `lookalike_rows`, `agreement_rows`, `normalize_reply`,
+  `plot_heatmap`, `COLUMNS`, `AGREEMENT_COLUMNS`). Rows: `output=text, model=qwen25_vl_3b, route=pixels,
+  readout=last`; `stage=state` layers 0-36, `prob` and `logprob` with `layer` empty.
+- Dry run on Kenji's Mac with a stub VLM (random `states`, `lens` with the full 151,936-token vocabulary,
+  canned `reply`, stub tokenizer), `RESULTS_USER=crosslang-dryrun`, from a scratch file outside the repo.
+  `--smoke` printed 21 replies and the checks and wrote nothing. The full pipeline took about 20 s and wrote
+  `crosslang_text.csv` (1,638 = 39 × 42 rows, columns = `COLUMNS`, 37 state layers, layer 0 NaN, `layer`
+  empty for prob/logprob, gap identity < 1e-6), `crosslang_text_lookalike.csv` (16 rows; look-alike n en-es
+  13, en-fr 15, es-fr 20, ja-zh 11, as ADR-XL03), `crosslang_replies.csv` (350), `crosslang_reply_agreement.csv`
+  (21), the three heatmaps, and the npz (`words`, `last__{lang}` float32, `logits__{lang}` (50, 151936)
+  float16). `behaviour_check` against `results/ahmetsukrukilic/core/vlm_behaviour.csv` merged 200 rows (en, es,
+  ru, zh). `results/crosslang-dryrun/` was deleted afterwards; no stub or test was committed.
+- Readings written down (none changes a number): `word` in `crosslang_replies.csv` is the English concept
+  word (the key of `vlm_behaviour.csv`), `shown` the word in the image; `argmax_token` is
+  `tokenizer.decode([argmax])` as is (may start with a space), and `first_token_ok` compares its `.strip()`,
+  as the task says, so an argmax that decodes to whitespace only would pass trivially (it would show as a
+  blank `argmax_token`). `prob`/`logprob` come from the float32 `VLM.lens` logits in float64; the npz keeps
+  float16 logits as the task says, so recomputing from the npz differs in the last digits. CSVs are written
+  at full precision (with `%.4f` the Verification's 1e-6 gap check would fail). The look-alike CSV has
+  `output, model, route, readout, stage, layer` then `lookalike_rows`' keys.
+- The script prints, after the run: the first-token check with every failure, replies vs `vlm_behaviour.csv`
+  with every mismatch, the empty normalized replies (ADR-XL13), the share of replies that are the shown word
+  itself per language (for the "own language" note), mean top1 by stage (state at layer 36) and pair group
+  (all, clean, Latin), and the 21-row agreement table.
+
+### Run on Ahmet's Mac
+
+Use a checkout that contains this commit and lane A's ADR-XL13 change to `agreement_rows` (empty replies
+never agree); check `git log --oneline -- src/crosslang.py` shows it. Run from a clean tree. One Qwen job at
+a time: never together with C11's run (or qwen-lora Q02/Q15/Q16, vlm-completion V04/V06), and not with the
+unCLIP decode (C08).
+
+```bash
+.venv/bin/python -c "from src.config import CORE_DIR; print(CORE_DIR)"   # must be results/ahmetsukrukilic/core
+.venv/bin/python -c "from PIL import features; print(features.check('raqm'))"   # must print True
+.venv/bin/python -m pytest -q tests
+.venv/bin/python -m scripts.run_crosslang_text --smoke                 # loads Qwen, 21 images, writes nothing
+nohup .venv/bin/python -m scripts.run_crosslang_text > crosslang_text.log 2>&1 &   # 15-25 min; in Claude Code use run_in_background
+```
+
+Then run this file's Verification command.
+
+What to check:
+- Smoke: the 21 replies look like English words; the first-token check is 21 of 21 (or 20); the reply check
+  covers en, es, ru, zh for the 3 concepts (12 rows) and they match.
+- Full run: wall time from the log; the first-token check at or above 98% of 350; replies equal to
+  `vlm_behaviour.csv` at or above 98% of the 200 rows (en, es, ru, zh). Copy every mismatch and every empty
+  reply (ADR-XL13) the log lists into these Notes, with counts.
+- Verification passes. Then tick the remaining steps: open the three heatmaps with Read, read 20 replies
+  across languages, run `verify-experiment`, and write the Notes asked for in the last step. Commit the
+  CSVs and heatmaps; never the npz.
