@@ -2,7 +2,7 @@
 
 language_figures: per language, word image | picture decoded from it | decoded mean photo of the word's
 concept | decoded mean photo of the model's pick | the k nearest ImageNet photos. Contains photos, so it
-is written under results/<user>/core/nearest/decode/ (gitignored).
+is written under results/<user>/core/nearest/decode/.
 contact_sheet: decoded pictures only (no ImageNet photos), safe to commit like generated_*.jpg.
 """
 
