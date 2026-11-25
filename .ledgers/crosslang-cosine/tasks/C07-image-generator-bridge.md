@@ -1,5 +1,5 @@
 # C07 — Image generator: bridge stage (no drawing)
-REPO: this · Depends: C01, C02 · Status: todo
+REPO: this · Depends: C01, C02 · Status: in_progress
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -53,7 +53,7 @@ them apart? Pure numpy on the existing bridge cache; seconds. C08 draws and re-e
 - `results/<user>/embeddings/crosslang_bridge_dinov3_h.npz` — create (gitignored)
 
 ## Steps
-- [ ] Write the script (`--stage bridge`); it rewrites the CSV from every stage whose input exists.
+- [x] Write the script (`--stage bridge`); it rewrites the CSV from every stage whose input exists.
 - [ ] Run it; record lambda and held-out cosine.
 - [ ] Open both heatmaps with Read; run the `verify-experiment` skill.
 - [ ] Notes: mean top1 per group at `dino` and `bridge`, and the `lang_b = photo` top1 per language.
@@ -83,3 +83,21 @@ EOF
 Expected: tests pass; the bridge line (lambda, held-out cosine 0.616); mean rank-1 for `dino` and `bridge`.
 
 ## Notes
+- Phase 1: code verified on pre-fix Part I arrays; lambda 1.0, held-out cosine 0.6163; outputs to be
+  regenerated after the Part I rerun.
+- Phase 1 (2026-11-25, lane B, after merging `crosslang-cosine` at `cd8367a`). `core_dinov3_h.npz` on this
+  Mac was made with Pillow without raqm, so its Arabic word images are wrong. Phase 1 therefore only proves
+  the code: the task's Verification passed (74 tests; 98 rows; 7 photo rows; the `crosslang_embeddings.csv`
+  cross-check skipped because C03's file is not in this worktree yet). Two runs gave byte-identical CSVs.
+  Every `top1`, `gap` and `median_rank` (98 rows) equals a direct `src.compare` recomputation from the
+  arrays exactly. Both heatmaps opened and render. Missing bridge cache or missing core npz: exit 1,
+  nothing written. The CSVs and heatmaps were deleted, not committed. `crosslang_bridge_dinov3_h.npz` was
+  left in place; phase 2 overwrites it. No numbers recorded here: they come from the post-fix arrays in
+  phase 2.
+- Design for C08: `--stage` has the choice `bridge` only. C08 adds `picture` (and `--smoke`) and a source
+  that adds `stages["picture"]` when its npz exists; `score()` already walks `STAGES = (dino, bridge,
+  picture)` in path order. dino and bridge are always recomputed from `core_dinov3_h.npz` and the bridge
+  cache (numpy, seconds), so every run rewrites the CSVs from all stages whose input exists.
+- `crosslang_pictures_lookalike.csv` columns: `output, model, route, readout, stage, layer` (layer empty)
+  then `lookalike_rows`' `lang_a, lang_b, group, n, top1_ab, top1_ba, cos_same`. The CSVs are written at
+  full precision, because the C07 cross-check needs `top1` within 1e-9 and `gap` within 1e-5.
