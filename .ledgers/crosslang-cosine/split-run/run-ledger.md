@@ -72,3 +72,5 @@ controller, one at a time; lanes run tests and seconds-long scripts only, and ne
 - `ADR-XL14 appended (C09: every step required, 2x2 figure) before C09 is dispatched`
 - `C03 phase 2 + C04/C05 code: dispatched lane A; C07 phase 2: dispatched lane B; C09 code: dispatched lane C`
 - `Kenji's decisions: one PR to main when the lanes finish; Ahmet runs C11, C06 and the final assembly (C03-C05, C07 reruns, C09) in results/ahmetsukrukilic/; Kenji's folder keeps C03/C07 as his reproduction`
+- `C07: implemented 85fb9fa (look-alike columns as C03) + aa7a0ca (outputs); DONE; verify-experiment PASS; dino rows = metrics.csv dinov3_h to 4.7e-5; mean top1 all/clean/Latin: dino 0.119/0.097/0.383, bridge 0.117/0.108/0.360`
+- `C07: merged into integration; cross-check against crosslang_embeddings.csv pending C03 phase 2 merge; lane B finished (C08 blocked on owner)`

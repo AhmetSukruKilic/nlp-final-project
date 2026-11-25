@@ -25,7 +25,7 @@ and "Last session ended" line → commit as `C{NN}: <title>` → **STOP. Do not 
 ## Current task
 
 **Parallel run (2026-11-25):** a controller session runs lanes; read `split-run/run-ledger.md` and
-`git log` before picking anything. Done: C01, C02. Code merged, run pending on Ahmet's Mac: C11, C06. In flight: C03 and C07 phase 2 (outputs on the fixed Part I arrays), then C04/C05 code (lane A); C09 code (lane C, ADR-XL14). C08 blocked on the owner (ADR-XL07).
+`git log` before picking anything. Done: C01, C02, C07. Code merged, run pending on Ahmet's Mac: C11, C06. In flight: C03 phase 2 (outputs on the fixed Part I arrays), then C04/C05 code (lane A); C09 code (lane C, ADR-XL14). C08 blocked on the owner (ADR-XL07).
 
 **C11 — Shared Qwen embedding extraction** (this repo). First, because the Qwen ledgers wait for it:
 `.ledgers/qwen-lora-1-gate/` Q15 (the training gate) imports `src/qwen_states.py` and scores its npz, and
@@ -100,7 +100,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 | C04 | Embeddings: Qwen LM layers 0–36, seven languages | | todo | C03, C11 |
 | C05 | Embeddings: Qwen vision stages S0–S2 | | todo | C03, C11 |
 | C06 | Text generator: Qwen next-token output and replies | | in_progress (code done, run pending on Ahmet's Mac) | C01, C02 |
-| C07 | Image generator: bridge stage (no drawing) | | in_progress | C01, C02 |
+| C07 | Image generator: bridge stage (no drawing) | | done | C01, C02 |
 | C08 | Image generator: draw, re-encode and label 400 pictures | | blocked | C07; owner confirms ADR-XL07 |
 | C09 | Where agreement appears or disappears (flow) | | todo | C03, C04, C05, C06, C08 |
 | C10 | FINDINGS and results-page section | | todo | C09 |
