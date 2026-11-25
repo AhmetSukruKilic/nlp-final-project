@@ -64,6 +64,8 @@ and status updates in SPEC and HANDOVER.
       D1 table (`zipf` and `spelling_similarity` coefficients, AUC), A3 table (Spearman, partial, p),
       and three plain bullets of what it means. Include five examples from `translation_examples.csv`
       that are not spelled alike.
+- [ ] If `.ledgers/crosslang-cosine/` C03 is done, one sentence comparing its 50-concept es/fr/ru → en rank-1
+      (chance 1/50) with B1's 3,000-word `p_at_1` (chance 1/7,783), taken from W07's Notes.
 - [ ] One bullet each in "What this means", "What this does not show", "Next", "Reproduce" (commands).
 - [ ] SPEC status line; HANDOVER rows.
 - [ ] `build_site.py` loader and `template.html` panel (bars per model, two groups, baseline bars).

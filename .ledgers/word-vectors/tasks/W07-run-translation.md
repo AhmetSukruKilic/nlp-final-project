@@ -40,6 +40,9 @@ whether the right answer is spelled alike. The output is the table the report qu
   ci_high`. Floats `%.4f`. Rows sorted by `pair, model, method, n_train, split_group`.
 
 ## Context (anchors)
+- Related, not blocking: `.ledgers/crosslang-cosine/` C03 writes `results/<user>/core/crosslang_embeddings.csv`,
+  the same nearest-neighbour translation on the 50 test concepts (rows `lang_a ∈ {es, fr, ru}`, `lang_b = en`,
+  models `dinov3_h`, `clip_b16`, `untrained_vitb`). If it exists, it is the small-scale preview of this run.
 - SPEC.md :201-223.
 - `src/translate.py` (W06) — `prepare`, `cosine_scores`, `best_target_ranks`, `precision_at`, `mrr`,
   `top_k`, `procrustes`, `fit_ridge`, `nested_subsets`, `split_groups`.
@@ -57,6 +60,10 @@ whether the right answer is spelled alike. The output is the table the report qu
 - `src/translate.py`, `tests/test_translate.py` — edit (only if a pure function is missing)
 
 ## Steps
+- [ ] If `crosslang_embeddings.csv` exists, copy its es/fr/ru → en `top1` per model into `## Notes`
+      **before** running (the preview). After the run, add one line per pair: B1 `p_at_1` (`nn`, `n_train=0`,
+      `all` and `spell_lt_0.5`) next to the preview, and whether the 3,000-word result agrees. Different
+      candidate sets (50 vs 7,783) mean different chance levels; compare above-chance, not raw numbers.
 - [ ] Load per pair: source vectors and English vectors per model (`prepare` over the whole vocabulary
       of each language), fastText (uncovered English candidates get `-inf`), n-gram vectors.
 - [ ] Build the query set and the target index lists; print `n` per pair and how many test words were

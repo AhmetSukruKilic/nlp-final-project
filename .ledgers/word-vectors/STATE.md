@@ -90,6 +90,12 @@ Provided by W02; full text in PLAN.md "FROZEN contract" and ADR-WV02.
 - `.venv/bin/python -m scripts.build_vocab --fetch-only` fetches all nine MUSE files and builds nothing.
 - Until W02 is merged, a zeroshot-layers task may not import `src.vocab`; it waits.
 
+## Related ledgers (not blocking)
+
+- `.ledgers/crosslang-cosine/` C03 runs the same nearest-neighbour translation on the 50 test concepts in
+  minutes (`crosslang_embeddings.csv`). W07 records it as a preview before its run; W10 and crosslang C10
+  each compare the two scales.
+
 ## Cross-ledger file conflicts (never run these in parallel)
 
 | File | This ledger | qwen-lora | Note |
