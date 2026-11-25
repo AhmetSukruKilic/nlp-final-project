@@ -28,6 +28,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from PIL import Image
 
 from scripts.nearest_photos import embed_all
 from scripts.run_core import load_photos
@@ -42,15 +43,35 @@ GREEN, RED, GREY = "#14965a", "#c8323c", "#9aa0a6"
 TILE_IN = 1.25  # inches per image tile
 
 
-def draw_row(axes, word_img, photo_imgs, photo_cls, own: int, words: list[str], title: str) -> None:
-    """One example: the word image (grey frame) then its nearest photos framed by right/wrong class."""
-    axes[0].imshow(word_img)
+ROW_RATIOS = [1, 1, 0.25]      # word image, rank-1 pick, spacer; then one per nearest photo
+METHOD = ("Each row:  word image  |  concept the model picks at rank 1 (decided by the MEAN of its 20 photos;"
+          " tile shows 4 of them)  |  the {k} nearest SINGLE photos, 1 = nearest.  Green = the word's own concept.")
+
+
+def mosaic(images: np.ndarray) -> np.ndarray:
+    """2x2 grid of the first four images, at the size of one image."""
+    h, w = images.shape[1] // 2, images.shape[2] // 2
+    small = [np.asarray(Image.fromarray(im).resize((w, h))) for im in images[:4]]
+    return np.concatenate([np.concatenate(small[:2], axis=1), np.concatenate(small[2:4], axis=1)])
+
+
+def draw_row(axes, lang: str, i: int, ctx: dict, title: str) -> None:
+    """word image | rank-1 pick (sample of that concept's photos) | spacer | nearest single photos."""
+    words, pick = ctx["words"], int(ctx["pred"][lang][i])
+    axes[0].imshow(ctx["word_images"][lang][i])
     axes[0].set_title(title, fontsize=8, loc="left")
     _frame(axes[0], GREY)
-    for rank, (ax, img, c) in enumerate(zip(axes[1:], photo_imgs, photo_cls), start=1):
-        ax.imshow(img)
-        color = GREEN if c == own else RED
-        ax.set_title(f"{rank}. {words[c]}", fontsize=7, color=color)   # 1 = nearest photo
+    ok = GREEN if pick == i else RED
+    axes[1].imshow(mosaic(ctx["photos"][ctx["photo_class"] == pick]))
+    axes[1].set_title(f"rank 1: {words[pick]}", fontsize=8, color=ok, fontweight="bold")
+    _frame(axes[1], ok)
+    blank(axes[2])
+    top = ctx["top"][lang][i]
+    for rank, (ax, j) in enumerate(zip(axes[3:], top), start=1):
+        c = ctx["photo_class"][j]
+        ax.imshow(ctx["photos"][j])
+        color = GREEN if c == i else RED
+        ax.set_title(f"{rank}. {words[c]}", fontsize=7, color=color)
         _frame(ax, color)
 
 
@@ -66,29 +87,29 @@ def blank(ax) -> None:
     ax.axis("off")
 
 
+def _grid(rows: int, cols_ratios: list[float], height_per_row: float = 1.3):
+    fig, axes = plt.subplots(rows, len(cols_ratios), squeeze=False, gridspec_kw={"width_ratios": cols_ratios},
+                             figsize=(sum(cols_ratios) * TILE_IN, rows * TILE_IN * height_per_row))
+    return fig, axes
+
+
 def language_figure(lang, right, wrong, ctx, out_path) -> None:
-    """n right examples on the left, n wrong ones on the right, k photos each."""
+    """n right examples on the left, n wrong ones on the right."""
     k, n = ctx["k"], max(len(right), len(wrong), 1)
-    cols = 2 * (1 + k) + 1                                    # +1 spacer column between the halves
-    fig, axes = plt.subplots(n, cols, figsize=(cols * TILE_IN, n * TILE_IN * 1.25), squeeze=False,
-                             gridspec_kw={"width_ratios": [1] * (1 + k) + [0.3] + [1] * (1 + k)})
+    half = ROW_RATIOS + [1] * k
+    fig, axes = _grid(n, half + [0.4] + half)
+    w = len(half)
     for r in range(n):
-        blank(axes[r, 1 + k])
-        for half, picks in ((0, right), (2 + k, wrong)):
-            row = axes[r, half:half + 1 + k]
+        blank(axes[r, w])
+        for start, picks in ((0, right), (w + 1, wrong)):
+            row = axes[r, start:start + w]
             if r >= len(picks):
                 for ax in row:
                     blank(ax)
                 continue
-            i = picks[r]
-            draw_row(row, ctx["word_images"][lang][i], ctx["photos"][ctx["top"][lang][i]],
-                     ctx["photo_class"][ctx["top"][lang][i]], i, ctx["words"],
-                     f"{ctx['words'][i]} -> {ctx['words'][ctx['pred'][lang][i]]}")
-    fig.text(0.25, 0.995, f"rank 1 right ({len(right)})", ha="center", va="top", color=GREEN, fontsize=11)
-    fig.text(0.75, 0.995, f"rank 1 wrong ({len(wrong)})", ha="center", va="top", color=RED, fontsize=11)
-    fig.suptitle(f"{ctx['model']}, {LANG_NAMES[lang]}: word image, then its {k} nearest photos\n"
-                 f"label  a -> b: the word for concept a; b is the concept the model picked at rank 1 (closest mean photo)."
-                 f"  Photos 1 to {k}: nearest first, caption = true class", y=1.08, fontsize=11)
+            draw_row(row, lang, picks[r], ctx, f"word: {ctx['words'][picks[r]]}")
+    fig.suptitle(f"{ctx['model']}, {LANG_NAMES[lang]}:  left, words picked right at rank 1 ({len(right)});"
+                 f"  right, words picked wrong ({len(wrong)})\n" + METHOD.format(k=k), fontsize=11)
     fig.tight_layout()
     fig.savefig(out_path, dpi=110, bbox_inches="tight")
     plt.close(fig)
@@ -97,14 +118,11 @@ def language_figure(lang, right, wrong, ctx, out_path) -> None:
 def concept_figure(i, ctx, out_path) -> None:
     """One concept, one row per language."""
     langs, k = list(ctx["word_images"]), ctx["k"]
-    fig, axes = plt.subplots(len(langs), 1 + k, figsize=((1 + k) * TILE_IN, len(langs) * TILE_IN * 1.25),
-                             squeeze=False)
+    fig, axes = _grid(len(langs), ROW_RATIOS + [1] * k)
     for r, lang in enumerate(langs):
-        mark = "right" if ctx["pred"][lang][i] == i else f"wrong: {ctx['words'][ctx['pred'][lang][i]]}"
-        draw_row(axes[r], ctx["word_images"][lang][i], ctx["photos"][ctx["top"][lang][i]],
-                 ctx["photo_class"][ctx["top"][lang][i]], i, ctx["words"], f"{LANG_NAMES[lang]} ({mark})")
-    fig.suptitle(f"{ctx['model']}: '{ctx['words'][i]}' in every language\n(wrong: b) = concept picked at rank 1."
-                 f"  Photos 1 to {k}: nearest first, caption = true class", fontsize=10)
+        draw_row(axes[r], lang, i, ctx, LANG_NAMES[lang])
+    fig.suptitle(f"{ctx['model']}: '{ctx['words'][i]}' in every language\n" + METHOD.format(k=k).replace(";", ";\n", 1),
+                 fontsize=9)
     fig.tight_layout()
     fig.savefig(out_path, dpi=110, bbox_inches="tight")
     plt.close(fig)
@@ -112,20 +130,15 @@ def concept_figure(i, ctx, out_path) -> None:
 
 def english_figure(lang, picks, ctx, out_path) -> None:
     """Each picked word as a pair of rows: its English version on top, the language below."""
-    k = ctx["k"]
-    rows = 2 * len(picks)
-    fig, axes = plt.subplots(rows, 1 + k, figsize=((1 + k) * TILE_IN, rows * TILE_IN * 1.2), squeeze=False)
-    fig.subplots_adjust(left=0.01, right=0.99, top=1 - 1.0 / (rows * TILE_IN * 1.2), bottom=0.005,
+    k, rows = ctx["k"], 2 * len(picks)
+    fig, axes = _grid(rows, ROW_RATIOS + [1] * k, 1.2)
+    fig.subplots_adjust(left=0.01, right=0.99, top=1 - 1.1 / (rows * TILE_IN * 1.2), bottom=0.005,
                         wspace=0.08, hspace=0.35)
     for r, (i, group) in enumerate(picks):
-        for row, lg in ((2 * r, "en"), (2 * r + 1, lang)):
-            chose = ctx["words"][ctx["pred"][lg][i]]
-            tag = f"\n({group} in {lang})" if lg == "en" else ""
-            draw_row(axes[row], ctx["word_images"][lg][i], ctx["photos"][ctx["top"][lg][i]],
-                     ctx["photo_class"][ctx["top"][lg][i]], i, ctx["words"], f"{lg} -> {chose}{tag}")
+        draw_row(axes[2 * r], "en", i, ctx, f"English: {ctx['words'][i]}\n({group} in {LANG_NAMES[lang]})")
+        draw_row(axes[2 * r + 1], lang, i, ctx, LANG_NAMES[lang])
     fig.suptitle(f"{ctx['model']}: {LANG_NAMES[lang]} words (lower row) under their English versions (upper row)\n"
-                 f"label  lang -> b: b is the concept picked at rank 1 (closest mean photo).  Photos 1 to {k}: nearest"
-                 f" first, caption = true class", fontsize=9)
+                 + METHOD.format(k=k).replace(";", ";\n", 1), fontsize=9)
     for r in range(1, len(picks)):                        # rule between pairs
         y = (axes[2 * r - 1, 0].get_position().y0 + axes[2 * r, 0].get_position().y1) / 2
         fig.add_artist(plt.Line2D([0.01, 0.99], [y, y], color=GREY, linewidth=1))
