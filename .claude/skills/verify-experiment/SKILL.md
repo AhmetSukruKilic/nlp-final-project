@@ -24,5 +24,4 @@ allowed-tools: [Read, Edit, Bash, Grep, Glob]
 5. **Determinism.** Seeds come from arguments or `src/config.py` (`SEED`, `SAMPLE_SEED`). Run the
    cheap part twice and diff the CSV: identical.
 6. **Docstring.** Top of file states the command line, what it writes, and which outputs are gitignored.
-7. Then run `/verify-data-hygiene`.
-8. Report `experiment: PASS` or `FAIL` with the command, its output, and each check.
+7. Report `experiment: PASS` or `FAIL` with the command, its output, and each check.

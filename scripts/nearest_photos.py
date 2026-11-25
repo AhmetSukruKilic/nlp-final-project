@@ -5,7 +5,7 @@
 Each word embedding is centered over the words of its language, each photo embedding over all photos;
 the photos are then ranked by cosine. Per-photo embeddings are cached in results/<user>/embeddings/.
 Writes results/<user>/core/nearest_photos.csv (committed) and
-results/<user>/core/nearest/<model>_<lang>.png contact sheets (gitignored: they contain ImageNet photos).
+results/<user>/core/nearest/<model>_<lang>.png contact sheets.
 Sheet rows: the word image, then its k nearest photos; a green frame marks a photo of the right class.
 """
 
