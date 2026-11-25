@@ -1,0 +1,66 @@
+# LLM client configuration (S11). No secrets here: the key comes only from SATIR_LLM_API_KEY
+# (environment or the git-ignored .env).
+base_url: https://st4011.loping151.net/v1
+
+# Hard spending cap (ADR-S05). A call whose worst-case cost would cross it is refused before sending.
+budget_hkd: 500
+hkd_per_usd: 7.8
+
+# SQLite file holding the response cache and the cost ledger (relative to the project root).
+cache_path: cache/llm.sqlite
+
+# Retry policy (paper A.8; authors' smt_core/inference_engine.py:63-165; ADR-S24).
+timeouts:
+  connect_s: 10        # fixed per attempt
+  read_s: 55           # first attempt; grows x1.5 per attempt
+  read_cap_s: 120      # authors' read-timeout cap
+  total_cap_s: 300     # wall-clock cap for one call across all attempts
+retries:
+  max_attempts: 5      # 429 / 5xx / timeouts / connection errors only
+  base_backoff_s: 1
+  backoff_cap_s: 30    # full jitter: uniform(0, min(cap, base * 2^(n-1))); Retry-After wins
+
+# Prices in US$ per 1M tokens, from the gateway's /api/pricing reading (../PLAN.md §7).
+# To be corrected after the owner compares the first live call with the gateway Usage Logs.
+# Reasoning tokens are part of completion_tokens and billed at the output price.
+# price_cached_in (optional) prices provider prefix-cache hits; it defaults to price_in.
+# params are sent with every request to that model (drop a key if the model rejects it).
+models:
+  deepseek-flash:
+    price_in: 2.3
+    price_out: 9.3
+    token_param: max_tokens
+    concurrency: 8
+    params: {temperature: 0, seed: 42}
+  deepseek-v4-pro:
+    price_in: 10.5
+    price_out: 31.5
+    token_param: max_tokens
+    concurrency: 8
+    params: {temperature: 0, seed: 42}
+  glm-5.3:
+    price_in: 9.3
+    price_out: 33
+    token_param: max_tokens
+    concurrency: 5       # upstream limit
+    params: {temperature: 0, seed: 42}
+  glm-5.3-flash:
+    price_in: 0.93
+    price_out: 3.3
+    token_param: max_tokens
+    concurrency: 8
+    params: {temperature: 0, seed: 42}
+
+# Per-stage model and output limit. A stage name like "patient.parse" uses the longest matching
+# prefix ("patient.parse", then "patient"), then "default". max_tokens leaves room for reasoning.
+stages:
+  default:
+    model: deepseek-flash
+    max_tokens: 8192
+  smoke:
+    model: glm-5.3-flash
+    max_tokens: 1024
+  patient:               # S14 patient parser, all stages (owner's choice, ADR-S26/S27)
+    model: deepseek-flash   # glm-5.3-flash outlives the gateway's ~60 s cutoff (ADR-S27)
+    max_tokens: 12000
+    params: {temperature: 0.6}   # reasoning loops at 0 (ADR-S27); merged over the model's params

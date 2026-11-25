@@ -34,6 +34,7 @@ writes a spot-check sheet for native speakers (ADR-QL05, ADR-QL06).
 - Never print the API key. Budget cap in `config/llm.yaml` stays 50 HKD; print the spend at the end.
 
 ## Context (anchors)
+- `.ledgers/qwen-lora-2-data/reference/llm-gateway.md` §6 — a worked translation call with a pydantic schema.
 - `data/finetune/split.tsv` (Q03) — `imagenet_index, class_name, english, role`.
 - `src/llm/client.py` (Q04) — `LLMClient(stage=...)`, `.complete(messages, schema=...)`.
 - `src/concepts.py` — `load_translations(lang)` :29 (test words).

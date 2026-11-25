@@ -14,11 +14,11 @@ and "Last session ended" line, and the row in `.ledgers/qwen-lora/STATE.md` (umb
 
 ## Current task
 
-**Q03 — Leakage-proof class split** (Q04 can run in parallel). Both have no dependencies; Q05 needs both. Trap: Q04's live call needs the owner's gateway answer and key (see blockers); everything else in Q04 can be done without it.
+**Q03 — Leakage-proof class split** (Q04 can run in parallel). Both have no dependencies; Q05 needs both. Trap: Q04's live call needs Uffe's key in `.env` (never printed or committed); port from `reference/satir-llm/`.
 
 ## Blocked by other ledgers
 
-Nothing in code. Owner blockers: gateway permission and `NLP_LLM_API_KEY` (Q04 live smoke, Q05); native spot check of `spot_check.tsv` after Q05 (blocks 3-training Q09's final seeds). This ledger blocks:
+Nothing in code. Gateway access and key: Uffe's own (ADR-QL17); the client source to port is in `reference/satir-llm/`; endpoint examples (curl, Python, models, prices) in `reference/llm-gateway.md`. People blocker: native spot check of `spot_check.tsv` after Q05 (blocks 3-training Q09's final seeds). This ledger blocks:
 - Q06 → `.ledgers/qwen-lora-3-training/` Q07 (training reads the dataset).
 
 ## Shared files (do not run in parallel)

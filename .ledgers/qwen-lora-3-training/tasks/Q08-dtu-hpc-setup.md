@@ -25,8 +25,8 @@ job files, and one short GPU job that trains a few steps of each target. Q09 lau
 to run on CUDA, that is a bug fix recorded in Notes, not a feature).
 
 ## Non-negotiables
-- The owner logs in; an agent may run commands over SSH only if the owner has set up key-based access
-  and says so. Never store DTU passwords anywhere.
+- The person running this ledger (Uffe, his own DTU HPC access, ADR-QL17) logs in; an agent may run
+  commands over SSH only if he has set up key-based access and says so. Never store DTU passwords anywhere.
 - Put Hugging Face cache, `.downloads/` and run outputs on the user's scratch/work area, not the small home
   quota (`HF_HOME`, `RESULTS_USER` set in the job files).
 - No ImageNet photos or weights leave the HPC except adapters copied back for evaluation (gitignored).
@@ -54,14 +54,14 @@ to run on CUDA, that is a bug fix recorded in Notes, not a feature).
 
 ## Steps
 - [ ] With the owner: confirm SSH host, account, scratch path, the GPU queues the account may use.
-- [ ] Write `hpc/setup.sh`; owner runs it on a login node (downloads allowed there); paste the tail.
+- [ ] Write `hpc/setup.sh`; Uffe runs it on a login node (downloads allowed there); paste the tail.
 - [ ] Write `hpc/smoke.lsf` (queue from the step above, 1 GPU, 30 min): `train_lora` 8 steps per target
       with `--dtype float16` (V100) or `bfloat16` (A100), then `echo "smoke ok"`.
-- [ ] Owner submits; read the log; record seconds per step, GPU type, peak memory in Notes.
+- [ ] Uffe submits; read the log; record seconds per step, GPU type, peak memory in Notes.
 - [ ] From those numbers, estimate the full run time (examples x 2 epochs / batch 16 x s/step) and set
       `#BSUB -W` in `train.lsf` with 20% margin; write the estimate into Notes.
 - [ ] Write `hpc/eval.lsf` (Q12/Q13 fill in the commands it calls; here it runs `run_vlm --smoke`).
-- [ ] Owner submits `eval.lsf` with `MODE=vlm` smoke; read the log.
+- [ ] Uffe submits `eval.lsf` with `MODE=vlm` smoke; read the log.
 
 ## Definition of done
 - `smoke ok` in an HPC log for both targets, and the `eval.lsf` smoke log shows 37 states.

@@ -18,7 +18,7 @@ and V+ for the method.
 |---|---|---|
 | Owner's Mac (Apple Silicon, MPS) | tests, Q02 baselines, Q04/Q05 LLM calls, Q07 tiny smoke | Qwen in float32 uses about 15 GB; `src.embed.pick_device` picks `mps` |
 | DTU HPC (LSF) | Q08 setup, Q09 training, Q12/Q13 evaluation | `bsub < job.lsf`; queues to verify with `bqueues` (likely `gpuv100`, `gpua100`); V100 has no bf16 |
-| Course LLM gateway | Q05 translations | `https://st4011.loping151.net/v1`, OpenAI-compatible, key `NLP_LLM_API_KEY` (owner sets it in `.env`) |
+| Course LLM gateway | Q05 translations | `https://st4011.loping151.net/v1`, OpenAI-compatible, key `NLP_LLM_API_KEY` (each user sets their own in `.env`); client source to port in `.ledgers/qwen-lora-2-data/reference/satir-llm/` |
 
 The saved Part V hidden states exist only on the owner's Mac:
 `results/ahmetsukrukilic/embeddings/vlm_qwen25_vl_3b.npz` (273 MB) and `vlm_conflict_qwen25_vl_3b.npz`
