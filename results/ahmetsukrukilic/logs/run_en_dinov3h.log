@@ -1,0 +1,5 @@
+skip (exists): /Users/AhmetKilic/Workspaces/hku/nlp/project/results/embeddings/dinov2_b_en.npz
+skip (exists): /Users/AhmetKilic/Workspaces/hku/nlp/project/results/embeddings/clip_b16_en.npz
+skip (exists): /Users/AhmetKilic/Workspaces/hku/nlp/project/results/embeddings/untrained_vitb_en.npz
+computing directions: model=dinov3_h lang=en n_bg=12
+W1119 16:59:27.315000 70903 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.

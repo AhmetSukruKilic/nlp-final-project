@@ -1,0 +1,5 @@
+skip (exists): /Users/AhmetKilic/Workspaces/hku/nlp/project/results/embeddings/dinov2_b_en.npz
+skip (exists): /Users/AhmetKilic/Workspaces/hku/nlp/project/results/embeddings/clip_b16_en.npz
+skip (exists): /Users/AhmetKilic/Workspaces/hku/nlp/project/results/embeddings/untrained_vitb_en.npz
+wrote 90 metric rows to /Users/AhmetKilic/Workspaces/hku/nlp/project/results/metrics/metrics.csv
+done.
