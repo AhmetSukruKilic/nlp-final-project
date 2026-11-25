@@ -1,8 +1,25 @@
 # Qwen LoRA 1 — Baseline and cosine gate — State
 
 Last updated: 2026-11-25
-Last session ended: **Ledger split from `.ledgers/qwen-lora/` (ADR-QL15), no task started.** Tasks keep
-their Q-numbers. Shared plan, decisions (ADR-QL log) and reference stay in `.ledgers/qwen-lora/`.
+Last session ended: **2026-11-25, HPClaude (Claude Code on DTU HPC, for Uffe): Q02 setup done on DTU HPC, GPU job queued, not yet running.** See "Q02 run status" below.
+
+## Q02 run status (HPClaude, 2026-11-25 ~15:30 CET)
+
+- **Where:** DTU HPC, user s245109, repo at `~/desktop/nlp-final-project`, big files in `WORK=~/q02_work`
+  (no scratch folder exists for this user; home quota 30 GB, ~26 GB used).
+- **Setup:** `hpc/go_q02.sh` setup finished: `.venv` built, 1000 photos, Qwen2.5-VL-3B weights, 51/51 tests pass.
+- **Fix merged to main:** DTU's `module load python3` sets `PYTHONHOME`/`PYTHONPATH`, which broke `.venv`
+  (pip crashed). `hpc/setup.sh` and `hpc/q02.lsf` now `unset PYTHONHOME PYTHONPATH` after the module load.
+- **Job:** submitted as a "race" of 3 copies (`q02_race`) to `gpua100`, `gpua40`, `gpul40s` (jobs 30369382,
+  30369386, 30369387). The first to start takes a lock (`~/q02_work/q02.lock/winner` names it), cancels the
+  others and runs `hpc/q02.lsf` unchanged. Scripts: `~/q02_work/q02_race.lsf`, `~/q02_work/submit_race.sh`
+  (outside the repo). `gpuh100` is not available to this user.
+- **Check:** `bjobs -J q02_race`; log `hpc/logs/q02_<jobid>.out`, last line `q02 done` (a copy that lost the
+  race leaves a short log saying so). `go_q02.sh` does not see `q02_race` jobs: do not run it again while they
+  are queued, or Q02 runs twice.
+- **Trap still holds:** no other Qwen job until Q02 is done (it rewrites `vlm_qwen25_vl_3b.npz`).
+- **Next:** when `q02 done`, Uffe runs `bash hpc/fetch_q02.sh` on the Mac; on "Q02 check passed" an agent
+  finishes Q02 (Verification, Notes, ledger rows) per the execution protocol.
 
 ## Execution protocol (follow exactly)
 
