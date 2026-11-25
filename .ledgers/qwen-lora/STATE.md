@@ -24,6 +24,10 @@ First because every later task cites SPEC Part F, and the project rule is that a
 learning rates, seeds, example counts) from `PLAN.md` exactly; do not invent new ones. Q02, Q03, Q04 and
 Q11 can run in parallel with it.
 
+Parallel option: `split-run/run-ledger.md` runs this ledger as 4 agent lanes (A: Q04→Q09, B: Q03,
+C: Q02→Q10, D: Q01→Q11, then Q12 ∥ Q13, then Q14) with one controller session. Serial execution with
+`EXECUTION_PROMPT.md` stays valid; pick one mode per run.
+
 ## Environment
 
 - Mac: `.venv/` exists with torch, transformers 5.23; `bash scripts/setup.sh` recreates it. Qwen weights
