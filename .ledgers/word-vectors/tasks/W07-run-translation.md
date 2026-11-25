@@ -66,8 +66,8 @@ whether the right answer is spelled alike. The output is the table the report qu
 - [ ] For each row and each `split_group` with `n > 0`: P@1, P@5, MRR, interval on P@1.
 - [ ] Write both CSVs; print a summary: per pair, `spell_lt_0.5` P@1 for dinov3_h nn, best B2 at 2,000,
       fastText, n-gram, untrained.
-- [ ] Run twice and `cmp` (the verification does it); run the `verify-experiment` and
-      `verify-data-hygiene` skills.
+- [ ] Run twice and `cmp` (the verification does it); run the `verify-experiment` skill;
+      check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged).
 
 ## Definition of done
 - `translation.csv` has rows for 3 pairs × (3 vision models × (1 + 2 × 4) + 2 baselines) methods, each

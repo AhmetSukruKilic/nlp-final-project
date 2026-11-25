@@ -67,7 +67,7 @@ published; the Part I scoreboard and existing site panels; SPEC method text (V01
 - [ ] `.venv/bin/python -m scripts.build_site`; open `site/index.html` sections (read the HTML around the new
       ids) and check numbers against the CSVs.
 - [ ] SPEC status line and headings: "(built <date>)"; HANDOVER row and headlines; README layout line.
-- [ ] Run `verify-findings`, then `verify-data-hygiene`.
+- [ ] Run `verify-findings`, then check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged).
 
 ## Definition of done
 - Each new FINDINGS number matches its CSV at the precision shown; `verify-findings` PASS.

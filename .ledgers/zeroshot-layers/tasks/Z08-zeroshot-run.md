@@ -69,7 +69,7 @@ table, `src/embed.py` (default path), `src/zeroshot.py` (only if a bug is found 
 - [ ] Sanity: `clip_text` top-1 on `all` should be well above chance (CLIP-B/16 is a strong zero-shot
       classifier on ImageNet classes); if near chance, the feature pipeline is wrong — stop and fix.
 - [ ] Run `verify-experiment` (determinism: `--from-cache` twice, identical CSVs), then
-      `verify-data-hygiene`. Record headline numbers and coverage in `## Notes`.
+      check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged). Record headline numbers and coverage in `## Notes`.
 
 ## Definition of done
 - `zeroshot.csv` has rows for 3 models x {en on all + en/es/fr/ru on each covered set} x 2 directions, plus

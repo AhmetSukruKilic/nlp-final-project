@@ -62,7 +62,7 @@ Part I keys), every existing `FINDINGS.md` section and number.
 - [ ] `FINDINGS.md`: section "Where in the network (SPEC D2)": table per model x language (es, fr, ru, en
       at minimum): first block whose `ci_low` > 0.02, last-block `top1` [ci]; two to four plain sentences on
       where `<lang>_photo` rises versus `<lang>_en`; one limit line (one rendering per word, 50 concepts).
-- [ ] Run the `verify-findings` skill, then `verify-data-hygiene`.
+- [ ] Run the `verify-findings` skill, then check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged).
 
 ## Definition of done
 - The results page shows the D2 section with data for all three models; old sections unchanged.

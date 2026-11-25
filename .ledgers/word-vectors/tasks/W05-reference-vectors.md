@@ -63,7 +63,7 @@ fastText needs a streamed partial download; n-grams are computed on the fly from
       itself is 1, `volcán`/`volcano` above `hormiga`/`ant`, Cyrillic vs Latin exactly 0 (negative case);
       the vectorizer uses `char_wb` with `(2, 3)`.
 - [ ] Run the script (download takes minutes, depends on the line); record coverage in Notes.
-- [ ] Run the `verify-data-hygiene` skill.
+- [ ] Hygiene: check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged).
 
 ## Definition of done
 - Four `.200k.vec` files with 200,001 lines each in `.downloads/fasttext/`; four `vocab_fasttext_*.npz`.

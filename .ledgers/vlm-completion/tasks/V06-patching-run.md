@@ -65,7 +65,7 @@ the reply move from B's name to A's, and from which layer on? Write-up is V08.
 - [ ] Write CSV (columns `model, condition, lang, layer, n, n_excluded, logit_diff_mean, flip_share, ci_low,
       ci_high`), meta JSON, figure. `--smoke` first; then the full run in the background (about 15,000
       forwards; Part V's 1,400 took about 8 minutes, so expect about 1.5 h).
-- [ ] Open the figure with Read. Run `verify-experiment`, then `verify-data-hygiene`.
+- [ ] Open the figure with Read. Run `verify-experiment`, then check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged).
 - [ ] Notes: n per language, flip share at layers 12, 24, 28, 32, 36 for both conditions, run time.
 
 ## Definition of done

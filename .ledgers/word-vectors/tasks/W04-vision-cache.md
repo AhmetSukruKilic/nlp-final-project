@@ -67,7 +67,7 @@ prefix only).
 - [ ] Smoke: `--models untrained_vitb --langs en --limit 64` prints a shape `(64, 768)` and writes nothing.
 - [ ] Full run in the background (STATE.md "Environment" has the command); check the log for all 12
       `model × lang` lines.
-- [ ] Run the `verify-experiment` and `verify-data-hygiene` skills (no `.npz` may be staged).
+- [ ] Run the `verify-experiment` skill; check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged).
 
 ## Definition of done
 - 12 caches exist: `vocab_{dinov3_h,clip_b16,untrained_vitb}_{en,es,fr,ru}.npz`, finite, float32, word

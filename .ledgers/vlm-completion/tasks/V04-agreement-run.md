@@ -61,7 +61,7 @@ keeps all 37 states, and scores agreement per layer with `src/agreement.py` (V03
 - [ ] `--smoke`, then the full run (expect a few minutes for 1,000 forwards, plus scoring), then
       `--from-cache` and `diff` the two CSVs (determinism).
 - [ ] Open the figure with Read: labels readable, both read-outs present.
-- [ ] Run the `verify-experiment` skill, then `verify-data-hygiene`.
+- [ ] Run the `verify-experiment` skill, then check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged).
 - [ ] Record in `## Notes`: run time, best layer for each score and read-out, the value at layers 0, 12,
       28, 36, and the shuffled mean. Numbers only; interpretation is V08's.
 

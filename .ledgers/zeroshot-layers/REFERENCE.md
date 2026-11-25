@@ -111,9 +111,8 @@ index i the output of block i. timm Eva `forward_features` (`.venv/lib/python3*/
   its numbers. A change after seeing results is a new ADR, never a silent edit.
 - **Tests on synthetic data** with a known answer, one test file per new module (`tests/test_compare.py`,
   `tests/test_vlm.py` show the style). Tests must not download models.
-- **Data hygiene** (`.claude/skills/verify-data-hygiene/SKILL.md`): no ImageNet pixels committed; any
-  figure that shows photos goes to `results/*/core/nearest/` (gitignored). No `.venv`, `*.npz`, weights,
-  `.env`, caches. Results only under your own `results/<user>/`.
+- **Data hygiene**: no `.venv`, `*.npz`, weights, `.env` or caches committed; results only under your own
+  `results/<user>/`; any figure that shows photos goes to `results/*/core/nearest/`. The `verify-data-hygiene` skill was removed and ImageNet contact sheets / generated images are committed since 2026-11-25 (owner's PR #6, #7).
 - **Shared inputs** need team agreement: `data/paper_class_names.tsv`, `data/photos/manifest.json`,
   `N_CONCEPTS`/`SAMPLE_SEED`.
 - **Experiments** (`verify-experiment` skill) and **write-ups** (`verify-findings` skill): run the matching

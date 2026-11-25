@@ -68,7 +68,7 @@ and status updates in SPEC and HANDOVER.
 - [ ] SPEC status line; HANDOVER rows.
 - [ ] `build_site.py` loader and `template.html` panel (bars per model, two groups, baseline bars).
 - [ ] `.venv/bin/python -m scripts.build_site`; open `site/index.html` in a browser and check the panel.
-- [ ] Run the `verify-findings` and `verify-data-hygiene` skills.
+- [ ] Run the `verify-findings` skill; check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged).
 
 ## Definition of done
 - FINDINGS has the new section; every number in it matches a CSV row at the shown precision.

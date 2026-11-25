@@ -20,7 +20,7 @@ No ImageNet photo on any slide, since the PDF is redistributed. Checked per figu
 
 | figure | contains photos? | why |
 |---|---|---|
-| `results/*/core/nearest/*` (incl. `vlm_conflict_examples.png`, `nearest/examples/`, `nearest/decode/`) | **yes** | gitignored for that reason; do not use |
+| `results/*/core/nearest/*` (incl. `vlm_conflict_examples.png`, `nearest/examples/`, `nearest/decode/`) | **yes** | committed since PR #7, but contain ImageNet photos: do not put on slides |
 | `words.png` | no | `run_core.py` line 100: tiles of rendered word images only |
 | `heatmap_<model>.png` | no | `run_core.py` `plot_heatmaps`: similarity matrices |
 | `vlm_layers.png`, `vlm_logit_lens.png` | no | `run_vlm.py`: line plots |

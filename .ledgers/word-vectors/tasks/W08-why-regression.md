@@ -63,7 +63,7 @@ words), `src/translate.py` and `src/render.py` (imported only).
 - [ ] `scripts/run_why.py`: per vision model and language, compute B1 ranks for all kept source words,
       the five features, fit, write rows (one per feature, `auc`, `n`, `n_pos` repeated); print a
       compact table of `zipf` coefficients and AUCs.
-- [ ] Run twice, `cmp`; run the `verify-experiment` and `verify-data-hygiene` skills.
+- [ ] Run twice, `cmp`; run the `verify-experiment` skill; check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged).
 - [ ] In Notes, say for which (model, language) the `zipf` interval excludes 0 with spelling in the
       model, and that `font_size` and `length` are close to collinear (report their correlation).
 

@@ -66,9 +66,9 @@ tasks it unblocks), and stop. Don't guess at method choices the owner has not co
   stop and tell the user.
 - **Fixed before seen:** a method detail not in `SPEC.md` or `DECISIONS.md` is decided with an appended
   ADR and written into SPEC before the run that uses it, never after looking at results.
-- **Data hygiene:** never commit ImageNet pixels (sense photos stay in memory; any figure with photos goes
-  to `results/*/core/nearest/`), `*.npz`, model weights, `.venv`, caches. Never read or print `.env` files
-  or API keys. Run the `verify-data-hygiene` skill before every commit.
+- **Data hygiene:** never commit `*.npz`, model weights, `.venv`, caches or `.env`; any figure with photos
+  goes to `results/*/core/nearest/`. Never read or print `.env` files or API keys. Before every commit,
+  check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged). The `verify-data-hygiene` skill was removed and ImageNet contact sheets / generated images are committed since 2026-11-25 (owner's PR #6, #7).
 - **Machine limits:** the Mac runs Qwen in float32 (about 15 GB); do not run two Qwen jobs at once;
   anything longer than about 30 minutes runs in the background.
 - **Cross-ledger:** before editing a file listed in REFERENCE.md "Cross-ledger file map", check

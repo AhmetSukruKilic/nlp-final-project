@@ -59,7 +59,7 @@ existing `FINDINGS.md` section and number.
 - [ ] `FINDINGS.md`: section "Classifying photos from a written label (SPEC C)" with the tables,
       coverage, CLIP text baseline, 5 worst classes, limits (MUSE first target, 20 photos per class,
       centering set of ADR-ZL04 or its successor).
-- [ ] Run `verify-findings`, then `verify-data-hygiene`.
+- [ ] Run `verify-findings`, then check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged).
 
 ## Definition of done
 - Results page shows the C section; `FINDINGS.md` has the section; every number matches the CSVs.

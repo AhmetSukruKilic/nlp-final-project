@@ -38,7 +38,7 @@ contain written text in that word's language, or the word itself.
 What exists:
 
 - `scripts/nearest_photos.py` ranks all 1,000 local photos for each word image and writes contact sheets
-  to `results/<user>/core/nearest/<model>_<lang>.png` (gitignored). **The committed
+  to `results/<user>/core/nearest/<model>_<lang>.png` (committed since PR #7). **The committed
   `nearest_photos.csv` has only `en` and `zh` rows**, and the local `nearest/` folder only
   `dinov3_h_en.png` and `dinov3_h_zh.png`: it was run before the other languages were added. A rerun is
   needed for Russian, Spanish and French.
@@ -94,7 +94,7 @@ the second opinion. Installing either is a team decision (it adds a dependency t
 ## Commands
 
 ```bash
-# step 2: existing script, all models, all languages (writes nearest/*.png locally, gitignored)
+# step 2: existing script, all models, all languages (writes nearest/*.png; committed since PR #7)
 .venv/bin/python -m scripts.nearest_photos --models dinov3_h clip_b16 untrained_vitb
 git diff --stat results/ahmetsukrukilic/core/nearest_photos.csv
 ls results/ahmetsukrukilic/core/nearest/dinov3_h_ru.png
@@ -105,7 +105,7 @@ ls results/ahmetsukrukilic/core/nearest/dinov3_h_ru.png
 ## Outputs
 
 - `results/ahmetsukrukilic/core/nearest_photos.csv` with all 7 languages (committed; text only)
-- `results/ahmetsukrukilic/core/nearest/dinov3_h_<lang>.png` (gitignored: ImageNet photos)
+- `results/ahmetsukrukilic/core/nearest/dinov3_h_<lang>.png` (ImageNet photos; committed since PR #7)
 - `results/ahmetsukrukilic/core/ocr_nearest.csv`: `model, lang, word, photo_class, photo_file, photo_row,
   is_nearest, ocr_text, script, contains_word, hand_check`. Text read from photos, no pixels. Ask the
   team whether OCR text from ImageNet photos may be committed; if unsure, keep it local.
@@ -136,7 +136,7 @@ logistic regression of hits on it (SPEC Part D1), controlling for word length an
   OCR recall on them will be low.
 - A nearest photo with text could match because the model reads, or because text-bearing photos look
   alike (packaging, shelves). Class-mate comparison controls for the class, not for this.
-- ImageNet photos must never be committed or put on redistributed slides (HANDOVER.md).
+- ImageNet photos must not go on redistributed slides. (Committing contact sheets to the private repo is allowed since the owner's PR #7.)
 
 ## Dependencies on ledgers
 

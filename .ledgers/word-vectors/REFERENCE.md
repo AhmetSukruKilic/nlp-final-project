@@ -122,8 +122,8 @@ train / 321 test, fr 778 / 452, ru 0.
   `tests/test_render.py` :7).
 - **Determinism.** Seeds from `src.config.SEED`. Every script's CSV is identical on a second run (the
   verification commands check this with `cmp`).
-- **Data hygiene** (`.claude/skills/verify-data-hygiene/SKILL.md`): no `*.npz`, no `.downloads/`, no
-  ImageNet pixels committed; results only under your own `results/<user>/`. Run it before every commit.
+- **Data hygiene**: no `*.npz`, `.downloads/`, fastText vectors, `.env` or caches committed; results only
+  under your own `results/<user>/`; check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged) before every commit. The `verify-data-hygiene` skill was removed and ImageNet contact sheets / generated images are committed since 2026-11-25 (owner's PR #6, #7).
 - **Experiments** (`.claude/skills/verify-experiment/SKILL.md`) after any script that computes results;
   **write-ups** (`.claude/skills/verify-findings/SKILL.md`) after any number goes into prose.
 - **Shared inputs** need team agreement: `data/paper_class_names.tsv`, `data/photos/manifest.json`,

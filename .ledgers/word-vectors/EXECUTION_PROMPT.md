@@ -72,9 +72,8 @@ A1/A2 plan, the MUSE licence question).
 - **Frozen contract:** do not change the signatures or file names of `src/vocab.py`'s MUSE functions
   (PLAN.md "FROZEN contract") without a superseding ADR and telling the user, because
   `.ledgers/zeroshot-layers/` depends on them.
-- **Data hygiene:** never commit `.downloads/`, `*.npz`, fastText vectors, `.venv`, caches or ImageNet
-  pixels; results only under your own `results/<user>/` — run the `verify-data-hygiene` skill before every
-  commit. Never read or print `.env` or any API key (this ledger needs none).
+- **Data hygiene:** never commit `.downloads/`, `*.npz`, fastText vectors, `.venv` or caches; results only
+  under your own `results/<user>/`; before every commit, check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged). The `verify-data-hygiene` skill was removed and ImageNet contact sheets / generated images are committed since 2026-11-25 (owner's PR #6, #7). Never read or print `.env` or any API key (this ledger needs none).
 - **Other ledgers:** never edit a file under `.ledgers/qwen-lora/` or `.ledgers/zeroshot-layers/`. Part I
   code (`scripts/run_core.py`) is not touched; `src/render.py` changes only in W03, pinned byte-for-byte.
 - **Machine limits:** DINOv3-H runs about 7 images per second here; anything longer than about 30 minutes

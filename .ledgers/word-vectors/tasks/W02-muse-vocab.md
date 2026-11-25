@@ -88,7 +88,7 @@ edited), `.gitignore` (`.downloads/` is already ignored at :26-27), `scripts/set
       the closest).
 - [ ] Run the builder; check the printed counts against REFERENCE.md (2,000 / 1,000 per language;
       7,783 English) and explain any difference in Notes.
-- [ ] Run the `verify-data-hygiene` skill.
+- [ ] Hygiene: check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged).
 
 ## Definition of done
 - `load_muse("en", "es", "full")` works from a fresh clone (downloads once), and from a clone where

@@ -60,7 +60,7 @@ that word-vectors' E0 ships, by the rule of ADR-ZL06, and commit the table so ev
       label once with `render_word` to prove it draws (no file written); print coverage per language.
 - [ ] Tests (synthetic dictionaries): first-target rule; missing word → empty; multi-target order kept;
       `en` column equals `word`; a word whose only target is empty string → not covered.
-- [ ] Run `python -m scripts.build_zeroshot_labels`; run `verify-data-hygiene`.
+- [ ] Run `python -m scripts.build_zeroshot_labels`; check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged).
 
 ## Definition of done
 - `data/zeroshot/labels.tsv` has 200 rows; es/fr/ru cells are MUSE first targets or empty; coverage printed

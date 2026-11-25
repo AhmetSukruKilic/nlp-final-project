@@ -65,7 +65,7 @@ the reader Z08 uses to get the pixels. The shared Part I manifest is not touched
 - [ ] Tests (synthetic label arrays, no parquet): order and per-class cut of `select_rows`, the file-0
       before file-1 rule, error on a short class; `read_rows` on a tiny parquet written in `tmp_path`
       (two 256x256 PNG-bytes rows) returns the centered 224 crop in the requested order.
-- [ ] Run `python -m scripts.build_zeroshot_photos`; run `verify-data-hygiene`.
+- [ ] Run `python -m scripts.build_zeroshot_photos`; check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged).
 
 ## Definition of done
 - `data/zeroshot/manifest.json` lists 200 x 20 test rows and 800 x 5 centering rows, no class in both.

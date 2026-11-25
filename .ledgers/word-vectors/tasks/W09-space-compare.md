@@ -62,7 +62,7 @@ spelling and length are taken out: Spearman correlation between the two models' 
       correlation near 0; `upper_pairs` returns `n(n-1)/2` values in a fixed order.
 - [ ] `scripts/run_space_compare.py`: sample, build the matrices, rows for `dinov3_h`, `clip_b16`,
       `untrained_vitb` (both tests) and `ngram` (`space_spearman` only); write CSV (`%.4f`), print it.
-- [ ] Run twice, `cmp`; run the `verify-experiment` and `verify-data-hygiene` skills; record the run
+- [ ] Run twice, `cmp`; run the `verify-experiment` skill; check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged); record the run
       time in Notes.
 
 ## Definition of done

@@ -28,7 +28,7 @@ photos is the word image (and, in the VLM, the typed word) nearest to? Write-up 
 ## Non-negotiables
 - SPEC must already contain the V01 polysemy details (`grep -c ballplayer SPEC.md` ≥ 1). If not, stop.
 - Sense photos stay in memory: never saved under `data/` or `results/` (no contact sheet; if one is wanted,
-  it goes to `CORE_DIR / "nearest"`, gitignored).
+  it goes to `CORE_DIR / "nearest"`).
 - Assert the parquet names before use: 134 == `crane`, 517 == `crane2`, 639 == `maillot, tank suit`,
   725 == `pitcher, ewer`, 847 starts with `tank, army tank`, 981 == `ballplayer, baseball player`; and that
   none of the six indices is a manifest concept.
@@ -74,7 +74,7 @@ photos is the word image (and, in the VLM, the typed word) nearest to? Write-up 
       the 56 candidates, and compare with `metrics.csv` (`pair = en_photo`, `variant = centered`, `top1` x 50).
       They should be close (6 extra candidates, slightly different centering); a gap of more than 3 words
       means the vectors or their order are wrong. Write both counts in Notes.
-- [ ] Run `verify-experiment`, then `verify-data-hygiene` (no new image files anywhere).
+- [ ] Run `verify-experiment`, then check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged).
 
 ## Definition of done
 - 24 rows; each word has both senses for each of the four models; ranks in 1..56.

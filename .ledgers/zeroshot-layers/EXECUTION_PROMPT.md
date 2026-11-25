@@ -64,9 +64,8 @@ proposed ADR.
 - **Invariant as a stop condition:** if anything you are about to do would change
   `data/photos/manifest.json`, `N_CONCEPTS`, `SAMPLE_SEED`, `data/paper_class_names.tsv`, or what any
   existing caller of `src/embed.py` gets back, stop and tell the user.
-- **Data hygiene:** never commit ImageNet pixels or photo-derived images; any figure that shows photos goes
-  to `results/*/core/nearest/` (gitignored). Never commit `*.npz`, weights, `.venv`, caches or `.env`;
-  never read or print `.env`. Run the `verify-data-hygiene` skill before every commit.
+- **Data hygiene:** any figure that shows photos goes to `results/*/core/nearest/`. Never commit `*.npz`,
+  weights, `.venv`, caches or `.env`; never read or print `.env`. Before every commit, check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged). The `verify-data-hygiene` skill was removed and ImageNet contact sheets / generated images are committed since 2026-11-25 (owner's PR #6, #7).
 - **Fixed before seen:** a method detail not in `SPEC.md` Part II C/D2 or `DECISIONS.md` is decided with an
   appended ADR before the run that uses it, never after looking at results. A **proposed** ADR is not
   usable until the owner confirms it (STATE.md "Open blockers").

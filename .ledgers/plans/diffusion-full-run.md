@@ -90,7 +90,7 @@ decoder's four `.safetensors` files are complete), so the run needs no download.
 | `results/ahmetsukrukilic/core/generated_dinov3_h.csv` (250 rows: condition × word) | yes |
 | `results/ahmetsukrukilic/core/generated_dinov3_h_summary.csv` | yes |
 | `results/ahmetsukrukilic/core/generated_dinov3_h.jpg` (contact sheet, 50 rows × 5 columns of decoded pictures) | yes, decoded pictures only |
-| `results/ahmetsukrukilic/core/generated/dinov3_h/{photo,en,es,ru,zh}/<word>.jpg` | no, gitignored (`results/*/core/generated/`) |
+| `results/ahmetsukrukilic/core/generated/dinov3_h/{photo,en,es,ru,zh}/<word>.jpg` | yes since 2026-11-25 (owner's PR #6 un-ignored `results/*/core/generated/`) |
 
 The full run has no `_subset` suffix, so the pilot files stay untouched. It does overwrite the single
 pictures of the 8 pilot concepts in `generated/dinov3_h/`; same seed and settings, so they should be
@@ -98,12 +98,12 @@ identical.
 
 ## Data hygiene
 
-- Single pictures stay under `results/*/core/generated/` (gitignored). Never move them next to the CSVs.
+- Single pictures stay under `results/*/core/generated/` (committed since PR #6). Never move them next to the CSVs.
 - The contact sheet holds decoded pictures only, no ImageNet photo. Its `photos` column is decoded from
   photo embeddings, not a photo; `docs/diffusion-decode.md` allows committing such a sheet. Do not add
   real photos to it.
 - Results only under `results/ahmetsukrukilic/`. Do not touch `results/uffe0520/`.
-- Run the `verify-data-hygiene` skill before any commit.
+- Before any commit, check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged). The `verify-data-hygiene` skill was removed and ImageNet contact sheets / generated images are committed since 2026-11-25 (owner's PR #6, #7).
 
 ## Verification
 

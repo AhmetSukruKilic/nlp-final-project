@@ -125,9 +125,8 @@ Sibling ledgers seen on 2026-11-25 (written the same day, not yet committed; re-
   change after seeing results is a new ADR, never a silent edit.
 - **Tests on synthetic data** with a known answer, one test file per `src/` module. Tests must not download or
   load models; hook tests use tiny `torch.nn` modules.
-- **Data hygiene** (`.claude/skills/verify-data-hygiene/SKILL.md`): no ImageNet pixels committed (any figure
-  showing photos goes to `results/*/core/nearest/`), no `.venv`, `*.npz`, weights, caches. Results only under
-  your own `results/<user>/`.
+- **Data hygiene**: no `.venv`, `*.npz`, weights, `.env` or caches committed; results only under your own
+  `results/<user>/`; figures that show photos go to `results/*/core/nearest/`. The `verify-data-hygiene` skill was removed and ImageNet contact sheets / generated images are committed since 2026-11-25 (owner's PR #6, #7).
 - **Experiments** (`.claude/skills/verify-experiment/SKILL.md`) and **write-ups**
   (`.claude/skills/verify-findings/SKILL.md`): run the matching skill before calling a task done.
 - **Shared inputs** need team agreement: `data/paper_class_names.tsv`, `data/photos/manifest.json`,

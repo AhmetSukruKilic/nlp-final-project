@@ -79,7 +79,7 @@ Z03 puts it on the results page and in `FINDINGS.md`.
       case).
 - [ ] Smoke: `--models untrained_vitb` (fast); then all three in the background.
 - [ ] Open each `layers_<model>.png` with Read: labels readable, 7 + 6 lines, chance line.
-- [ ] Run the `verify-experiment` skill (step 4 is the `metrics.csv` agreement), then `verify-data-hygiene`.
+- [ ] Run the `verify-experiment` skill (step 4 is the `metrics.csv` agreement), then check `git status --porcelain` (no `*.npz`, weights, `.env` or caches staged).
 - [ ] Record in `## Notes`: per model, block of first `en_photo` above chance's interval and the final
       block value; same for `es_photo` and `es_en`.
 
