@@ -18,7 +18,8 @@ the bridge cache results/<user>/embeddings/bridge_dinov3_h.npz; without the cach
 generate.bridge_data would download the decoder and ImageNet photos to rebuild it. Loads no model.
 
 Writes results/<user>/core/crosslang_pictures.csv (columns src.crosslang.COLUMNS),
-crosslang_pictures_lookalike.csv (en-es, en-fr, es-fr, ja-zh split by spelling, ADR-XL03),
+crosslang_pictures_lookalike.csv (en-es, en-fr, es-fr, ja-zh split by spelling, ADR-XL03; the columns
+of C03's crosslang_embeddings_lookalike.csv, scripts.run_crosslang_embed.LOOKALIKE_COLUMNS),
 crosslang/heatmap_picture_dinov3_h_pixels_<stage>.png, and (gitignored)
 results/<user>/embeddings/crosslang_bridge_dinov3_h.npz (words, bridge__<lang>, bridge__photo), which
 C08 draws.
@@ -35,6 +36,7 @@ import pandas as pd
 
 from scripts.generate import bridge_data, fit_bridge, to_decoder_space
 from scripts.nn_decode import load_core
+from scripts.run_crosslang_embed import LOOKALIKE_COLUMNS
 from src.concepts import load_translations
 from src.config import CORE_DIR, EMBEDDINGS_DIR, PHOTO_MANIFEST
 from src.crosslang import CLEAN_PAIRS, COLUMNS, LANGS, LOOKALIKE_PAIRS, lookalike_rows, pair_rows, plot_heatmap
@@ -99,8 +101,10 @@ def score(stages: dict, words: dict[str, list[str]]) -> tuple[pd.DataFrame, pd.D
         E, photo = stages[stage]
         rows += [{**tags, "stage": stage, **r} for r in pair_rows(E, against=photo)]
         like += [{**tags, "stage": stage, "layer": None, **r} for r in lookalike_rows(E, words)]
+    if like and list(like[0]) != list(LOOKALIKE_COLUMNS):  # same file layout as C03's, nothing dropped
+        raise ValueError(f"look-alike keys {list(like[0])} differ from {LOOKALIKE_COLUMNS}")
     df = pd.DataFrame(rows)
-    return df[list(COLUMNS)], pd.DataFrame(like)
+    return df[list(COLUMNS)], pd.DataFrame(like, columns=list(LOOKALIKE_COLUMNS))
 
 
 def group_mean(df: pd.DataFrame, pairs) -> float:
