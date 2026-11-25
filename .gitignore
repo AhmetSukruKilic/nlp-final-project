@@ -6,12 +6,14 @@ __pycache__/
 
 # large or regenerable assets (see HANDOVER.md for how to recreate)
 data/fonts/
+data/fonts
 data/unihan/
 data/backgrounds/*.png
 
 # per-person results live in results/<git-user>/ (see src/config.py results_user):
 # metrics, figures and pilot outputs are committed; embeddings and logs stay local
 results/*/embeddings/
+results/*/embeddings
 results/*/logs/
 # legacy top-level paths (temporary symlinks while old runs finish)
 results/embeddings
@@ -22,9 +24,13 @@ results/pilot
 
 # setup.sh download scratch (archives)
 .downloads/
+.downloads
 
 # core test photos (regenerate with scripts/fetch_photos.py; manifest.json is committed)
 data/photos/*/
+# the same paths as symlinks (worktrees share one copy; a dir/ pattern does not match a symlink)
+data/photos/*
+!data/photos/manifest.json
 
 # contact sheets of ImageNet photos (not redistributed)
 results/*/core/nearest/
