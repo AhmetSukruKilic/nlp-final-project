@@ -49,7 +49,9 @@ C06, C09. Blocked on the owner (ADR-XL07/XL08): C08. Remaining after C09 runs: C
 `main`, tell Uffe (qwen-lora Q15 waits; its npz is under `results/k3ngi-b/embeddings/`). **C08** is
 unblocked (owner confirmed ADR-XL07/XL08 on 2026-11-26, ADR-XL15/XL16), then C09, then C10.
 
-**C08, C09, C10 done (2026-11-26).** Next: finish **C11** only. C11 leftovers (team drive, PR to `main`) still open.
+**C08, C09, C10 done (2026-11-26).** Next: finish **C11** (owner: team drive). **C12** added 2026-11-26
+(ADR-XL17, owner asked to run it): Qwen bridge, a second picture path from Qwen LM layer 36. Holds the Qwen
+lock (~30 min) then the unCLIP lock (~1 h), serially. C11 leftovers (team drive, PR to `main`) still open.
 
 ## Environment
 
@@ -99,7 +101,7 @@ unblocked (owner confirmed ADR-XL07/XL08 on 2026-11-26, ADR-XL15/XL16), then C09
    `metrics.csv` (up to 0.08 rank-1). Kenji installed fribidi; Arabic now renders pixel-identical to Ahmet's
    and the rerun matches his `metrics.csv` on all 78 rows. Committed as Kenji's Part I rerun.
 
-## Task ledger (C01–C11)
+## Task ledger (C01–C12)
 
 Statuses: todo → in_progress → done → (blocked if waiting on user) → retired.
 `Depends on`: only tasks whose code, output or decision this one needs; `(1-gate)` names
@@ -118,6 +120,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 | C09 | Where agreement appears or disappears (flow) | | done | C03, C04, C05, C06, C08 |
 | C10 | FINDINGS and results-page section | | done | C09 |
 | C11 | Shared Qwen embedding extraction (blocks qwen-lora Q15, Q16) | | in_progress (run done; team drive + merge to main pending) | — |
+| C12 | Qwen bridge: draw pictures from Qwen's hidden states | | todo | C08, C11 |
 
 ## Critical path
 

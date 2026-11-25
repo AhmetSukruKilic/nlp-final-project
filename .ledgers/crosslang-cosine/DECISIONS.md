@@ -291,3 +291,43 @@ the owner's go-ahead" to confirmed. Older Notes that call XL07 "proposed" were t
 
 **Consequences:** the PNGs show as untracked in `git status` after C08. SPEC section X's "proposed, not
 confirmed" wording for XL08 changes to confirmed.
+
+## ADR-XL17 — 2026-11-26 — C12: a second picture path drawn from Qwen's hidden states (amends ADR-XL01 and PLAN "Out of scope")
+
+**Context:** C09 (2026-11-26) measured that the two paths start from different encoders: for the clean pairs
+DINOv3-H is at rank-1 0.10 while Qwen's language model is at 0.52 (layers 35 and 36). So "text agrees, pictures
+do not" mixes the encoder with the generator. The picture decoder itself works (photo-mean pictures labelled
+right 0.78, C08). The owner asked, 2026-11-26: "just like embed -> text can i do embed -> image with current
+results", "isnt qwen lm so embed->text", "ok write the C12 ledger task for qwen bridge", and "implement with
+subagents and run the process then investigate the result ... you go ahead". PLAN "Out of scope" said "Training
+or fitting anything new ... The ridge bridge is reused as is" and "other models through the bridge (only
+DINOv3-H has a bridge cache)"; this lifts both for C12 only.
+
+**Decision:**
+- Source vector: Qwen2.5-VL-3B LM hidden state, Part V template, read-out `last`, **layer 36** (the vector
+  under Qwen's own output head, i.e. the input of embed → text; C04 `LM_L36`). Word direction = the
+  word image's state minus its language's mean over the 50 words (as the `dino` directions). Photo ceiling =
+  the concept's photo state (`last__photo`, mean over its 20 photos) minus the bridge photo mean `mx`.
+- Bridge: the same `generate.fit_bridge` ridge map (lambda on a held-out 10%), fitted from Qwen states of the
+  **same 4,750 photos of the 950 untested classes** that `bridge_dinov3_h.npz` holds (`read_photos(untested,
+  5)`, same order), to the same CLIP ViT-L/14 targets `y` from that file. Never fitted on word images or the 50
+  tested classes. Qwen photo states are extracted once with `src.qwen_states.lm_states` (template filler `.`)
+  and cached with layers 35 and 36 only. This ridge map is the only thing fitted; no diffusion, LoRA, MLP or
+  adapter training (`docs/diffusion-decode.md` item 4 still needs a separate go-ahead).
+- Drawing, re-encoding, labelling and scoring exactly as C08 (`nn_decode.draw_missing`, `decoder_embed`,
+  `label_pictures`, `pair_rows`, `agreement_rows`), into a separate cache
+  `results/<user>/core/generated/qwen25_vl_3b/nn_decode/<cond>/<word>.png` (C08's cache untouched).
+- Output rows (`output = picture`, `model = qwen25_vl_3b`, `route = pixels`, `readout = last`, `layer = 36`),
+  stages `LM` (the source vectors; must equal C04's `LM` layer-36 rows), `bridge`, `picture`; plus
+  `lang_b = photo` rows. New files only: `crosslang_qwen_pictures.csv`, `_lookalike.csv`,
+  `crosslang_qwen_picture_labels.csv`, `crosslang_qwen_label_agreement.csv`, heatmap
+  `crosslang/heatmap_picture_qwen25_vl_3b_pixels_picture_L36.png`, contact sheet
+  `crosslang_qwen_pictures.jpg`. C07/C08 files and `crosslang_flow.*` unchanged.
+- Committed as ADR-XL16: CSVs, heatmap, contact sheet; not the PNGs, not the npz.
+- Decided before any C12 number is seen: layer 36, read-out `last`, the groups (all, clean, Latin), the
+  comparison against C08 (same stages) and C06 (reply agreement on the same layer's vector).
+
+**Consequences:** PLAN gets row D12; its Out-of-scope lines on fitting and on other models through the bridge
+no longer apply to C12. Older Notes and ADR-XL01 text saying "nothing is trained except reusing the ridge
+bridge" were true when written. Caveat stated in C12: the map is fitted on photo states and applied to
+word-image states (modality gap); the photo ceiling separates a gap failure from a decoder failure.

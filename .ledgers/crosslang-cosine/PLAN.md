@@ -69,6 +69,7 @@ All results under `results/<user>/core/` (`src.config.CORE_DIR`), arrays under
 | D9 | Files and names (ADR-XL09) | One tidy CSV per family, one script per family, heatmaps in `CORE_DIR/crosslang/`, SPEC section "X" | Lets families run in parallel without sharing files |
 | D10 | The final comparison (ADR-XL10) | Two fixed paths, fixed steps, three pair groups; mean of ordered-row top1 and gap | Fixed before seen, so the "where does it disappear" story cannot be picked after looking |
 | D11 | Who extracts Qwen embeddings (ADR-XL11, supersedes the sources in ADR-XL04) | This ledger, task C11: shared `src/qwen_states.py` + one npz for all 7 languages and stages; qwen-lora Q15/Q16 import it and wait for it | Owner's call; one code path for base and adapters |
+| D12 | Second picture path from Qwen's hidden states (ADR-XL17) | C12: ridge bridge from Qwen LM layer 36 (last token) to unCLIP's CLIP-L space, fitted on the same 4,750 untested-class photos; draw/score as C08 into a separate cache | C09 showed the two paths start from different encoders; one vector, two decoders separates encoder from generator |
 
 ## The metric (core mechanic)
 
@@ -100,11 +101,11 @@ share expected under shuffled concepts, permutation p, and the share where both 
 
 ## Out of scope
 
-- Training or fitting anything new: no LoRA, no MLP bridge, no decoder adapter (`docs/diffusion-decode.md`
+- Training or fitting anything new (except C12's ridge map, ADR-XL17): no LoRA, no MLP bridge, no decoder adapter (`docs/diffusion-decode.md`
   item 4 needs the owner's go-ahead and is not part of this ledger). The ridge bridge is reused as is.
 - Fine-tuned Qwen adapters (Q16 in `.ledgers/qwen-lora-4-eval/` covers those). Base model only.
 - New languages, new concepts, other fonts, other prompts than `ASK["pixels", "english"]`.
 - Comparing hidden states across different models (SPEC "Out of scope"); the flow compares scores, never vectors.
-- More seeds for the decoder; CLIP-B/16 or other models through the bridge (only DINOv3-H has a bridge cache).
+- More seeds for the decoder; CLIP-B/16 or other models through the bridge (only DINOv3-H has a bridge cache; Qwen allowed for C12 by ADR-XL17).
 - Reviewing the hand translations in `data/translations.tsv`.
 - Editing any file outside `.ledgers/crosslang-cosine/` except those listed in a task's `## Files touched`.
