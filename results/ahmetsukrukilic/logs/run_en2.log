@@ -1,0 +1,49 @@
+skip (exists): /Users/AhmetKilic/Workspaces/hku/nlp/project/results/embeddings/dinov2_b_en.npz
+skip (exists): /Users/AhmetKilic/Workspaces/hku/nlp/project/results/embeddings/clip_b16_en.npz
+computing directions: model=untrained_vitb lang=en n_bg=12
+W1119 16:23:34.357000 43838 .venv/lib/python3.12/site-packages/torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+  done in 689.2s on mps
+Traceback (most recent call last):
+  File "/Users/AhmetKilic/Workspaces/hku/nlp/project/.venv/lib/python3.12/site-packages/pandas/core/internals/blocks.py", line 1179, in setitem
+    casted = np_can_hold_element(values.dtype, value)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AhmetKilic/Workspaces/hku/nlp/project/.venv/lib/python3.12/site-packages/pandas/core/dtypes/cast.py", line 1902, in np_can_hold_element
+    raise LossySetitemError
+pandas.errors.LossySetitemError
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/Users/AhmetKilic/Workspaces/hku/nlp/project/scripts/run_all.py", line 114, in <module>
+    main()
+  File "/Users/AhmetKilic/Workspaces/hku/nlp/project/scripts/run_all.py", line 100, in main
+    metrics_df = add_untrained_comparison(metrics_df)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AhmetKilic/Workspaces/hku/nlp/project/scripts/run_all.py", line 39, in add_untrained_comparison
+    out.loc[out["model"] == "untrained_vitb", "above_untrained"] = pd.NA
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AhmetKilic/Workspaces/hku/nlp/project/.venv/lib/python3.12/site-packages/pandas/core/indexing.py", line 1010, in __setitem__
+    iloc._setitem_with_indexer(indexer, value, self.name)
+  File "/Users/AhmetKilic/Workspaces/hku/nlp/project/.venv/lib/python3.12/site-packages/pandas/core/indexing.py", line 2651, in _setitem_with_indexer
+    self._setitem_with_indexer_split_path(indexer, value, name)
+  File "/Users/AhmetKilic/Workspaces/hku/nlp/project/.venv/lib/python3.12/site-packages/pandas/core/indexing.py", line 2741, in _setitem_with_indexer_split_path
+    self._setitem_single_column(loc, value, pi)
+  File "/Users/AhmetKilic/Workspaces/hku/nlp/project/.venv/lib/python3.12/site-packages/pandas/core/indexing.py", line 2898, in _setitem_single_column
+    self.obj._mgr.column_setitem(loc, plane_indexer, value)
+  File "/Users/AhmetKilic/Workspaces/hku/nlp/project/.venv/lib/python3.12/site-packages/pandas/core/internals/managers.py", line 1568, in column_setitem
+    new_mgr = col_mgr.setitem((idx,), value)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AhmetKilic/Workspaces/hku/nlp/project/.venv/lib/python3.12/site-packages/pandas/core/internals/managers.py", line 625, in setitem
+    return self.apply("setitem", indexer=indexer, value=value)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AhmetKilic/Workspaces/hku/nlp/project/.venv/lib/python3.12/site-packages/pandas/core/internals/managers.py", line 456, in apply
+    applied = getattr(b, f)(**kwargs)
+              ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AhmetKilic/Workspaces/hku/nlp/project/.venv/lib/python3.12/site-packages/pandas/core/internals/blocks.py", line 1182, in setitem
+    nb = self.coerce_to_target_dtype(value, raise_on_upcast=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/AhmetKilic/Workspaces/hku/nlp/project/.venv/lib/python3.12/site-packages/pandas/core/internals/blocks.py", line 484, in coerce_to_target_dtype
+    raise TypeError(f"Invalid value '{other}' for dtype '{self.values.dtype}'")
+TypeError: Invalid value 'nan' for dtype 'bool'

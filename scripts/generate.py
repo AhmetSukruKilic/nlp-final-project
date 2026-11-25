@@ -18,7 +18,7 @@ How it works
 
 Needs results/<user>/embeddings/core_<model>.npz (python -m scripts.run_core) and about 7 GB of downloads
 on first use. Writes results/<user>/core/generated_<model>.csv, generated_<model>_summary.csv,
-generated_<model>.jpg (contact sheet) and results/<user>/core/generated/<model>/ (single images, gitignored).
+generated_<model>.jpg (contact sheet) and results/<user>/core/generated/<model>/ (single images).
 """
 
 from __future__ import annotations
