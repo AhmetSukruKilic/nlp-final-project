@@ -212,3 +212,19 @@ the team drive with its sha256 in the committed `qwen_states_meta.json`, or rege
 
 **Consequences:** C11 is the first task of this ledger and blocks qwen-lora Q15 and Q16. Its interface can
 change only with a new ADR here and in qwen-lora. C11 must reproduce Part V's committed numbers.
+
+## ADR-XL12 — 2026-11-25 — C11's npz also stores `mean__text_{lang}`
+
+**Context:** C11's frozen key list has `last__pixels_{lang}`, `mean__pixels_{lang}` and `last__text_{lang}`,
+but C04 scores routes `text` and `pixels_text` with both read-outs (`last`, `mean`; 3 routes × 2 read-outs
+× 37 layers × 42 = 9,324 rows), which needs `mean__text_{lang}`. Found by the controller before any C11
+code or run, while splitting the ledger into parallel lanes.
+
+**Decision:** `scripts/run_qwen_states.py` also writes `mean__text_{lang}` (50, 37, 2048) for the 7
+languages. It comes from the same `VLM.states` call that gives `last__text_{lang}` (that call returns both
+read-outs), so no extra forward pass and no other key changes. The frozen function interface
+(`vision_states`, `lm_states`) is unchanged.
+
+**Consequences:** additive only: every key qwen-lora Q15/Q16 read keeps its name and shape, so no ADR is
+needed in `.ledgers/qwen-lora/`. `qwen_states_meta.json` lists the extra key. REFERENCE "Inputs on disk"
+updated to `{last,mean}__text_{l}`.
