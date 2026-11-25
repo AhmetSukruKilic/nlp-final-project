@@ -1,5 +1,5 @@
 # C05 — Embeddings: Qwen vision stages S0–S2
-REPO: this · Depends: C03, C11 · Status: todo
+REPO: this · Depends: C03, C11 · Status: in_progress (code done, run pending on Ahmet's Mac)
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -45,7 +45,7 @@ the Part I and Qwen LM rows already in `crosslang_embeddings.csv`.
 - `results/<user>/core/crosslang/heatmap_embedding_qwen25_vl_3b_pixels_{S0,S1,S2}.png` — create
 
 ## Steps
-- [ ] Add the loader and rows; run the script (seconds plus the existing sources).
+- [x] Add the loader and rows; run the script (seconds plus the existing sources). (Code done in `load_qwen_stages`; run pending on Ahmet's Mac after C11.)
 - [ ] Open the three heatmaps with Read; run the `verify-experiment` skill.
 - [ ] Notes: mean top1 per stage for the three pair groups; compare with C04's layer 0 and best layer.
 
@@ -77,3 +77,14 @@ EOF
 Expected: tests pass; three mean rank-1 values, one per stage.
 
 ## Notes
+
+- 2026-11-25 (Kenji's session, lane A): code done, not run on real Qwen states (`qwen_states_qwen25_vl_3b.npz`
+  is produced by C11 on Ahmet's Mac).
+- `scripts/run_crosslang_embed.py` adds `load_qwen_stages(words)` to `SOURCES["qwen_stages"]`:
+  - Loads `{S0,S1,S2}__pixels_{lang}` (21 arrays, `(50, 1280)` for S0/S1 and `(50, 2048)` for S2) from
+    `EMBEDDINGS_DIR / "qwen_states_qwen25_vl_3b.npz"` via `load_qwen`, checking `list(z["words"]) == words`.
+  - Returns 3 layerless `Unit`s (`model="qwen25_vl_3b"`, `route="pixels"`, `readout=""`, `stage in ("S0", "S1", "S2")`).
+  - Scored in the generic loop with `pair_rows` (3 × 42 = 126 rows) and `lookalike_rows` (3 × 4 × 2 = 24 rows),
+    and draws `crosslang/heatmap_embedding_qwen25_vl_3b_pixels_{S0,S1,S2}.png`.
+- Run on Ahmet's Mac: after C11 writes `embeddings/qwen_states_qwen25_vl_3b.npz`, run
+  `.venv/bin/python -m scripts.run_crosslang_embed` and then run this file's Verification command.

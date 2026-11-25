@@ -74,3 +74,7 @@ controller, one at a time; lanes run tests and seconds-long scripts only, and ne
 - `Kenji's decisions: one PR to main when the lanes finish; Ahmet runs C11, C06 and the final assembly (C03-C05, C07 reruns, C09) in results/ahmetsukrukilic/; Kenji's folder keeps C03/C07 as his reproduction`
 - `C07: implemented 85fb9fa (look-alike columns as C03) + aa7a0ca (outputs); DONE; verify-experiment PASS; dino rows = metrics.csv dinov3_h to 4.7e-5; mean top1 all/clean/Latin: dino 0.119/0.097/0.383, bridge 0.117/0.108/0.360`
 - `C07: merged into integration; cross-check against crosslang_embeddings.csv pending C03 phase 2 merge; lane B finished (C08 blocked on owner)`
+- `C03 phase 2: implemented 9860094 on lane A (126 rows, 24 look-alike rows, 3 heatmaps on fixed raqm Part I arrays; verify-experiment PASS) and merged into integration`
+- `C09 (code): implemented eaeb9b7 on lane C (scripts/run_crosslang_compare.py, ADR-XL14 2x2 figure and strict step check) and merged into integration`
+- `C04/C05 (code): load_qwen_lm, load_qwen_stages, plot_lm_layers, qwen_lm_figures in scripts/run_crosslang_embed.py verified and committed on integration; C07 vs C03 cross-check PASS (max top1 diff 0.0, max gap diff 4.4e-8)`
+- `cleanup: lane worktrees and temporary local branches crosslang-cosine-{a,b,c} removed; ready for PR / Ahmet's Mac runs`
