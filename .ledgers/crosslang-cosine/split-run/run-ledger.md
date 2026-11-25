@@ -70,3 +70,5 @@ controller, one at a time; lanes run tests and seconds-long scripts only, and ne
 - `C11 raqm guard 9f19330 + C06 code 5c4f725 (stub dry run: 39x42 rows, 350 replies, 21 agreement rows; real run pending on Ahmet's Mac)`
 - `lanes B, C: merged into integration; 75 tests passed`
 - `ADR-XL14 appended (C09: every step required, 2x2 figure) before C09 is dispatched`
+- `C03 phase 2 + C04/C05 code: dispatched lane A; C07 phase 2: dispatched lane B; C09 code: dispatched lane C`
+- `Kenji's decisions: one PR to main when the lanes finish; Ahmet runs C11, C06 and the final assembly (C03-C05, C07 reruns, C09) in results/ahmetsukrukilic/; Kenji's folder keeps C03/C07 as his reproduction`
