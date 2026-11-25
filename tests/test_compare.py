@@ -1,7 +1,8 @@
 import numpy as np
 import pytest
 
-from src.compare import bootstrap_ci, center, correct_ranks, cross_cosine, match_gap, permutation_pvalue, similarity, topk_accuracy
+from src.compare import (bootstrap_ci, center, correct_ranks, cross_cosine, holm, match_gap, paired_difference,
+                         permutation_pvalue, similarity, topk_accuracy)
 
 
 def test_center_zero_mean():
@@ -55,6 +56,25 @@ def test_bootstrap_ci_brackets_the_share_and_shrinks_with_n():
     assert 0.12 < high - low < 0.35  # binomial: about +-0.13 for n=50
     low_big, high_big = bootstrap_ci(np.tile(hits, 10), 1000, 0)
     assert high_big - low_big < (high - low) / 2
+
+
+def test_paired_difference_on_the_same_concepts():
+    a = np.array([1] * 20 + [0] * 30, dtype=bool)
+    b = np.array([0] * 10 + [1] * 10 + [0] * 30, dtype=bool)  # 10 discordant, all in favour of a
+    r = paired_difference(a, b, 1000, 0)
+    assert r["diff"] == pytest.approx(0.2) and r["a_only"] == 10 and r["b_only"] == 0
+    assert r["ci_low"] > 0 and r["ci_low"] <= 0.2 <= r["ci_high"]
+    assert r["p"] == pytest.approx(2 * 0.5 ** 10)  # exact two-sided McNemar
+    same = paired_difference(a, a, 1000, 0)
+    assert same["diff"] == 0 and same["p"] == 1.0 and same["ci_low"] == same["ci_high"] == 0
+    with pytest.raises(ValueError):
+        paired_difference(a, b[:-1], 1000, 0)
+
+
+def test_holm_adjusts_in_order_and_stays_monotone():
+    adj = holm(np.array([0.01, 0.04, 0.03, 0.5]))
+    assert np.allclose(adj, [0.04, 0.09, 0.09, 0.5])
+    assert np.allclose(holm(np.array([0.9, 0.9])), [1.0, 1.0])  # 2 * 0.9 capped at 1, then carried
 
 
 def test_bootstrap_ci_is_seeded_and_handles_degenerate_input():

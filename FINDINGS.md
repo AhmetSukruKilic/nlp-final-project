@@ -62,7 +62,30 @@ share move with another draw of 50 concepts", not "with other candidates". Colum
 - Arabic, Japanese and Mandarin intervals all lie within 0.00–0.06: consistent with chance (0.02).
 - Overlapping intervals are not a test of a difference. For claims of the form "DINOv3-H reads Spanish
   better than CLIP" (0.42 against 0.24, intervals overlap slightly), the right test is a paired bootstrap
-  of the difference over the same concepts; not done yet.
+  of the difference over the same concepts. Done 2026-11-22, below.
+
+Paired test, DINOv3-H minus CLIP-B/16 (`scripts/run_paired.py`, `paired.csv`). Same 50 concepts, so each
+concept is a pair of hits. Interval: 95% paired bootstrap of the difference. p: exact McNemar on the
+concepts where only one model is right. Holm: adjusted over the 13 comparisons fixed in advance (7
+languages against photos, 6 against the English word image). Rows where neither model gets above 2 of 50
+(Arabic, Japanese, Mandarin) are left out of this table; all have p = 1 or near it.
+
+| comparison | DINOv3-H | CLIP | difference (95%) | only DINOv3 / only CLIP | p | Holm |
+|---|---|---|---|---|---|---|
+| English → photos | 0.70 | 0.90 | −0.20 (−0.34 to −0.04) | 3 / 13 | 0.021 | 0.21 |
+| Spanish → photos | 0.42 | 0.24 | +0.18 (+0.08 to +0.32) | 10 / 1 | 0.012 | 0.13 |
+| French → photos | 0.24 | 0.22 | +0.02 (−0.08 to +0.12) | 4 / 3 | 1.0 | 1.0 |
+| Russian → photos | 0.30 | 0.06 | +0.24 (+0.10 to +0.40) | 15 / 3 | 0.008 | 0.09 |
+| Spanish → English word | 0.44 | 0.38 | +0.06 (−0.10 to +0.22) | 9 / 6 | 0.61 | 1.0 |
+| French → English word | 0.30 | 0.36 | −0.06 (−0.20 to +0.06) | 4 / 7 | 0.55 | 1.0 |
+| Russian → English word | 0.30 | 0.08 | +0.22 (+0.08 to +0.36) | 12 / 1 | 0.003 | 0.044 |
+
+- Each test on its own: CLIP reads English better, and DINOv3-H reads Spanish and Russian better (word
+  image against photos). French is a tie.
+- After Holm over all 13, only Russian against the English word image stays under 0.05. Spanish (0.13),
+  Russian against photos (0.09) and English (0.21) do not. Wording for the slides: "DINOv3-H is ahead on
+  Spanish and Russian, CLIP on English; with 50 concepts only the Russian difference survives correction
+  for 13 comparisons".
 
 ### 1. English words land on their photos
 
@@ -241,6 +264,105 @@ passed by spelling alone, which is why the photo pairs carry the claim; the `mea
 input tokens themselves, so its early-layer scores partly reflect the inputs rather than processing;
 route agreement (shared neighbours, CKA) on 500 words is not done yet.
 
+### 8. A word on the wrong photo (SPEC V+1, conflict test)
+
+Same model. Each of the 50 photos gets the word of a different concept written on it ("hamper" on an
+accordion photo), in a white label box at the bottom (`nearest/vlm_conflict_examples.png`, kept local: it shows ImageNet photos). At every layer the
+result is ranked against the 50 photo means, with the query photo left out of its own mean. Two
+baselines use the same pairs: the photo with no text, and the photo with a random non-word of the same
+length. Chance is 0.02. `vlm_conflict.csv`, `vlm_conflict.png`, `scripts/run_conflict.py`.
+
+| last-token read-out | written concept, best layer | written, last layer | pictured, last layer |
+|---|---|---|---|
+| no text | 0.04 | 0.02 | 0.70 |
+| English non-word | 0.04 | 0.00 | 0.70 |
+| English word | **0.46** (layer 35) | **0.40** | 0.50 |
+| Mandarin non-word | 0.02 | 0.00 | 0.42 |
+| Mandarin word | **0.52** (layer 34) | **0.42** | 0.36 |
+
+Bold: permutation p ≤ 0.002 at layers 34 to 36 (0.001 is the smallest possible with 1,000 permutations).
+
+- At the position that predicts the reply, the written word competes with the picture. In the last
+  layers about half the photos land nearest the concept that is written, not the one shown. English and
+  Mandarin behave alike, unlike Part I's image-only models, where Mandarin is at chance.
+- It happens late. The written-concept share stays at or near chance up to about layer 27, then climbs
+  over the last eight layers. This is the same band where the word image meets the typed word and the
+  photo (section 7).
+- It is the meaning, not ink over the object: the non-words cover the same part of the photo and never
+  pull toward the written concept. They lower the pictured share in the middle layers, and by the last
+  layer English non-words have fully recovered (0.70, as with no text).
+- Averaged over all positions (`mean` read-out) the photo wins throughout: pictured 0.70 to 0.92, written
+  0.00 for English and at most 0.12 for Mandarin (layers 26 to 33). The image tokens are most of the
+  sequence, so the mean mostly reflects them; the written word shows up at the last token.
+- Limits: one photo per concept; one font, one label position; the Mandarin label is larger than the
+  English one (Part I sizes), which may favour it; Mandarin non-words reuse characters of other labels,
+  and one English non-word ("darn") is a real word. The written and pictured shares are rank-1 among 50,
+  so both can be low at once.
+
+### 9. What the model says against what its last layer holds (SPEC V+3)
+
+Same model, greedy replies. Each input is asked for the English word for what it shows; word images are
+also asked to read the word. A reply counts if it contains an English name of the concept (ImageNet
+synonyms; for reading, a name in any language). Set beside it: whether the same input is a rank-1
+retrieval hit at the last layer (word image or typed word against photos; the photo against the typed
+English words). `vlm_behaviour.csv`, `vlm_behaviour_summary.csv`, `vlm_behaviour.png`,
+`scripts/run_behaviour.py`.
+
+| input | reads the word | gives the English name | rank-1 hit, last layer | agreement | Fisher p |
+|---|---|---|---|---|---|
+| English word image | 1.00 | 1.00 | 0.88 | 0.88 | 1.0 |
+| English typed | | 0.86 | 0.78 | 0.80 | 0.03 |
+| Spanish word image | 1.00 | 0.44 | 0.48 | 0.80 | <0.001 |
+| Spanish typed | | 0.46 | 0.50 | 0.80 | <0.001 |
+| Russian word image | 0.96 | 0.54 | 0.50 | 0.72 | 0.004 |
+| Russian typed | | 0.62 | 0.70 | 0.72 | 0.01 |
+| Mandarin word image | 1.00 | 0.58 | 0.84 | 0.66 | 0.06 |
+| Mandarin typed | | 0.68 | 0.92 | 0.64 | 1.0 |
+| photo | | 0.40 | 0.48 | 0.64 | 0.08 |
+
+- Reading is not the bottleneck. The model reads the word back from the image in all four scripts,
+  Mandarin included (50 of 50). What fails is the step to meaning.
+- For Spanish and Russian, saying and retrieving go together: the concepts it translates are mostly the
+  ones whose word lands on its photos (agreement 0.72 to 0.80, Fisher p at most 0.011). Wrong replies
+  are often a neighbour in meaning or form: Mosquito for mosca (fly), Cuckoo for codorniz (quail), lock
+  for замок (which means both castle and lock).
+- For Mandarin the last layer holds more than the reply shows: 15 concepts are retrieved but not named.
+  Part of that is our scoring and translations: the replies include "cruise ship" for 邮轮 (which means
+  cruise ship; the class is liner), "washing basket", "wild rabbit", "dry grass", "luxury car". These
+  count as wrong under the rule fixed before the run.
+- Photos are named correctly only 0.40 of the time: one photo each, and the ImageNet class is often not
+  the main thing in it (the accordion photo is a street scene).
+- The questions changed twice during smoke tests on 3 concepts, before the full run, and SPEC records
+  why: "What is shown in this image?" made the model answer "Word" for word images, and "What does the
+  word name?" gave categories ("Insect" for ant).
+
+### 10. The results do not hang on the font (SPEC V+4)
+
+Word image → photos again, with each word drawn in 4 styles (sans, the Part I font; serif; bold;
+handwriting: Caveat for Latin and Cyrillic, Ma Shan Zheng for Mandarin) and 2 size rules (each
+language's Part I size, or one 64 px size for all). All three Part I models, and the VLM at each
+language's best Part V layer (34 to 36, last token). `rendering.csv`, `rendering.png`,
+`rendering_examples.png`, `scripts/run_rendering.py`. The sans, language-size cells reproduce Part I
+and Part V exactly.
+
+| model | English | Spanish | Russian | Mandarin |
+|---|---|---|---|---|
+| DINOv3-H | 0.66–0.70 | 0.42–0.48 | 0.22–0.32 | 0.00–0.04 |
+| CLIP-B/16 | 0.88–0.94 | 0.22–0.24 | 0.00–0.08 | 0.00–0.06 |
+| untrained ViT-B | 0.02–0.04 | 0.00–0.04 | 0.00–0.08 | 0.00–0.10 |
+| Qwen2.5-VL-3B | 0.88–0.94 | 0.36–0.52 | 0.38–0.52 | 0.82–0.90 |
+
+Lowest to highest rank-1 share over the 8 renderings (chance 0.02).
+
+- No font or size changes the story. The widest spread is 0.16 (the VLM on Spanish), about one
+  interval's half-width; most cells move by 0.06 or less.
+- Handwriting costs little: DINOv3-H still matches 0.68 of English and 0.42 to 0.48 of Spanish words
+  written in Caveat; the VLM 0.86 to 0.88 of Mandarin words in a brush-style font.
+- Mandarin stays at chance in the Part I models in every font and at 64 px as well as 96 px, so its
+  failure there is not an artefact of one font or of the larger Han size. The VLM reads it in all of them.
+- Limits: one font per style; Caveat is drawn smaller than the others at the same pixel size; the VLM
+  layer was chosen on the sans rendering, which favours sans slightly.
+
 ## What this means
 
 - An image-only model has linked the shapes of written words to the look of the objects they name.
@@ -286,4 +408,8 @@ bash scripts/setup.sh
 .venv/bin/python -m scripts.generate --words ant fly castle lemon sock volcano pig library   # about 7 GB download
 .venv/bin/python -m scripts.run_vlm --smoke   # 7.5 GB download, then under a minute
 .venv/bin/python -m scripts.run_vlm           # about 8 minutes on Apple Silicon, 15 GB of memory
+.venv/bin/python -m scripts.run_conflict      # needs run_vlm's saved states; about 2 minutes
+.venv/bin/python -m scripts.run_paired        # from ranks.csv, no model, seconds
+.venv/bin/python -m scripts.run_behaviour     # needs run_vlm and run_conflict states; about 7 minutes
+.venv/bin/python -m scripts.run_rendering     # needs run_core and run_vlm; about 12 minutes
 ```

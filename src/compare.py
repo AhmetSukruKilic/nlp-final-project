@@ -55,6 +55,33 @@ def bootstrap_ci(values: np.ndarray, n_boot: int, seed: int, level: float = 0.95
     return float(np.quantile(means, tail)), float(np.quantile(means, 1 - tail))
 
 
+def paired_difference(a: np.ndarray, b: np.ndarray, n_boot: int, seed: int, level: float = 0.95) -> dict:
+    """Two rank-1 hit vectors over the same concepts. diff = share(a) - share(b), with a percentile interval
+    from resampling concepts (both vectors together, so the pairing is kept) and the exact two-sided
+    McNemar p on the discordant concepts."""
+    from scipy.stats import binomtest
+
+    a, b = np.asarray(a, dtype=bool), np.asarray(b, dtype=bool)
+    if a.ndim != 1 or a.shape != b.shape or len(a) == 0:
+        raise ValueError(f"need two non-empty 1-D arrays of equal length, got {a.shape} and {b.shape}")
+    d = a.astype(float) - b.astype(float)
+    low, high = bootstrap_ci(d, n_boot, seed, level)
+    a_only, b_only = int((a & ~b).sum()), int((b & ~a).sum())
+    p = binomtest(a_only, a_only + b_only, 0.5).pvalue if a_only + b_only else 1.0
+    return {"diff": float(d.mean()), "ci_low": low, "ci_high": high, "a_only": a_only, "b_only": b_only,
+            "p": float(p)}
+
+
+def holm(p: np.ndarray) -> np.ndarray:
+    """Holm-Bonferroni adjusted p-values, in the input order."""
+    p = np.asarray(p, dtype=float)
+    order = np.argsort(p)
+    adj = np.maximum.accumulate((len(p) - np.arange(len(p))) * p[order])
+    out = np.empty_like(p)
+    out[order] = np.minimum(adj, 1.0)
+    return out
+
+
 def permutation_pvalue(S: np.ndarray, n_perm: int, seed: int) -> float:
     """One-sided p for match_gap: shuffle which word goes with which concept, keep S fixed."""
     rng = np.random.default_rng(seed)
