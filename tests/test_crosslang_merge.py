@@ -62,3 +62,21 @@ def test_lookalike_columns(tmp_path):
     new = pd.DataFrame([{**base, "stage": "S0", "top1_ab": 0.9}], columns=LOOKALIKE_COLUMNS)
     merged = merge_rows(path, new, LOOKALIKE_COLUMNS)
     assert list(merged.stage) == ["final", "S0"] and list(merged.top1_ab) == [0.3, 0.9]
+
+
+def test_picture_todo_draws_the_dino_directions():
+    import numpy as np
+
+    from scripts.run_crosslang_pictures import CONDS, picture_todo
+    from src.crosslang import LANGS
+
+    rng = np.random.default_rng(0)
+    E = {lang: rng.normal(size=(4, 3)) for lang in LANGS}
+    photo = rng.normal(size=(4, 3))
+    words = ["a", "b", "c", "d"]
+    todo = picture_todo((E, photo), words, CONDS, 4)
+    assert [t[0] for t in todo[::4]] == list(CONDS) and len(todo) == 4 * len(CONDS)
+    assert todo[1][:2] == ("photo", "b") and np.array_equal(todo[1][2], photo[1])
+    zh = [t for t in todo if t[0] == "zh"]
+    assert [t[1] for t in zh] == words and np.array_equal(np.stack([t[2] for t in zh]), E["zh"])
+    assert len(picture_todo((E, photo), words, ("photo", "en"), 3)) == 6

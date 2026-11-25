@@ -15,3 +15,11 @@ picture,dinov3_h,pixels,,bridge,,es,fr,look-alike,20,0.7,0.8,0.6024861335754395
 picture,dinov3_h,pixels,,bridge,,es,fr,not,30,0.16666666666666666,0.1,0.11556562781333923
 picture,dinov3_h,pixels,,bridge,,ja,zh,look-alike,11,0.09090909090909091,0.45454545454545453,0.35605642199516296
 picture,dinov3_h,pixels,,bridge,,ja,zh,not,39,0.0,0.07692307692307693,0.08812601119279861
+picture,dinov3_h,pixels,,picture,,en,es,look-alike,13,0.6923076923076923,0.7692307692307693,0.41957932710647583
+picture,dinov3_h,pixels,,picture,,en,es,not,37,0.1891891891891892,0.16216216216216217,0.09099940210580826
+picture,dinov3_h,pixels,,picture,,en,fr,look-alike,15,0.4,0.4,0.30798906087875366
+picture,dinov3_h,pixels,,picture,,en,fr,not,35,0.08571428571428572,0.08571428571428572,0.07905272394418716
+picture,dinov3_h,pixels,,picture,,es,fr,look-alike,20,0.35,0.3,0.2335449904203415
+picture,dinov3_h,pixels,,picture,,es,fr,not,30,0.06666666666666667,0.1,0.05399018153548241
+picture,dinov3_h,pixels,,picture,,ja,zh,look-alike,11,0.18181818181818182,0.09090909090909091,0.15277491509914398
+picture,dinov3_h,pixels,,picture,,ja,zh,not,39,0.0,0.02564102564102564,-0.005497386679053307

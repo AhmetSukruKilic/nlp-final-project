@@ -1,7 +1,11 @@
 # Cross-language cosine ledger — State
 
 Last updated: 2026-11-26
-Last session ended: **Qwen runs done on Ahmet's Mac (2026-11-26), outputs in `results/k3ngi-b/` by owner
+Last session ended: **C08 done on Ahmet's Mac (2026-11-26)**: 400 pictures (394 drawn, 58 min), re-encoded
+and labelled; `picture` top1 0.071 vs `bridge` 0.117 and `dino` 0.119; label agreement above chance in 6/21
+pairs (all Latin/Cyrillic); outputs in `results/k3ngi-b/core/`, PNGs and npz not committed (ADR-XL16).
+C09 can run now.
+Prior (2026-11-26): **Qwen runs done on Ahmet's Mac (2026-11-26), outputs in `results/k3ngi-b/` by owner
 decision** (`RESULTS_USER=k3ngi-b`). C04, C05, C06 done and verified. C11 run and reproduction done
 (12 min; npz sha256 `88f01951…`), still open for the team-drive upload and the merge to `main`. C09 now waits
 only for C08. Fix 9a172f4: `run_crosslang_embed`/`run_crosslang_pictures` merge into their CSVs instead of
@@ -40,6 +44,9 @@ C06, C09. Blocked on the owner (ADR-XL07/XL08): C08. Remaining after C09 runs: C
 **Next: finish C11** — put the npz on the team drive and write its path in C11's Notes, open the PR to
 `main`, tell Uffe (qwen-lora Q15 waits; its npz is under `results/k3ngi-b/embeddings/`). **C08** is
 unblocked (owner confirmed ADR-XL07/XL08 on 2026-11-26, ADR-XL15/XL16), then C09, then C10.
+
+**C08 done (2026-11-26).** Next: **C09** (`RESULTS_USER=k3ngi-b python -m scripts.run_crosslang_compare`),
+then C10. C11 leftovers (team drive, PR to `main`) still open.
 
 ## Environment
 
@@ -104,7 +111,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 | C05 | Embeddings: Qwen vision stages S0–S2 | | done | C03, C11 |
 | C06 | Text generator: Qwen next-token output and replies | | done | C01, C02 |
 | C07 | Image generator: bridge stage (no drawing) | | done | C01, C02 |
-| C08 | Image generator: draw, re-encode and label 400 pictures | | todo | C07 |
+| C08 | Image generator: draw, re-encode and label 400 pictures | | done | C07 |
 | C09 | Where agreement appears or disappears (flow) | | in_progress (code done, run waits for C08) | C03, C04, C05, C06, C08 |
 | C10 | FINDINGS and results-page section | | todo | C09 |
 | C11 | Shared Qwen embedding extraction (blocks qwen-lora Q15, Q16) | | in_progress (run done; team drive + merge to main pending) | — |
