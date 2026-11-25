@@ -1,5 +1,5 @@
 # C09 — Where agreement appears or disappears (flow)
-REPO: this · Depends: C03, C04, C05, C06, C08 · Status: todo
+REPO: this · Depends: C03, C04, C05, C06, C08 · Status: in_progress (code done, run waits for C04, C05, C06, C08)
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -48,7 +48,7 @@ statistics are fixed by ADR-XL10; this task only assembles the rows the family t
 - `results/<user>/core/crosslang_flow.png` — create
 
 ## Steps
-- [ ] Write the script: load the five CSVs, select each step's rows, aggregate per group, compute `drop`.
+- [x] Write the script: load the five CSVs, select each step's rows, aggregate per group, compute `drop`.
 - [ ] Draw the figure (dashed chance line at 0.02 for top1; chance_same markers for the categorical steps).
 - [ ] Run it; open the figure with Read; run the `verify-experiment` skill.
 - [ ] Notes: for each path and the clean group, the step with the largest drop and the values either side;
@@ -79,3 +79,18 @@ EOF
 Expected: tests pass; a table of mean rank-1 per path, step and group.
 
 ## Notes
+
+- 2026-11-25 (Kenji's session, lane C): code done, not run (it waits for C04, C05, C06, C08). ADR-XL14
+  overrides this file: every step is required (the S0-S2 deviation above is withdrawn; a missing step exits 1
+  naming the step and its task, nothing written), and the figure is the 2 x 2 grid of ADR-XL14.
+- Step names in `crosslang_flow.csv`: text `S0, S1, S2, LM_best, LM_L36, state_L36, prob, reply`; picture
+  `dino, bridge, picture, label` (`dino` is read from `crosslang_pictures.csv`; with centering it equals the
+  DINOv3-H `final` rows, and the script prints the largest difference). Groups `all, clean, latin`. The best
+  layer number is printed and shown in the figure's tick label. References are rows with `path = reference`
+  (`untrained_vitb_final`, `clip_b16_final` per group; `photo_dino`, `photo_bridge`, `photo_picture`, group
+  `all` only, 7 rows each), so every number in the figure is in the CSV. `drop` = top1 minus the previous
+  step's top1 (negative = agreement lost), empty for the first step, the reply/label steps and references.
+  For reply and label, `ci_low_mean`/`ci_high_mean` are the means of the agreement rows' `ci_low`/`ci_high`.
+- Dry run on synthetic family CSVs (real columns, stages and row counts) in `results/crosslang-dryrun/`, then
+  deleted: Verification checks passed, a direct mean matched for `bridge` (picture) and `LM_best` clean
+  (text), the figure was opened, and removing the S1 rows and the label CSV gave exit 1 with both named.
