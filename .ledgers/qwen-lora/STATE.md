@@ -3,8 +3,8 @@
 Last updated: 2026-11-25
 Last session ended: **Ledger written, no task started.** Planning session with the owner fixed every
 decision in `DECISIONS.md` (ADR-QL01 to ADR-QL12). Copies of the owner's `plan-initiative` and
-`update-initiative` skills were added to `.claude/skills/`. Starting point: `main` at `33a710e` (Part V,
-V+1, V+3, V+4 and Uffe's nearest-photo work merged), 44 tests pass with
+`update-initiative` skills were added to `.claude/skills/`. Starting point: `main` at `fb6a753` (Part V,
+V+1, V+3, V+4, Uffe's nearest-photo figures and diffusion decode merged), 51 tests pass with
 `.venv/bin/python -m pytest -q tests`. Part V base numbers for es/ru/zh/en are in
 `results/ahmetsukrukilic/core/vlm_layers.csv` and `vlm_behaviour_summary.csv`; fr, ar, ja do not exist
 yet (Q02).

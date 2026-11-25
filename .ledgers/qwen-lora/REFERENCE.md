@@ -1,8 +1,8 @@
 # Qwen LoRA fine-tune — REFERENCE (read this once, then you don't need to spelunk)
 
 Single orientation doc for any agent executing a task. Verified against the codebase as of 2026-11-25
-(`main` at `33a710e`, ledger branch `feature/qwen-lora-ledger`). If reality diverges, trust the code and
-fix this file.
+(`main` at `fb6a753`: Part V, V+1, V+3, V+4, Uffe's nearest-photo figures and diffusion decode). If reality
+diverges, trust the code and fix this file.
 
 ## What the project is
 
@@ -92,6 +92,9 @@ with 64 image tokens per 224x224 image. Part V uses slot `"."` (FILLER) and read
   labels from column `label`; 50 val photos per class, 256x256, center-cropped to 224 like `fetch_photos`.
 - `src/compare.py` — `bootstrap_ci`, `correct_ranks`, `similarity`; reuse for intervals.
 - `scripts/build_site.py` + `site/template.html` — results page; each part adds one section.
+- Not part of this initiative, do not edit: `scripts/generate.py` (diffusion pilot), `scripts/nn_decode.py`,
+  `scripts/nn_decode_figures.py`, `src/decode_eval.py` (Uffe's diffusion decode, `docs/diffusion-decode.md`),
+  `scripts/nn_examples.py`, `src/neighbours.py` (Uffe's nearest-photo figures).
 
 ## Data facts
 
