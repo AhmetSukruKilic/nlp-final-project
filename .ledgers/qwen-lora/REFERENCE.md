@@ -106,7 +106,7 @@ with 64 image tokens per 224x224 image. Part V uses slot `"."` (FILLER) and read
   `.0-5000.txt` / `.5000-6500.txt` splits; one `source target` pair per line. `en-es`, `en-ru`, `en-ar`
   are expected to exist; Q05 verifies before relying on them.
 
-## Ledger files this initiative creates
+## Code and data files this initiative creates
 
 `src/llm/` (Q04), `config/llm.yaml` (Q04), `src/ft_split.py` + `scripts/build_ft_split.py` (Q03),
 `src/ft_names.py` + `scripts/build_ft_names.py` (Q05), `src/ft_dataset.py` + `scripts/build_ft_dataset.py`
@@ -119,9 +119,11 @@ with 64 image tokens per 224x224 image. Part V uses slot `"."` (FILLER) and read
   (see how V+1 to V+4 are written). A change after seeing results is a new ADR, never a silent edit.
 - **Tests on synthetic data** with a known answer, one test file per `src/` module (`tests/test_vlm.py`,
   `tests/test_compare.py` show the style). Tests must not download models; build tiny configs instead.
-- **Data hygiene** (`.claude/skills/verify-data-hygiene/SKILL.md`): no ImageNet pixels committed (any
-  figure showing photos goes to `results/*/core/nearest/`), no `.venv`, `*.npz`, weights, `.env`, caches.
-  Results only under your own `results/<user>/`.
+- **Data hygiene**: no `.venv`, `*.npz`, weights, adapters, `.env` or caches committed; results only under
+  your own `results/<user>/`. Changed 2026-11-25 by the owner (PR #6, #7): ImageNet contact sheets in
+  `results/*/core/nearest/` and single generated images in `results/*/core/generated/` are now committed,
+  and the `verify-data-hygiene` skill was removed. Training data (`data/finetune/*.jsonl`) still references
+  parquet rows instead of copying photos.
 - **Experiments** (`.claude/skills/verify-experiment/SKILL.md`) and **write-ups**
   (`.claude/skills/verify-findings/SKILL.md`): run the matching skill before calling a task done.
 - **Shared inputs** need team agreement: `data/paper_class_names.tsv`, `data/photos/manifest.json`,
@@ -129,6 +131,8 @@ with 64 image tokens per 224x224 image. Part V uses slot `"."` (FILLER) and read
 - **Git**: feature branch per task or per cluster; merge into `main` only through a PR (README "Team
   rules"). Commit message `Q{NN}: <title>`. No AI attribution lines in commits or PRs (owner rule).
 - **Ledgers live in `.ledgers/<slug>/`** in this repo, not at the repo root as the copied
-  `plan-initiative` skill's default says.
+  `plan-initiative` skill's default says. This initiative is split (ADR-QL15): umbrella `.ledgers/qwen-lora/`
+  (PLAN, DECISIONS, REFERENCE, index STATE) and task ledgers `qwen-lora-1-gate`, `-2-data`, `-3-training`,
+  `-4-eval`.
 - **Secrets**: never print, copy or commit the LLM key. Read it only through `src/llm` (`NLP_LLM_API_KEY`).
 - Style: plain short sentences in docs; tables for numbers; no marketing words (see `FINDINGS.md`).

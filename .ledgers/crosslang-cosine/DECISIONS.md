@@ -1,0 +1,214 @@
+# Cross-language cosine ledger — Decisions (append-only ADR log)
+
+Never edit past entries. Supersede with a new dated entry referencing the one it changes. Prefix `ADR-XL`
+to avoid collision with ADR-QL (qwen-lora), ADR-VC (vlm-completion), ADR-WV (word-vectors) and ADR-ZL
+(zeroshot-layers). Referenced back into `PLAN.md`.
+
+Written by a planning agent on 2026-11-25 without interrogating the owner (the owner's brief asked for
+conservative decisions). Two entries are marked **proposed, confirm with owner**; they are listed in
+`STATE.md` "Open blockers". Every other entry is decided and goes into `SPEC.md` in C01.
+
+## ADR-XL01 — 2026-11-25 — Inference only, new files, owned scripts imported not edited
+
+**Context:** The question is diagnostic ("are same-concept outputs close across languages?"). Several
+files it needs belong to others: `src/vlm.py`, `scripts/run_vlm.py`, `scripts/run_behaviour.py` are
+edited by Qwen tasks Q02 and Q10; `scripts/generate.py` is the owner's; `scripts/nn_decode.py`,
+`scripts/nn_decode_figures.py`, `src/decode_eval.py` are Uffe's. Options: (A) add options to those
+scripts; (B) new modules that import their functions.
+
+**Decision:** (B). New code lives only in `src/crosslang.py`, `tests/test_crosslang.py`,
+`scripts/run_crosslang_embed.py`, `scripts/run_crosslang_text.py`, `scripts/run_crosslang_pictures.py`,
+`scripts/run_crosslang_compare.py`. They import `layer_rows`, `VLM` (`src/vlm.py`), `ASK`
+(`scripts/run_behaviour.py`), `bridge_data`, `fit_bridge`, `to_decoder_space`, `load_decoder`,
+`decoder_embed`, `contact_sheet` (`scripts/generate.py`), `draw_missing`, `picture_path`,
+`label_pictures` (`scripts/nn_decode.py`). Nothing is trained or fitted except calling
+`generate.fit_bridge` on the existing bridge cache, which reproduces the same ridge map the owner's and
+Uffe's runs use.
+
+**Why not (A):** file collisions with Q02/Q10 and edits to files whose owners did not ask for them.
+
+**Consequences:** if Q02 or Q10 renames `ASK` or changes `VLM.states`/`VLM.reply`/`VLM.lens`, the
+crosslang scripts break loudly at import or call; tasks name the symbols so a session can re-anchor.
+`bridge_data` downloads models when its cache is missing, so the crosslang scripts check that
+`bridge_dinov3_h.npz` exists first and refuse to run otherwise.
+
+## ADR-XL02 — 2026-11-25 — One metric for every output
+
+**Context:** The owner asked for a "cos ledger": cosine of same-meaning words across languages. Raw
+cosine alone is not comparable across spaces (Part I learned this: the constant text offset dominates).
+
+**Decision:** For every output and each of the 21 unordered pairs of `("en", "es", "fr", "ru", "ar",
+"ja", "zh")` (order as `src.config.LANG_NAMES`), both directions are scored: `src.vlm.layer_rows(E[A],
+E[B])` gives `top1, ci_low, ci_high, median_rank, gap, p` (centered, 1,000 bootstrap resamples over
+concepts with `SEED = 0`, 1,000 permutations `N_PERM_LAYER`). Added per row: `cos_same`, `cos_diff`
+(mean diagonal and mean off-diagonal of `similarity(..., centered=True)`), and `cos_same_raw`,
+`cos_diff_raw` (`centered=False`). Arrays of shape `(n, D)` are scored as `(n, 1, D)`. A layer where a
+set does not vary across concepts keeps `layer_rows`' NaN scores. Columns of every tidy CSV, in order:
+`output, model, route, readout, stage, layer, lang_a, lang_b, n, cos_same, cos_diff, cos_same_raw,
+cos_diff_raw, gap, top1, ci_low, ci_high, median_rank, p`. Heatmaps: 7×7, rows = query language A,
+columns = candidate language B, two panels: `top1` (A→B, asymmetric) and centered `gap` (symmetric);
+diagonal blank.
+
+**Why not raw cosine only:** a language offset shifts all 50×50 cosines; the gap and rank-1 cancel it.
+**Why not 10,000 permutations as Part I's `run_core`:** Qwen has 37 layers × 3 routes × 2 read-outs ×
+42 rows; 1,000 is what Part V uses. Consequence: `p` of Part I rows differs from `metrics.csv` (floor
+1/1001), while `top1`, `ci_*`, `median_rank`, `gap` match exactly (C03 checks this).
+
+**Consequences:** one scorer, `src.crosslang.pair_rows`, used by every family.
+
+## ADR-XL03 — 2026-11-25 — Controls
+
+**Context:** Same-concept words in Latin script often share letters (accordion / acordeón / accordéon);
+Japanese and Mandarin often share Han characters. A model can match them by shape alone.
+
+**Decision:** (1) Untrained ViT-B (Part I) is the letter-shape floor: any pair it matches is matched by
+form. (2) Look-alike split for pairs in the same script family: en-es, en-fr, es-fr and ja-zh. A concept
+is "look-alike" for a pair when `src.spelling.spelling_similarity(word_a, word_b) >= 0.5` (the `COGNATE`
+threshold of `scripts/run_core.py`:39; it works on Han and kana too because those characters are
+`isalpha`). On 2026-11-25 the counts are en-es 13, en-fr 15, es-fr 20, ja-zh 11 of 50. Per group:
+`n`, `top1` in each direction (rank still among all 50), `cos_same` (centered, mean over the group's
+diagonal). (3) The clean pairs are ru-en, ar-en, ja-en, zh-en: no shared letters.
+
+**Consequences:** each family writes a `*_lookalike.csv` next to its main CSV. Japanese katakana
+loanwords that sound like English (アコーディオン) are not caught by spelling; that is a stated limit.
+
+## ADR-XL04 — 2026-11-25 — Qwen embedding sources and which layers get heatmaps
+
+**Context:** Part V saved Qwen states for en/es/ru/zh only; Q02 (qwen-lora-1-gate) reruns Part V on all 7
+languages and rewrites `vlm_qwen25_vl_3b.npz`. Q15 saves vision-stage states in
+`vlm_stages_qwen25_vl_3b.npz` but its task file does not fix the key names.
+
+**Decision:** LM rows come from the Part V npz after Q02 is done: keys `{readout}__pixels_{lang}` and
+`{readout}__text_{lang}`, readouts `last` and `mean`, layers 0-36, routes `pixels` (word image A vs
+word image B), `text` (typed A vs typed B) and `pixels_text` (word image A vs typed B, the
+generalisation of Part V's `pixels_zh_text_en`). Vision stages S0, S1, S2 come from Q15's npz, word-image
+(`pixels`) arrays only; C05 reads `np.load(...).files`, maps the keys, and records the mapping in its
+Notes. Heatmaps for Qwen LM: layer 36 and the "best layer", defined now as the layer with the highest
+mean `top1` over the 42 ordered rows of route `pixels`, readout `last`; earliest layer on a tie.
+
+**Consequences:** C04 waits for Q02, C05 for Q15. The image-model part (C03) does not wait.
+
+## ADR-XL05 — 2026-11-25 — Text generator: regenerate replies in one new run
+
+**Context:** "Output of the text generator" has three readings: the next-token distribution at the
+answer position, the greedy reply, and the last hidden state that produces it. `vlm_behaviour.csv`
+holds replies to `ASK["pixels", "english"]` for en/es/ru/zh (7 after Q02), but no logits or states.
+Options: (A) reuse those replies and run only a forward pass for logits; (B) one new run that produces
+all three on the same inputs.
+
+**Decision:** (B). `scripts/run_crosslang_text.py` renders the 350 word images, uses the slot
+`ASK["pixels", "english"]` for each, calls `VLM.states` once (last-token read-out, 37 layers) and
+`VLM.reply(..., max_new_tokens=12)` once per image. Next-token logits = `VLM.lens(states["last"][:, 36])`
+(final norm then `lm_head` on the last layer's output, which is what `generate` uses for the first token).
+Outputs scored with `pair_rows`: `stage = state` (layers 0-36 of the question prompt), `stage = prob`
+(softmax of the logits) and `stage = logprob` (log-softmax), full vocabulary of 151,936. Replies:
+`normalize_reply` (lower-case, strip, drop punctuation, drop a leading "a ", "an ", "the "), agreement by
+`agreement_rows`, correctness by `src.behaviour.is_correct(reply, names_of(class_name, []))` (English
+names only, as `correct_en` in V+3). Two checks, recorded not fixed: the first greedy token equals the
+lens argmax (expected for at least 98% of the 350); replies equal `vlm_behaviour.csv` (route `pixels`,
+ask `english`) for every language that file has.
+
+**Why not (A):** it would make this family wait for Q02 and pair replies from one run with logits from
+another. **Consequences:** about 25 minutes of Qwen on the Mac; must not overlap any other Qwen job.
+
+## ADR-XL06 — 2026-11-25 — Image generator: nn_decode's pipeline and picture cache
+
+**Context:** The decode pipeline exists twice (`generate.py`, `nn_decode.py`), same bridge, decoder, seed
+and steps; `generate.py` saves JPEG (quality 90) to `generated/<model>/<cond>/`, `nn_decode.py` saves PNG
+to `generated/<model>/nn_decode/<cond>/` and reuses pictures on disk. On 2026-11-25 the owner's Mac holds
+only the 40 pilot JPEGs (8 concepts × photo, en, es, ru, zh) and no nn_decode PNGs.
+
+**Decision:** Directions exactly as `nn_decode.main`: word = DINOv3-H word embedding minus the mean of its
+language's 50 words; photo = mean photo embedding minus the bridge's photo mean `b["mx"]`. Bridge =
+`fit_bridge(**bridge_data("dinov3_h", tested, device, force=False))`. Stage `bridge` = `to_decoder_space`
+output (768-d CLIP ViT-L/14 image space, before drawing). Pictures drawn with `nn_decode.draw_missing`
+(20 steps, 512 px, `SEED`, empty prompt, noise level 0) into nn_decode's PNG cache, so they are shared
+with Uffe's runs in both directions. Stage `picture` = `generate.decoder_embed` of each PNG (the
+decoder's own CLIP ViT-L/14 image encoder; its feature extractor resizes 512 px to 224). Labels by
+`nn_decode.label_pictures` (ConvNeXt-Tiny, restricted to the 50 tested classes). The photo decodes are
+the reference: extra rows with `lang_b = "photo"` (word pictures of A against photo pictures, one
+direction) at stages `dino`, `bridge`, `picture`. The 40 pilot JPEGs are not used as data; C08 reports
+the cosine between each pilot JPEG's and the matching new PNG's re-encoding as a sanity check (expected
+above 0.9).
+
+**Why not reuse the JPEGs:** lossy, different file, and 8 of 50 concepts would come from another format;
+saving them would cost 7 minutes. **Consequences:** about 400 pictures (7 × 50 + 50) at about 11 s each.
+
+## ADR-XL07 — 2026-11-25 — Decode all 50 concepts in 7 languages (proposed, confirm with owner)
+
+**Context:** `SPEC.md` "Out of scope" says "The diffusion pictures stay an 8-concept illustration."
+`.ledgers/plans/diffusion-full-run.md` defers a 50-concept × 4-language run until Uffe's ceiling is
+known. The owner's brief for this ledger asks for 50 concepts × 7 languages through unCLIP.
+
+**Decision (proposed):** C01 amends the Out-of-scope line to allow exactly this ledger's inference-only
+decode (50 concepts × 7 languages + 50 photo means, one seed), and C08 runs it without waiting for the
+ceiling condition of the deferred plan: agreement between languages is informative even when the
+pictures are poor (all languages collapsing onto the same few pictures is itself a finding, visible in
+`cos_diff` and label agreement). The deferred plan's `generate.py` run stays deferred; it is not this.
+
+**Consequences:** until the owner confirms, C01 writes SPEC section X with the picture stage marked
+"pending owner go-ahead" and C08 is `blocked`. C07 (no drawing) is not affected.
+
+## ADR-XL08 — 2026-11-25 — What is committed (proposed, confirm with owner)
+
+**Context:** Since PR #6/#7 single generated pictures and contact sheets are committed and
+`results/*/core/generated/` is no longer gitignored. C08 writes about 400 PNGs of 512 px (roughly
+150 MB).
+
+**Decision (proposed):** Commit the CSVs, the heatmaps and flow figure, and one contact sheet
+(`crosslang_pictures_dinov3_h.jpg`, decoded pictures only, no ImageNet photo). Do not stage the single
+PNGs under `generated/dinov3_h/nn_decode/`; stage files by name, never `git add -A`. `*.npz` stay in
+`EMBEDDINGS_DIR` (gitignored).
+
+**Consequences:** the PNGs show as untracked in `git status` until the owner decides (commit them, or add
+an ignore rule in a separate change).
+
+## ADR-XL09 — 2026-11-25 — Files, names, SPEC section
+
+**Decision:** Per family one script and one tidy CSV in `CORE_DIR`: `crosslang_embeddings.csv`
+(`output = embedding`), `crosslang_text.csv` (`output = text`), `crosslang_pictures.csv`
+(`output = picture`), each with a `*_lookalike.csv`. Categorical outputs: `crosslang_replies.csv` +
+`crosslang_reply_agreement.csv`, `crosslang_picture_labels.csv` + `crosslang_label_agreement.csv`.
+Heatmaps in `CORE_DIR / "crosslang"` named `heatmap_<output>_<model>_<route>_<stage>[_L<layer>].png`.
+Arrays: `EMBEDDINGS_DIR / "crosslang_text_qwen25_vl_3b.npz"`, `crosslang_bridge_dinov3_h.npz`,
+`crosslang_pictures_dinov3_h.npz`. Column values: `model` = the repo keys (`dinov3_h`, `clip_b16`,
+`untrained_vitb`, `qwen25_vl_3b`); `stage` = `final` (Part I), `S0`/`S1`/`S2`, `LM`, `state`, `prob`,
+`logprob`, `dino`, `bridge`, `picture`; `layer` only for `LM` and `state`; `route` = `pixels`, `text`,
+`pixels_text`; `readout` = `last`, `mean`, or empty. SPEC gets a new `## X. Cross-language agreement of
+outputs` placed before `## Order and split` (after Part F if Q01 has added it).
+
+## ADR-XL10 — 2026-11-25 — The final comparison, fixed before seen
+
+**Context:** "Where does agreement appear or disappear" can be told many ways after seeing the numbers.
+
+**Decision:** Two paths with fixed steps, in this order.
+Text path (Qwen): `S0` → `S1` → `S2` → `LM` best layer (ADR-XL04 rule) → `LM` layer 36 (Part V
+template) → `state` layer 36 (question prompt) → `prob` → reply (same normalized reply).
+Picture path (DINOv3-H): `final`/`dino` → `bridge` → `picture` → ConvNeXt label (same label).
+References drawn on the same axes: untrained ViT-B and CLIP-B/16 `final`; the photo-decode rows.
+Three pair groups: all 21 pairs (42 ordered rows); clean (ru, ar, ja, zh with en; 8 ordered rows);
+Latin (en-es, en-fr, es-fr; 6 ordered rows). Per step and group: mean `top1`, mean centered `gap`,
+mean `cos_same` and `cos_diff`, and the mean of the rows' `ci_low`/`ci_high` (labelled as such: it is
+not an interval of the mean). Reply and label steps use `same` from the agreement tables, with their
+chance level, in a second panel. Route `pixels`, readout `last` wherever a choice exists.
+
+**Consequences:** C09 implements exactly this; anything else is a new ADR before the run.
+
+## ADR-XL11 — 2026-11-25 — This ledger owns the shared Qwen embedding extraction (C11)
+
+**Context:** C04 and C05 waited for qwen-lora Q02 (7-language Part V states) and Q15 (vision stages). The
+owner decided the other way round: "maybe kenji can create embeddings then pass it to uffe" / "say uffe
+should wait for kenjis". Embedding files are gitignored, so what really passes between the two ledgers is
+code plus, optionally, one npz on the team drive.
+
+**Decision:** New task C11 writes `src/qwen_states.py` (`vision_states`, `lm_states`) and
+`scripts/run_qwen_states.py`, frozen interface and npz keys as in the C11 task file, and runs it on the
+base model for all 7 languages. C04 and C05 read its npz and no longer depend on qwen-lora. qwen-lora Q15
+and Q16 import the same module (ADR-QL16 in `.ledgers/qwen-lora/DECISIONS.md`). The npz is handed over via
+the team drive with its sha256 in the committed `qwen_states_meta.json`, or regenerated with one command.
+
+**Why not let each ledger extract its own:** base and fine-tuned models must go through one code path
+(qwen-lora invariant), and two hook implementations could differ silently.
+
+**Consequences:** C11 is the first task of this ledger and blocks qwen-lora Q15 and Q16. Its interface can
+change only with a new ADR here and in qwen-lora. C11 must reproduce Part V's committed numbers.

@@ -160,3 +160,95 @@ validation, with tests.
 **Consequences:** `requests`, `pydantic`, `pyyaml`, `certifi` join `requirements.txt`. Open question for
 the owner: is the `st4011` gateway allowed for the NLP course project (the subdomain suggests another
 course)? Q04 cannot make live calls until answered.
+
+## ADR-QL13 — 2026-11-25 — Stage-by-stage diagnostic before and after training
+
+**Context:** The owner raised a debugging question the plan did not answer: when a language fails, is it
+because the model never embeds that language's word near its meaning, or because a later stage (the
+part that turns an embedding into text, or the diffusion decoder in the DINO pipeline) does not use an
+embedding that is fine? Part V measured only the language-model layers (37 states) and the text reply
+(V+3); the vision encoder and the merger were never measured. ADR-QL04 trains LoRA on the LM (run A) or on
+the ViT + merger (run B) without knowing where the gap is.
+
+**Decision:** Measure every stage of Qwen with the same score, per language (all 7):
+- S0 `visual.patch_embed` output (pixels only, a floor), S1 ViT output before the merger (width 1280,
+  mean over the image's 256 patches), S2 merger output (width 2048, mean over the image's 64 tokens),
+  S3 LM layers 0–36 (the Part V last-token states), S4 the text reply (V+3 `read` and `english`).
+- Pairs: word image in X → photo means (meaning) and word image in X → English word image of the same
+  concept (agreement across languages).
+- Score: rank-1 share, 95% bootstrap interval, centered cosine gap and permutation p, computed with
+  `src.vlm.layer_rows` (each set centered on its own mean, as in Part I and V).
+- Q15 runs it on the base model and its table is committed before any Q09 result is looked at; it is the
+  written prediction for run A vs run B. Q16 runs it on the six adapters.
+
+**Why not cosine values alone:** a raw cosine is inflated by the shared "black text on white" component
+and has no reference; rank among the 50 concepts against a permutation baseline is comparable across
+stages of different width.
+
+**Why not the DINO → bridge → unCLIP ladder here:** different model and code; it belongs with the
+diffusion plans in `.ledgers/plans/`.
+
+**Consequences:** two tasks (Q15, Q16); Q14 depends on Q16. Vision-only forward passes are cheap (no LM),
+so Q15 and Q16 run on the Mac. No existing output changes.
+
+## ADR-QL14 — 2026-11-25 — Cosine gate before training (strengthens ADR-QL13)
+
+**Context:** ADR-QL13 only required Q15's table to be committed before Q09's results were read. The owner
+asked whether the embeddings should be checked before committing to the hard part (HPC training) at all.
+Q15 costs one Q02 run plus a few minutes of vision-only passes; Q09 costs days of HPC work. Part V already
+shows es/ru weak at S3 (0.48, 0.50 vs en 0.90) and reading at ceiling at S4, but S1/S2 were never measured.
+
+**Decision:** Q15 is a gate for Q09. Q15 adds centered and raw cosine columns (`cos_match`, `cos_other`,
+`cos_match_raw`, `cos_other_raw`) next to rank-1, and records one gate verdict per trained language
+(es, ru, ar) in its `## Notes`, by this table, fixed now:
+
+| Q15 shows for the language (pair `pixels_photo`) | Verdict |
+|---|---|
+| S1 and S2 near chance (interval includes 0.02) and S3 weak | `train-B`: vision run first; run A is not expected to help |
+| S1 or S2 clearly above chance, S3 at best layer below English by more than the interval | `train-A`: LM run first |
+| S3 best layer within English's interval, only S4 `english` below | `rethink`: the representation is fine, the text output fails; Q09 does not start for this language until a new ADR |
+| Chance at every stage S0–S4 | `drop`: no training for this language; report as a limit |
+| Within English's interval at S1–S4 | `none`: no gap to close; train only as a control if at all |
+
+Q09 launches only the runs the verdicts allow: run A if any language is `train-A`, run B if any is
+`train-B`; both if the verdicts differ across languages. Data work (Q03–Q06) and the training script (Q07)
+are not gated: they are cheap and the same for every verdict.
+
+**Consequences:** Q09 depends on Q15. ADR-QL04's "both runs, 3 seeds each" holds only for runs the gate
+allows; a skipped run is reported with its verdict.
+
+## ADR-QL15 — 2026-11-25 — Split the ledger into four ordered ledgers
+
+**Context:** The owner found the single 16-task ledger too stacked and asked to separate it, with the
+blockers between parts noted.
+
+**Decision:** `.ledgers/qwen-lora/` stays as the umbrella: PLAN.md, this DECISIONS.md (the one shared ADR
+log), REFERENCE.md, an index STATE.md, the split-run plan. Tasks move, IDs unchanged, into:
+1. `.ledgers/qwen-lora-1-gate/` — Q01, Q02, Q15: SPEC, baselines, cosine gate.
+2. `.ledgers/qwen-lora-2-data/` — Q03, Q04, Q05, Q06: split, LLM client, names, dataset.
+3. `.ledgers/qwen-lora-3-training/` — Q07, Q08, Q09: script, HPC, runs.
+4. `.ledgers/qwen-lora-4-eval/` — Q10, Q11, Q12, Q13, Q16, Q14: adapters, benchmarks, comparison, write-up.
+Each has its own STATE.md (with a "Blocked by other ledgers" section), PLAN.md and EXECUTION_PROMPT.md.
+Every new ADR still goes into this file.
+
+**Why keep IDs:** other ledgers (vlm-completion, word-vectors, zeroshot-layers) already reference Q02, Q04,
+Q05, Q10, Q14 by ID; renumbering would break them silently.
+
+**Consequences:** a session works one sub-ledger. Cross-ledger dependencies are written as `Q06 (2-data)`.
+
+## ADR-QL16 — 2026-11-25 — Q15 and Q16 use the shared extraction from crosslang-cosine C11
+
+**Context:** Q15 was to write its own vision-stage hooks and read S3 from Q02's npz; crosslang-cosine C04/C05
+were to wait for Q02/Q15. The owner reversed the direction: "maybe kenji can create embeddings then pass it
+to uffe" / "say uffe should wait for kenjis". Embedding files are gitignored, so the hand-over is code via
+`main` plus an npz on the team drive (sha256 in the committed `qwen_states_meta.json`) or a regeneration.
+
+**Decision:** Extraction of Qwen embeddings at every stage (S0–S2 vision, LM layers 0–36), for all 7
+languages, is owned by `.ledgers/crosslang-cosine/` C11 (`src/qwen_states.py`, `scripts/run_qwen_states.py`,
+frozen interface; ADR-XL11 there). Q15 depends on C11, scores its npz and computes the gate; it writes no
+hook or pooling code. Q16 builds `VLM(adapter=...)` (Q10) and calls the same `vision_states` / `lm_states`.
+Q02 still runs Part V and V+3 for 7 languages (vlm_layers.csv, behaviour summary for S4).
+
+**Consequences:** The gate (Q15) waits for Kenji's C11; C11 has no dependencies and starts first. Q15 itself
+becomes a short scoring task (no Qwen job). ADR-QL13's stage definitions are unchanged; only who extracts
+changed. Older notes saying Q15 extracts S0–S2 were true when written.
