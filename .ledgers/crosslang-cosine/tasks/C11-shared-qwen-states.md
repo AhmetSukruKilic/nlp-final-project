@@ -1,5 +1,5 @@
 # C11 — Shared Qwen embedding extraction (all stages, 7 languages)
-REPO: this · Depends: — · Status: in_progress (code done, run pending on Ahmet's Mac)
+REPO: this · Depends: — · Status: in_progress (run and reproduction done; team-drive upload and merge to main pending)
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -85,9 +85,9 @@ commit, sha256 of the npz. Changing any name or shape after merge needs a new AD
       gives the same vectors as inside a batch of two (no cross-image mixing); (3) the slice check raises on
       a hand-made permutation that crosses images (negative case); (4) `lm_states` returns exactly what
       `vlm.states` returns.
-- [ ] `--smoke`, then the full run (7 languages × 50 word images, 7 × 50 typed words, 1,000 photos; LM pass
+- [x] `--smoke`, then the full run (7 languages × 50 word images, 7 × 50 typed words, 1,000 photos; LM pass
       for all, vision pass for word images and photos; about 1.5–2 h on the Mac). Run in the background.
-- [ ] Reproduction check (Verification): scoring `last__pixels_{lang}` vs `last__photo` with `layer_rows`
+- [x] Reproduction check (Verification): scoring `last__pixels_{lang}` vs `last__photo` with `layer_rows`
       gives the committed `vlm_layers.csv` `pixels_photo` / `last` rows for en, es, ru, zh.
 - [ ] Write `qwen_states_meta.json` with the sha256; put the npz on the team drive and write its path in
       `## Notes`.
@@ -198,3 +198,12 @@ What to check:
   look at that row before calling it a bug.
 - Then: commit only `results/ahmetsukrukilic/core/qwen_states_meta.json` (never the npz), put the npz on
   the team drive, write its path here, and tick the run, reproduction and meta steps.
+- 2026-11-26 — Run on Ahmet's Mac 2026-11-26, outputs under `results/k3ngi-b/` (owner decision: keep all crosslang outputs in Kenji's folder; `RESULTS_USER=k3ngi-b`). Smoke passed in 43 s (pixel_values gap 0.00e+00, S2 gap 0.00e+00, all shapes as
+  listed). Full run 692 s (12 min, not 1.5–2 h) from clean commit 9a172f4; MPS, transformers 5.23.0, raqm
+  0.11.0. Wrote `results/k3ngi-b/embeddings/qwen_states_qwen25_vl_3b.npz` (462 MB, gitignored, sha256
+  `88f01951cbed3a76b3eef46d47571f185f4a21d2a7503abbac8a1b5a1238a38b`) and `results/k3ngi-b/core/qwen_states_meta.json`
+  (committed instead of the `ahmetsukrukilic` path above, by the same owner decision).
+- Verification passed with `vlm_layers.csv` read from `results/ahmetsukrukilic/core/`:
+  `C11 ok: 56 arrays; Part V reproduced for en, es, ru, zh`. Tests: 80 passed.
+- Open: meta step's team-drive upload (path to write here), and the PR to `main` + telling Uffe. Consumers
+  on another results folder need `RESULTS_USER=k3ngi-b` or a copy of the npz in their own `embeddings/`.

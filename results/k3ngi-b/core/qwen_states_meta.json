@@ -1,0 +1,288 @@
+{
+ "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+ "key": "qwen25_vl_3b",
+ "file": "qwen_states_qwen25_vl_3b.npz",
+ "sha256": "88f01951cbed3a76b3eef46d47571f185f4a21d2a7503abbac8a1b5a1238a38b",
+ "git_commit": "9a172f45b723165c77f8fe893764f89ebb8d674e",
+ "template": "<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>{slot}<|im_end|>\n<|im_start|>assistant\n",
+ "filler": ".",
+ "image_tokens": 64,
+ "n": 50,
+ "langs": [
+  "en",
+  "es",
+  "fr",
+  "ru",
+  "ar",
+  "ja",
+  "zh"
+ ],
+ "vision_stages": [
+  "S0",
+  "S1",
+  "S2"
+ ],
+ "readouts": [
+  "last",
+  "mean"
+ ],
+ "photos_per_concept": 20,
+ "device": "mps",
+ "transformers": "5.23.0",
+ "torch": "2.15.0",
+ "raqm": "0.11.0",
+ "keys": {
+  "words": [
+   50
+  ],
+  "langs": [
+   7
+  ],
+  "S0__photo": [
+   50,
+   1280
+  ],
+  "S0__pixels_ar": [
+   50,
+   1280
+  ],
+  "S0__pixels_en": [
+   50,
+   1280
+  ],
+  "S0__pixels_es": [
+   50,
+   1280
+  ],
+  "S0__pixels_fr": [
+   50,
+   1280
+  ],
+  "S0__pixels_ja": [
+   50,
+   1280
+  ],
+  "S0__pixels_ru": [
+   50,
+   1280
+  ],
+  "S0__pixels_zh": [
+   50,
+   1280
+  ],
+  "S1__photo": [
+   50,
+   1280
+  ],
+  "S1__pixels_ar": [
+   50,
+   1280
+  ],
+  "S1__pixels_en": [
+   50,
+   1280
+  ],
+  "S1__pixels_es": [
+   50,
+   1280
+  ],
+  "S1__pixels_fr": [
+   50,
+   1280
+  ],
+  "S1__pixels_ja": [
+   50,
+   1280
+  ],
+  "S1__pixels_ru": [
+   50,
+   1280
+  ],
+  "S1__pixels_zh": [
+   50,
+   1280
+  ],
+  "S2__photo": [
+   50,
+   2048
+  ],
+  "S2__pixels_ar": [
+   50,
+   2048
+  ],
+  "S2__pixels_en": [
+   50,
+   2048
+  ],
+  "S2__pixels_es": [
+   50,
+   2048
+  ],
+  "S2__pixels_fr": [
+   50,
+   2048
+  ],
+  "S2__pixels_ja": [
+   50,
+   2048
+  ],
+  "S2__pixels_ru": [
+   50,
+   2048
+  ],
+  "S2__pixels_zh": [
+   50,
+   2048
+  ],
+  "last__photo": [
+   50,
+   37,
+   2048
+  ],
+  "last__pixels_ar": [
+   50,
+   37,
+   2048
+  ],
+  "last__pixels_en": [
+   50,
+   37,
+   2048
+  ],
+  "last__pixels_es": [
+   50,
+   37,
+   2048
+  ],
+  "last__pixels_fr": [
+   50,
+   37,
+   2048
+  ],
+  "last__pixels_ja": [
+   50,
+   37,
+   2048
+  ],
+  "last__pixels_ru": [
+   50,
+   37,
+   2048
+  ],
+  "last__pixels_zh": [
+   50,
+   37,
+   2048
+  ],
+  "last__text_ar": [
+   50,
+   37,
+   2048
+  ],
+  "last__text_en": [
+   50,
+   37,
+   2048
+  ],
+  "last__text_es": [
+   50,
+   37,
+   2048
+  ],
+  "last__text_fr": [
+   50,
+   37,
+   2048
+  ],
+  "last__text_ja": [
+   50,
+   37,
+   2048
+  ],
+  "last__text_ru": [
+   50,
+   37,
+   2048
+  ],
+  "last__text_zh": [
+   50,
+   37,
+   2048
+  ],
+  "mean__photo": [
+   50,
+   37,
+   2048
+  ],
+  "mean__pixels_ar": [
+   50,
+   37,
+   2048
+  ],
+  "mean__pixels_en": [
+   50,
+   37,
+   2048
+  ],
+  "mean__pixels_es": [
+   50,
+   37,
+   2048
+  ],
+  "mean__pixels_fr": [
+   50,
+   37,
+   2048
+  ],
+  "mean__pixels_ja": [
+   50,
+   37,
+   2048
+  ],
+  "mean__pixels_ru": [
+   50,
+   37,
+   2048
+  ],
+  "mean__pixels_zh": [
+   50,
+   37,
+   2048
+  ],
+  "mean__text_ar": [
+   50,
+   37,
+   2048
+  ],
+  "mean__text_en": [
+   50,
+   37,
+   2048
+  ],
+  "mean__text_es": [
+   50,
+   37,
+   2048
+  ],
+  "mean__text_fr": [
+   50,
+   37,
+   2048
+  ],
+  "mean__text_ja": [
+   50,
+   37,
+   2048
+  ],
+  "mean__text_ru": [
+   50,
+   37,
+   2048
+  ],
+  "mean__text_zh": [
+   50,
+   37,
+   2048
+  ]
+ }
+}
