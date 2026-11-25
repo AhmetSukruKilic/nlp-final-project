@@ -16,7 +16,7 @@ and "Last session ended" line, and the row in `.ledgers/qwen-lora/STATE.md` (umb
 
 ## Current task
 
-**Q10 — Adapter option in the evaluation scripts** (waits for 1-gate Q02 run and 3-training Q07). Q11 is done (ADR-QL18: MTVQA + MMStar). Q10 follows once 1-gate Q02 and 3-training Q07 are done. Trap: Q11 appends an ADR to the shared `.ledgers/qwen-lora/DECISIONS.md` — take the next free ADR-QL number.
+**Q10 — Adapter option in the evaluation scripts** (waits for 1-gate Q02 run and 3-training Q07). Q11 is done (ADR-QL18: MTVQA + MMStar). Q13 reads ADR-QL18 and its open items before the first benchmark run.
 
 ## Blocked by other ledgers
 
