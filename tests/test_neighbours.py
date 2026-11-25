@@ -56,3 +56,33 @@ def test_pick_concepts_prefers_english_hits_with_varied_transfer():
     assert 3 not in chosen                     # English miss is never picked
     assert 2 in chosen and (1 in chosen or 4 in chosen)   # widest and narrowest transfer both shown
     assert len(chosen) == len(set(chosen)) == 3
+
+
+def test_agreement_with_english_counts_same_concept_even_when_wrong():
+    from src.neighbours import agreement_with_english
+    truth = np.arange(4)
+    pred_en = np.array([0, 1, 3, 3])          # en right on 0, 1, 3; wrong on 2 (picked 3)
+    pred_x = np.array([0, 2, 3, 0])           # x right on 0; shares en's wrong pick on 2
+    a = agreement_with_english(pred_x, pred_en, truth)
+    assert a["same_rank1"] == 0.5             # concepts 0 and 2
+    assert a["both_right"] == 0.25            # concept 0
+    assert a["en_right_x_wrong"] == 0.5       # concepts 1 and 3
+    assert a["x_right_en_wrong"] == 0.0
+
+
+def test_topk_overlap_is_share_of_shared_photos():
+    from src.neighbours import topk_overlap
+    top_x = np.array([[1, 2, 3], [7, 8, 9]])
+    top_en = np.array([[3, 2, 5], [1, 4, 6]])
+    assert np.allclose(topk_overlap(top_x, top_en), [2 / 3, 0])
+    with pytest.raises(ValueError):
+        topk_overlap(top_x, top_en[:, :2])
+
+
+def test_chance_agreement_rises_when_picks_pile_on_one_concept():
+    from src.neighbours import agreement_with_english
+    truth = np.arange(4)
+    spread = agreement_with_english(np.array([0, 1, 2, 3]), np.array([1, 2, 3, 0]), truth)
+    piled = agreement_with_english(np.array([0, 0, 0, 0]), np.array([0, 0, 0, 1]), truth)
+    assert spread["chance_same_rank1"] == 0.25          # uniform picks over 4 concepts
+    assert piled["chance_same_rank1"] == 0.75           # 1.0 * 0.75 on concept 0

@@ -125,3 +125,47 @@ clip_b16,concept,ru,weasel,ласка,wrong,backpack,backpack;lakeside;liner;mos
 clip_b16,concept,ar,weasel,ابن عرس,wrong,badger,crib;limo;badger;ostrich;ostrich;bagel,0,6
 clip_b16,concept,ja,weasel,イタチ,wrong,lemon,lemon;lemon;lemon;spindle;robin;robin,0,6
 clip_b16,concept,zh,weasel,黄鼠狼,wrong,castle,mosque;coast;volcano;mosque;limo;robin,0,6
+untrained_vitb,language,en,dock,dock,right,dock,syringe;printer;necklace;jay;syringe;dock,1,6
+untrained_vitb,language,en,lemon,lemon,right,lemon,fly;acorn;lemon;lemon;lemon;pineapple,3,6
+untrained_vitb,language,en,coast,coast,wrong,hay,quail;necklace;lemon;robin;hare;lemon,0,6
+untrained_vitb,language,en,daisy,daisy,wrong,crib,crib;crib;crib;acorn;necklace;washer,0,6
+untrained_vitb,language,en,lakeside,lakeside,wrong,shovel,accordion;coast;coast;liner;mosque;daisy,0,6
+untrained_vitb,language,es,lemon,limón,wrong,volcano,coast;shovel;coast;liner;mosque;lakeside,0,6
+untrained_vitb,language,es,mosque,mezquita,wrong,acorn,washer;robin;acorn;pig;leopard;leopard,0,6
+untrained_vitb,language,es,scorpion,escorpión,wrong,coast,washer;lakeside;bikini;shovel;coast;robin,0,6
+untrained_vitb,language,fr,lemon,citron,wrong,crib,volcano;dock;crib;necklace;scorpion;liner,0,6
+untrained_vitb,language,fr,mosque,mosquée,wrong,castle,washer;robin;accordion;bathtub;volcano;mosque,1,6
+untrained_vitb,language,fr,scorpion,scorpion,wrong,shovel,washer;bathtub;volcano;shovel;bikini;bikini,0,6
+untrained_vitb,language,ru,pig,свинья,right,pig,library;crib;castle;crib;pig;ant,1,6
+untrained_vitb,language,ru,robin,малиновка,right,robin,hare;quail;quail;robin;hay;sock,1,6
+untrained_vitb,language,ru,shovel,лопата,right,shovel,accordion;shovel;syringe;jean;lakeside;volcano,1,6
+untrained_vitb,language,ru,accordion,аккордеон,wrong,bell,bathtub;liner;mosque;bell;washer;library,0,6
+untrained_vitb,language,ru,acorn,жёлудь,wrong,tripod,tripod;hamper;printer;liner;acorn;pig,1,6
+untrained_vitb,language,ru,backpack,рюкзак,wrong,library,crib;crib;library;burrito;burrito;pineapple,0,6
+untrained_vitb,language,ar,syringe,حقنة,right,syringe,library;liner;bikini;dock;bathtub;syringe,1,6
+untrained_vitb,language,ar,lemon,ليمون,wrong,hay,spindle;badger;tripod;volcano;hay;fly,0,6
+untrained_vitb,language,ar,liner,سفينة ركاب,wrong,necklace,knot;necklace;necklace;printer;necklace;bagel,0,6
+untrained_vitb,language,ar,robin,أبو الحناء,wrong,limo,library;bikini;castle;liner;syringe;jay,0,6
+untrained_vitb,language,ja,necklace,ネックレス,right,necklace,necklace;necklace;necklace;bagel;necklace;lemon,4,6
+untrained_vitb,language,ja,sock,靴下,right,sock,burrito;pig;crib;spindle;bagel;limo,0,6
+untrained_vitb,language,ja,coast,海岸,wrong,shovel,washer;accordion;bathtub;syringe;mosque;jean,0,6
+untrained_vitb,language,ja,daisy,デイジー,wrong,necklace,necklace;necklace;necklace;bagel;necklace;necklace,0,6
+untrained_vitb,language,ja,knot,結び目,wrong,shovel,robin;washer;hamper;liner;shovel;badger,0,6
+untrained_vitb,language,zh,crib,婴儿床,right,crib,necklace;necklace;necklace;necklace;bagel;crib,1,6
+untrained_vitb,language,zh,leopard,豹,wrong,necklace,necklace;necklace;necklace;lemon;necklace;syringe,0,6
+untrained_vitb,language,zh,mosque,清真寺,wrong,necklace,necklace;printer;necklace;knot;necklace;lemon,0,6
+untrained_vitb,language,zh,scorpion,蝎子,wrong,shovel,bikini;library;bathtub;limo;fly;bikini,0,6
+untrained_vitb,concept,en,dock,dock,right,dock,syringe;printer;necklace;jay;syringe;dock,1,6
+untrained_vitb,concept,es,dock,muelle,wrong,sock,bikini;bell;washer;knot;bikini;quail,0,6
+untrained_vitb,concept,fr,dock,quai,wrong,necklace,washer;necklace;necklace;scorpion;necklace;lemon,0,6
+untrained_vitb,concept,ru,dock,причал,wrong,crib,crib;crib;crib;library;volcano;castle,0,6
+untrained_vitb,concept,ar,dock,رصيف,wrong,ostrich,washer;robin;hamper;liner;coast;badger,0,6
+untrained_vitb,concept,ja,dock,埠頭,wrong,tripod,hay;liner;tripod;daisy;accordion;tripod,0,6
+untrained_vitb,concept,zh,dock,码头,wrong,shovel,liner;library;accordion;bikini;tripod;coast,0,6
+untrained_vitb,concept,en,lemon,lemon,right,lemon,fly;acorn;lemon;lemon;lemon;pineapple,3,6
+untrained_vitb,concept,es,lemon,limón,wrong,volcano,coast;shovel;coast;liner;mosque;lakeside,0,6
+untrained_vitb,concept,fr,lemon,citron,wrong,crib,volcano;dock;crib;necklace;scorpion;liner,0,6
+untrained_vitb,concept,ru,lemon,лимон,wrong,fly,jay;fly;ostrich;burrito;robin;hare,0,6
+untrained_vitb,concept,ar,lemon,ليمون,wrong,hay,spindle;badger;tripod;volcano;hay;fly,0,6
+untrained_vitb,concept,ja,lemon,レモン,wrong,necklace,necklace;necklace;necklace;necklace;crib;bagel,0,6
+untrained_vitb,concept,zh,lemon,柠檬,wrong,tripod,lakeside;mosque;hay;coast;burrito;bell,0,6

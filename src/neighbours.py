@@ -64,3 +64,29 @@ def pick_concepts(hits: dict[str, np.ndarray], n: int) -> list[int]:
         return [int(i) for i in ordered]
     positions = np.unique(np.round(np.linspace(0, len(ordered) - 1, n)).astype(int))
     return [int(ordered[p]) for p in positions]
+
+
+def agreement_with_english(pred_x: np.ndarray, pred_en: np.ndarray, truth: np.ndarray) -> dict[str, float]:
+    """How a language's rank-1 picks relate to English's, as shares of concepts.
+
+    same_rank1 counts shared wrong picks too: a word that fails the same way as its English version is
+    evidence the model treats the two images alike, whatever the reason (meaning or spelling).
+    chance_same_rank1 is the agreement expected if the two languages picked independently with their
+    observed frequencies; it exceeds 1/n when a model piles many words onto a few hub concepts.
+    """
+    right_x, right_en = pred_x == truth, pred_en == truth
+    n = len(truth)
+    chance = float((np.bincount(pred_x, minlength=n) / n) @ (np.bincount(pred_en, minlength=n) / n))
+    return {"same_rank1": float((pred_x == pred_en).mean()),
+            "both_right": float((right_x & right_en).mean()),
+            "en_right_x_wrong": float((right_en & ~right_x).mean()),
+            "x_right_en_wrong": float((right_x & ~right_en).mean()),
+            "chance_same_rank1": chance}
+
+
+def topk_overlap(top_x: np.ndarray, top_en: np.ndarray) -> np.ndarray:
+    """Per word, the share of its k nearest photos that are also among its English version's k nearest."""
+    if top_x.shape != top_en.shape:
+        raise ValueError(f"top-k arrays differ in shape: {top_x.shape} and {top_en.shape}")
+    k = top_x.shape[1]
+    return np.array([len(set(a) & set(b)) / k for a, b in zip(top_x.tolist(), top_en.tolist())])
