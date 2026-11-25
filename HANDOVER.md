@@ -74,6 +74,28 @@ Treat the vision model as a word-embedding model and test it with the course's t
 Order: V first (does not need E0). For A to D: E0 first (about 40 minutes of compute), then A + D1, B,
 C + D2 can go in parallel, one person each.
 
+## Idea under discussion (2026-11-25): does DINOv3 read the languages written on things?
+
+DINOv3-H hits 15 of 50 Russian words (`ranks.csv`), and five of them look like no English or
+European form: муха (fly), носок (sock), кроватка (crib), ванна (bathtub), стиральная машина (washer).
+Chance predicts under one. Spanish words that do not look like English still hit 0.30, French only
+0.09 (`spelling.csv`). Hypothesis: the model learned word–object links from text printed in its
+training photos (labels, packaging, signs), so it reads each language roughly as often as that
+language is written on the objects. That fits the paper's "from images alone" but reads its
+"word meaning" as co-occurrence, which would also explain its weak synonym score (6%).
+
+First step, decided: **nearest-photo check.** Run multilingual OCR on the photos that
+`scripts/nearest_photos.py` puts nearest each word image (needs the ImageNet photos locally). If the
+nearest photos for муха or носок contain written Russian or the word itself, that is direct evidence of a
+text shortcut. If they are clean photos of a fly or a sock, the association story weakens. Either way it
+is a slide. Spot-check OCR by hand; Cyrillic and Arabic OCR on photos is unreliable.
+
+Later, if it holds: OCR over all ImageNet train photos per concept to get a "written exposure" score per
+word and language, then logistic regression of hits on it (Part D), controlling for word length and
+spelling similarity. Caveats: DINOv3 is trained on LVD-1689M (private, Instagram), not ImageNet, so this
+is a proxy and gives correlation, not proof; n = 50 is thin, so check the Russian/French intervals first.
+Check the paper's discussion section for text-in-photos before claiming anything new.
+
 ## Open items before relying on the results
 
 - [ ] Native readers review `data/translations.tsv` (all six languages were translated by one person).
