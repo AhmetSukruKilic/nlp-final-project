@@ -40,6 +40,9 @@ p { margin: 0 } .lede { max-width: 68ch; color: var(--muted); margin-top: 8px }
 button { font: inherit; color: inherit; cursor: pointer }
 button:focus-visible, canvas:focus-visible, tr:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 
+.crossfig { display: block; width: 100%; height: auto; border-radius: 6px; background: #fff; margin-bottom: 14px }
+.crossnote { color: var(--muted); font-size: 13px; margin-top: 10px; max-width: 72ch }
+
 /* scoreboard */
 .score { overflow-x: auto }
 .score table { border-collapse: separate; border-spacing: 8px; width: 100%; min-width: 620px; margin: -8px }
@@ -208,6 +211,13 @@ table.mini { border-collapse: collapse; width: 100%; font-size: 13px }
     <div class="keys" id="lensKeys"></div>
     <div class="charts four" id="lensCharts"></div>
     <div class="tpl" id="vlmTpl"></div>
+  </section>
+
+  <section class="panel" id="crossPanel" hidden>
+    <div class="head"><h2>Same concept, seven languages</h2><p>One concept written in seven languages, followed along two generators. At each step, the 50 words of language A are ranked against the 50 words of language B (each set centered on its own mean), and a hit is the same concept at rank 1; chance is 2%. Clean pairs share no letters (Russian, Arabic, Japanese, Mandarin with English); Latin pairs are en-es, en-fr, es-fr. The last step of each path counts the concepts on which two languages give the same reply or the same classifier label, against chance from shuffles. Files: <code id="crossSrc"></code>.</p></div>
+    <img id="crossFig" class="crossfig" alt="Mean rank-1 share per step along the text path (Qwen2.5-VL-3B) and the picture path (DINOv3-H, bridge, Stable unCLIP), for all, clean and Latin pairs, with chance and the reference models">
+    <div class="split"><table class="mini" id="crossTab"></table></div>
+    <p class="crossnote">Brackets: the mean of the pairs' 95% intervals, which shows where one pair's interval lies on average; it is not an interval for the mean. One seed per drawn picture, one question prompt, translations unreviewed.</p>
   </section>
 
   <section class="panel">
@@ -431,10 +441,30 @@ function drawVlm() {
   for (const k in lt) if (V.lens[k]) lens.append(lineChart(lt[k], [{ color: "--l-en", values: V.lens[k].en }, { color: "--l-zh", values: V.lens[k].zh }], ly, lTicks));
 }
 
+const CROSS_STEPS = { S0: "S0, patch embedding", S1: "S1, vision encoder", S2: "S2, merger", LM_best: "Language model, best layer", LM_L36: "Language model, layer 36", state_L36: "Layer 36, after the question", prob: "Next-token distribution", reply: "Same reply",
+  dino: "DINOv3-H", bridge: "Bridge (what unCLIP is given)", picture: "Drawn picture, re-encoded", label: "Same ConvNeXt label", untrained_vitb_final: "Untrained ViT-B", clip_b16_final: "CLIP-B/16" };
+const CROSS_PATHS = { text: "Text path (Qwen2.5-VL-3B)", picture: "Picture path (DINOv3-H, unCLIP)", reference: "Reference" };
+function drawCross() {
+  const X = D.crosslang; if (!X) return;
+  $("crossPanel").hidden = false; $("crossSrc").textContent = X.source + "/crosslang_flow.csv"; $("crossFig").src = X.figure;
+  const groups = ["clean", "latin", "all"], gname = { clean: "Clean pairs", latin: "Latin pairs", all: "All 21 pairs" };
+  const rnd = (v, d) => (Math.round(v * 10 ** d + 1e-9) / 10 ** d).toFixed(d), f2 = v => rnd(v, 2), t = $("crossTab"), h = el("tr");
+  ["Path", "Step"].concat(groups.map(g => gname[g])).forEach(x => h.append(el("th", "", x)));
+  const th = el("thead"); th.append(h); const tb = el("tbody");
+  for (const p of Object.keys(CROSS_PATHS)) {
+    const steps = [...new Set(X.rows.filter(r => r.path === p).sort((a, b) => a.order - b.order).map(r => r.step))];
+    for (const s of steps) { if (!CROSS_STEPS[s]) continue; const tr = el("tr");
+      tr.append(el("td", "", CROSS_PATHS[p]), el("td", "", CROSS_STEPS[s]));
+      for (const g of groups) { const r = X.rows.find(x => x.path === p && x.step === s && x.group === g);
+        tr.append(el("td", "num", !r ? "" : r.top1 != null ? f2(r.top1) + " [" + f2(r.ci_low_mean) + "\u2013" + f2(r.ci_high_mean) + "]" : f2(r.same) + " (chance " + rnd(r.chance_same, 3) + ")")); }
+      tr.style.cursor = "default"; tb.append(tr); } }
+  t.append(th, tb);
+}
+
 function render() { drawScore(); drawGrid(); drawInspector(); drawTable(); }
 $("concept").onchange = e => { state.sel = +e.target.value; render(); };
 new ResizeObserver(() => drawGrid()).observe(cv.parentElement);
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
 new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-drawStatic(); drawGenerated(); drawVlm(); render();
+drawStatic(); drawGenerated(); drawVlm(); drawCross(); render();
 </script>

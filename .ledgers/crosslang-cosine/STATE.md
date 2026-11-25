@@ -1,7 +1,10 @@
 # Cross-language cosine ledger — State
 
 Last updated: 2026-11-26
-Last session ended: **C08 done on Ahmet's Mac (2026-11-26)**: 400 pictures (394 drawn, 58 min), re-encoded
+Last session ended: **C10 done (2026-11-26)**: FINDINGS section 11 and the results-page panel
+"Same concept, seven languages"; verify-findings PASS. All of C01-C10 done; C11 waits for the team-drive
+upload and the merge to `main` (PR opened from `crosslang-cosine`).
+Prior: **C08 done on Ahmet's Mac (2026-11-26)**: 400 pictures (394 drawn, 58 min), re-encoded
 and labelled; `picture` top1 0.071 vs `bridge` 0.117 and `dino` 0.119; label agreement above chance in 6/21
 pairs (all Latin/Cyrillic); outputs in `results/k3ngi-b/core/`, PNGs and npz not committed (ADR-XL16).
 C09 done right after (flow: text agreement rises S0 0.03 → state L36 0.66 clean, picture path
@@ -46,7 +49,7 @@ C06, C09. Blocked on the owner (ADR-XL07/XL08): C08. Remaining after C09 runs: C
 `main`, tell Uffe (qwen-lora Q15 waits; its npz is under `results/k3ngi-b/embeddings/`). **C08** is
 unblocked (owner confirmed ADR-XL07/XL08 on 2026-11-26, ADR-XL15/XL16), then C09, then C10.
 
-**C08, C09 done (2026-11-26).** Next: **C10** (FINDINGS + site; shared files, serial with other ledgers). C11 leftovers (team drive, PR to `main`) still open.
+**C08, C09, C10 done (2026-11-26).** Next: finish **C11** only. C11 leftovers (team drive, PR to `main`) still open.
 
 ## Environment
 
@@ -113,7 +116,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 | C07 | Image generator: bridge stage (no drawing) | | done | C01, C02 |
 | C08 | Image generator: draw, re-encode and label 400 pictures | | done | C07 |
 | C09 | Where agreement appears or disappears (flow) | | done | C03, C04, C05, C06, C08 |
-| C10 | FINDINGS and results-page section | | todo | C09 |
+| C10 | FINDINGS and results-page section | | done | C09 |
 | C11 | Shared Qwen embedding extraction (blocks qwen-lora Q15, Q16) | | in_progress (run done; team drive + merge to main pending) | — |
 
 ## Critical path

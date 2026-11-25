@@ -363,6 +363,88 @@ Lowest to highest rank-1 share over the 8 renderings (chance 0.02).
 - Limits: one font per style; Caveat is drawn smaller than the others at the same pixel size; the VLM
   layer was chosen on the sans rendering, which favours sans slightly.
 
+### 11. Same concept, seven languages: where the outputs agree (SPEC X)
+
+The question, in the owner's words: "we are not sure whether different languages embeded similar or
+generator (eg embedding->text or embeding->image difusion model) actually understand different
+embeddings". So: take one concept written in seven languages and ask, step by step along two generators,
+whether the seven versions stay together.
+
+- Method (SPEC X, ledger `.ledgers/crosslang-cosine/`): the 50 Part I concepts, one word image per
+  language, 21 language pairs scored both ways (42 rows). Each language's set is centered on its own mean;
+  word i of language A is ranked among the 50 words of language B; a hit is the same concept at rank 1
+  (chance 0.02). For the reply and the label: the share of concepts on which two languages give the same
+  output, against `chance_same` from 1,000 shuffles.
+- Text path: Qwen2.5-VL-3B, vision stages S0 to S2, language model, then the next-token distribution
+  and the greedy reply to "What is the English word for what is written in this image?".
+- Picture path: DINOv3-H, the ridge bridge into CLIP ViT-L/14 space, Stable unCLIP draws one picture
+  (one seed), the picture is re-encoded by the decoder's own CLIP, and ConvNeXt-Tiny labels it among the 50.
+- Groups: clean = Russian, Arabic, Japanese, Mandarin each with English (no shared letters, 8 rows);
+  Latin = en-es, en-fr, es-fr (6 rows). Run 2026-11-25/26; files in `results/k3ngi-b/core/`:
+  `crosslang_flow.csv` and `crosslang_flow.png` (every number below), and the family CSVs
+  `crosslang_embeddings.csv`, `crosslang_text.csv`, `crosslang_pictures.csv`, `crosslang_*_agreement.csv`,
+  `crosslang_*_lookalike.csv`.
+
+Mean rank-1 share per step (in brackets: the mean of the rows' 95% intervals, which shows where one
+pair's interval lies on average; it is not an interval for the mean):
+
+| path | step | clean | Latin |
+|---|---|---|---|
+| text | S0, patch embedding | 0.03 [0.00–0.08] | 0.15 [0.06–0.26] |
+| text | S1, vision encoder | 0.11 [0.04–0.20] | 0.23 [0.13–0.35] |
+| text | S2, merger (what the language model receives) | 0.26 [0.15–0.37] | 0.38 [0.24–0.52] |
+| text | language model, best layer (35), Part V template | 0.52 [0.39–0.64] | 0.53 [0.39–0.67] |
+| text | language model, layer 36, Part V template | 0.52 [0.40–0.64] | 0.53 [0.38–0.66] |
+| text | layer 36, after the question | 0.66 [0.55–0.77] | 0.71 [0.58–0.82] |
+| text | next-token distribution | 0.54 [0.41–0.66] | 0.59 [0.45–0.72] |
+| picture | DINOv3-H (Part I) | 0.10 [0.05–0.16] | 0.38 [0.25–0.51] |
+| picture | bridge (the vector unCLIP is given) | 0.11 [0.05–0.19] | 0.36 [0.23–0.49] |
+| picture | drawn picture, re-encoded | 0.07 [0.03–0.13] | 0.23 [0.12–0.34] |
+| reference | untrained ViT-B (letter shapes only) | 0.02 [0.00–0.05] | 0.16 [0.07–0.27] |
+| reference | CLIP-B/16 | 0.05 [0.01–0.12] | 0.41 [0.27–0.55] |
+
+Last step, same output (share of the 50 concepts; chance from shuffles):
+
+| path | output | clean | Latin | all 21 pairs |
+|---|---|---|---|---|
+| text | same normalized reply | 0.33 (chance 0.007) | 0.38 (chance 0.008) | 0.26 (chance 0.005) |
+| picture | same ConvNeXt label | 0.05 (chance 0.034) | 0.17 (chance 0.034) | 0.07 (chance 0.033) |
+
+- The text path builds agreement. For the clean pairs it starts at chance at the patch embedding (0.03),
+  rises through the vision encoder and the merger, and is at 0.52 inside the language model. The step
+  with the largest gain is merger to language model (+0.26). The reply agrees far above chance in all
+  21 pairs (p = 0.001 each, the floor of 1,000 shuffles), clean pairs included: en-zh 0.42, en-ja 0.36,
+  en-ru 0.40, en-ar 0.14 (`crosslang_reply_agreement.csv`).
+- From layer 36 after the question (0.66) to the next-token distribution (0.54), the clean group's mean
+  falls by 0.125, the largest fall on the text path; the average pair intervals overlap, so this fall is
+  not established. The two layer-36 rows also use different prompts (Part V template against the question).
+- The picture path never builds cross-script agreement. DINOv3-H is already close to the untrained floor
+  for the clean pairs (0.10 against 0.02; the average pair intervals touch at 0.05), the bridge keeps what there is (0.11), and the drawn pictures are
+  at 0.07. The picture's mean is lower than the bridge's in both groups (clean 0.11 to 0.07, Latin 0.36
+  to 0.23), but with intervals this wide one cannot say the drawing step loses agreement. Labels agree
+  above chance only within en/es/fr/ru (6 of 21 pairs with p < 0.05; for the clean pairs only en-ru, 0.14
+  against chance 0.024, p = 0.002).
+- Most of the picture path's Latin agreement is spelling. Look-alike split (spelling similarity at least
+  0.5; `crosslang_pictures_lookalike.csv`, `crosslang_embeddings_lookalike.csv`): for en-fr, DINOv3-H
+  matches 0.73 of the 15 look-alike words (both directions) and 0.09 and 0.11 of the other 35; the drawn
+  pictures 0.40 and 0.09 (both directions). The untrained ViT-B matches 0.53 and 0.73 of the en-fr
+  look-alikes too, and 0.06 and 0.03 of the others. Qwen at layer 35 matches 0.49 and 0.43 (both
+  directions) of the 35 en-fr words that do not look alike, and 0.46 and 0.51 of the 39 ja-zh words that
+  do not share characters.
+- The drawn pictures of Arabic, Japanese and Mandarin words are mostly grey grids and textures, not
+  objects (contact sheet `crosslang_pictures_dinov3_h.jpg`). ConvNeXt names the right class for 0.04,
+  0.02 and 0.02 of them, against 0.40 for English and 0.78 for the photo means
+  (`crosslang_picture_labels.csv`), and each of the three uses only 21 of the 50 labels.
+- Answer to the question: the text generator brings the seven versions of a concept together, scripts
+  with no shared letters included: inside the language model about half the clean-pair words find their
+  translation at rank 1 (0.52), and a third of the replies are identical (0.33). Agreement grows through
+  the vision tower and most of it appears in the step from the merger to the language model (0.26 to
+  0.52; the average pair intervals do not overlap). The picture generator only gets what DINOv3-H gives it, which
+  across scripts is little more than letter shape; it does not invent agreement the encoder lacks.
+- Limits: one seed per picture; one question prompt; translations made by one person and not reviewed;
+  Japanese katakana loanwords that sound like English (アコーディオン) are not caught by the spelling
+  split; 50 concepts per pair and 8 or 6 rows per group.
+
 ## What this means
 
 - An image-only model has linked the shapes of written words to the look of the objects they name.
@@ -387,6 +469,8 @@ Lowest to highest rank-1 share over the 8 renderings (chance 0.02).
   and long words are rendered smaller to fit. Some class names are culturally specific (burrito, bagel).
   Japanese and Mandarin share several words written identically (火山, 海岸, 注射器).
 - 50 concepts per cell: one word is 2 points, and the split tables rest on 13 to 37 words.
+- Not a significance test between the steps of section 11: its brackets are means of per-pair
+  intervals, not intervals for the step means, and each picture is drawn with one seed.
 
 ## Next
 
@@ -412,4 +496,10 @@ bash scripts/setup.sh
 .venv/bin/python -m scripts.run_paired        # from ranks.csv, no model, seconds
 .venv/bin/python -m scripts.run_behaviour     # needs run_vlm and run_conflict states; about 7 minutes
 .venv/bin/python -m scripts.run_rendering     # needs run_core and run_vlm; about 12 minutes
+.venv/bin/python -m scripts.run_qwen_states   # section 11: Qwen states, 7 languages; about 12 minutes
+.venv/bin/python -m scripts.run_crosslang_embed            # seconds, from saved arrays
+.venv/bin/python -m scripts.run_crosslang_text             # about 40 minutes of Qwen
+.venv/bin/python -m scripts.run_crosslang_pictures --stage bridge
+.venv/bin/python -m scripts.run_crosslang_pictures --stage picture   # about 1 hour of unCLIP
+.venv/bin/python -m scripts.run_crosslang_compare          # seconds
 ```

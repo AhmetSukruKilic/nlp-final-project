@@ -60,12 +60,30 @@ def vlm() -> dict | None:
     return {"meta": meta, "layers": layers, "ci": ci, "lens": panels}
 
 
+def crosslang() -> dict | None:
+    """SPEC X flow from scripts/run_crosslang_compare.py: the figure and the per-step table.
+
+    Read from this user's results if they hold crosslang_flow.csv, else from the first other results/<user>/
+    that does (the crosslang runs were made under one user, results/k3ngi-b/); the folder is shown on the page.
+    """
+    core = next((d for d in [CORE_DIR, *sorted((ROOT / "results").glob("*/core"))]
+                 if (d / "crosslang_flow.csv").exists() and (d / "crosslang_flow.png").exists()), None)
+    if core is None:
+        return None
+    df = pd.read_csv(core / "crosslang_flow.csv")
+    cols = ["path", "step", "order", "group", "top1", "ci_low_mean", "ci_high_mean", "same", "chance_same"]
+    rows = json.loads(df[cols].to_json(orient="records", double_precision=15))
+    fig = "data:image/png;base64," + base64.b64encode((core / "crosslang_flow.png").read_bytes()).decode()
+    return {"source": str(core.relative_to(ROOT)), "rows": rows, "figure": fig}
+
+
 def main() -> None:
     data = json.loads((CORE_DIR / "site_data.json").read_text())
     seeds = CORE_DIR / "seed_check.csv"
     data["seeds"] = json.loads(pd.read_csv(seeds)[["model", "seed", "top1"]].to_json(orient="records")) if seeds.exists() else []
     data["generated"] = generated()
     data["vlm"] = vlm()
+    data["crosslang"] = crosslang()
     template = (ROOT / "site" / "template.html").read_text()
     if template.count("/*DATA*/") != 1:
         raise ValueError("site/template.html must contain the /*DATA*/ marker exactly once")
