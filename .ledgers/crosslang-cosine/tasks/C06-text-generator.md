@@ -1,5 +1,5 @@
 # C06 — Text generator: Qwen next-token output and replies
-REPO: this · Depends: C01, C02 · Status: in_progress (code done, run pending on Ahmet's Mac)
+REPO: this · Depends: C01, C02 · Status: done
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -65,13 +65,13 @@ text `ASK["pixels", "english"]`, greedy decoding with at most 12 new tokens.
 
 ## Steps
 - [x] Write the script; `--smoke` first (loads Qwen, 21 images; check the printed first-token checks).
-      (Script written and dry-run with a stub; `--smoke` not run yet, see "Run on Ahmet's Mac".)
-- [ ] Full run in the background; note the wall time (estimate 15-25 minutes: load, one states pass, 350 replies).
-- [ ] Rows: `state` layers 0-36 (route pixels, readout last), `prob`, `logprob`; look-alike rows; replies
+      (Script written and dry-run with a stub; `--smoke` run 2026-11-26: 21 of 21 first-token checks, 34 s.)
+- [x] Full run in the background; note the wall time (estimate 15-25 minutes: load, one states pass, 350 replies).
+- [x] Rows: `state` layers 0-36 (route pixels, readout last), `prob`, `logprob`; look-alike rows; replies
       and agreement tables; three heatmaps.
-- [ ] Open the heatmaps with Read; open `crosslang_replies.csv` and read 20 replies across languages.
-- [ ] Run the `verify-experiment` skill.
-- [ ] Notes: run time; check results; per group mean top1 for `prob` and `state` L36; reply agreement
+- [x] Open the heatmaps with Read; open `crosslang_replies.csv` and read 20 replies across languages.
+- [x] Run the `verify-experiment` skill.
+- [x] Notes: run time; check results; per group mean top1 for `prob` and `state` L36; reply agreement
       for the clean pairs vs chance; which languages reply in their own language instead of English.
 
 ## Definition of done
@@ -163,3 +163,19 @@ What to check:
 - Verification passes. Then tick the remaining steps: open the three heatmaps with Read, read 20 replies
   across languages, run `verify-experiment`, and write the Notes asked for in the last step. Commit the
   CSVs and heatmaps; never the npz.
+- 2026-11-26 — Run on Ahmet's Mac 2026-11-26, outputs under `results/k3ngi-b/` (owner decision: keep all crosslang outputs in Kenji's folder; `RESULTS_USER=k3ngi-b`). Full run 2,281 s (38 min; estimate was 15–25). 1,638 rows, 350 replies, 21
+  agreement rows. Verification passed with `vlm_behaviour.csv` read from `results/ahmetsukrukilic/core/`.
+- Checks: first token 350 of 350 replies start with the lens argmax. Replies equal to `vlm_behaviour.csv`
+  (route pixels, ask english): 200 of 200 (en, es, ru, zh). The script printed "reply check skipped"
+  because that file is not in Kenji's folder; the check was rerun by hand against Ahmet's file with
+  `behaviour_check` + `print_checks`. Empty normalized replies: 0.
+- Mean top1 (all / clean / Latin): state L36 0.610 / 0.662 / 0.707; prob 0.444 / 0.537 / 0.587; logprob
+  0.387 / 0.410 / 0.483 (chance 0.02).
+- Reply agreement, clean pairs (same vs chance_same): en–ru 0.40 vs 0.008, en–ar 0.14 vs 0.003, en–ja 0.36
+  vs 0.007, en–zh 0.42 vs 0.008 (mean 0.33). All 21 pairs p ≈ 0.001; lowest with ar (0.12–0.16).
+- Own-language replies (reply = the shown word): en 1.0, es 0.36, fr 0.48; ru, ar, ja, zh 0. The model
+  answers in English for non-Latin scripts and often echoes the word for es/fr (e.g. fr necklace → "collier").
+  Correct in English: en 1.0, zh 0.58, ru 0.54, es 0.44, ja 0.44, fr 0.42, ar 0.20.
+- 21 replies read: plausible translations or near misses (es hormiga → "Hornet", zh 野兔 → "Wild rabbit",
+  ar ابن عرس → "son-in-law", a literal reading of the Arabic word for weasel).
+- Heatmaps opened (`prob`, `logprob`, `state_L36`); `verify-experiment` PASS.
