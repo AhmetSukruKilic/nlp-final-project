@@ -14,9 +14,10 @@ scripts.run_qwen_states, C11; or the team-drive copy, sha256 in results/<user>/c
 partI is required: a missing npz stops the run. The Qwen sources are skipped when their npz is missing,
 unless named in --sources.
 
-Writes results/<user>/core/: crosslang_embeddings.csv, crosslang_embeddings_lookalike.csv (rewritten from
-the sources run), crosslang/heatmap_embedding_<model>_<route>_<stage>[_L<layer>].png (one per output
-without layers; for qwen_lm the three routes, read-out last, at layer 36 and at the best layer, ADR-XL04),
+Writes results/<user>/core/: crosslang_embeddings.csv, crosslang_embeddings_lookalike.csv (the outputs
+scored in this run replace their old rows; rows of sources not run are kept, see merge_rows),
+crosslang/heatmap_embedding_<model>_<route>_<stage>[_L<layer>].png (one per output without layers;
+for qwen_lm the three routes, read-out last, at layer 36 and at the best layer, ADR-XL04),
 crosslang/qwen_lm_layers.png. All of it is committed; only the npz it reads (results/<user>/embeddings/)
 is gitignored.
 """
@@ -195,6 +196,32 @@ SOURCES = {"partI": load_part_i, "qwen_lm": load_qwen_lm, "qwen_stages": load_qw
 FIGURES = {"qwen_lm": qwen_lm_figures}
 
 
+def merge_rows(path, new: pd.DataFrame, columns) -> pd.DataFrame:
+    """The rows of new plus the rows already in path whose output (TAGS) new does not score, so a run that
+    scores only some sources or stages (--sources, a skipped Qwen npz, a missing picture npz) does not
+    delete the rows of the others. A rescored output keeps its place in the file; new outputs go last."""
+    if not path.exists():
+        return new.reset_index(drop=True)
+    old = pd.read_csv(path, dtype={c: str for c in (*TAGS, "lang_a", "lang_b", "group") if c in columns})
+    if list(old.columns) != list(columns):
+        raise ValueError(f"{path} has columns {list(old.columns)}, expected {list(columns)}; move it away to rebuild")
+    old[list(TAGS)] = old[list(TAGS)].fillna("")
+    old["layer"] = old["layer"].astype("Int64")
+
+    def keys(d: pd.DataFrame) -> list[tuple]:
+        return list(zip(*(d[c] for c in TAGS)))
+
+    scored = set(keys(new))
+    kept = old[[k not in scored for k in keys(old)]]
+    # an empty frame in concat turns every column to object (and 0.5 would be written as 0.5, not 0.50000000)
+    merged = pd.concat([d for d in (kept, new) if len(d)] or [new], ignore_index=True)
+    order: dict[tuple, int] = {}
+    for k in keys(old) + keys(new):
+        order.setdefault(k, len(order))
+    rank = np.array([order[k] for k in keys(merged)])
+    return merged.iloc[np.argsort(rank, kind="stable")].reset_index(drop=True)
+
+
 def score(unit: Unit) -> list[dict]:
     rows = pair_rows(unit.E) if unit.E is not None else pair_rows_cross(unit.Q, unit.C)
     return [{**unit.tags(), **r} for r in rows]
@@ -243,6 +270,9 @@ def main() -> None:
     df["layer"] = df["layer"].astype("Int64")  # 36, not 36.0; empty where there are no layers
     lk = pd.DataFrame(look, columns=LOOKALIKE_COLUMNS)
     lk["layer"] = lk["layer"].astype("Int64")
+    scored = len(df)
+    df = merge_rows(CORE_DIR / "crosslang_embeddings.csv", df, COLUMNS)
+    lk = merge_rows(CORE_DIR / "crosslang_embeddings_lookalike.csv", lk, LOOKALIKE_COLUMNS)
     # 8 decimals: cos_same - cos_diff == gap holds to 1e-8 in the file
     df.to_csv(CORE_DIR / "crosslang_embeddings.csv", index=False, float_format="%.8f")
     lk.to_csv(CORE_DIR / "crosslang_embeddings_lookalike.csv", index=False, float_format="%.8f")
@@ -250,7 +280,8 @@ def main() -> None:
         if name in FIGURES:
             FIGURES[name](df, out_dir)
     print(group_means(df[df.layer.isna()]).to_string())
-    print(f"sources {', '.join(used)}: {len(df)} rows, {len(look)} look-alike rows -> {CORE_DIR} "
+    print(f"sources {', '.join(used)}: {scored} rows scored, {len(df) - scored} kept from other sources; "
+          f"{len(lk)} look-alike rows -> {CORE_DIR} "
           f"({time.time() - t0:.0f} s)")
 
 

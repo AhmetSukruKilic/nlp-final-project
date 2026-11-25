@@ -12,10 +12,12 @@ Pipeline exactly as scripts/nn_decode.py (ADR-XL06); scoring only through src.cr
     picture  (C08, pending the owner's go-ahead, ADR-XL07) the decoder's re-encoding of each drawn picture.
 
 Every stage gives 42 ordered language-pair rows plus 7 rows `lang_b = photo` (each language's words
-against the photo directions, one direction). Each run rewrites the CSVs and heatmaps from every stage
-whose input exists. Needs results/<user>/embeddings/core_dinov3_h.npz (python -m scripts.run_core) and
-the bridge cache results/<user>/embeddings/bridge_dinov3_h.npz; without the cache it stops, because
-generate.bridge_data would download the decoder and ImageNet photos to rebuild it. Loads no model.
+against the photo directions, one direction). Each run rescores every stage whose input exists; the
+CSVs keep the rows of stages not scored in this run (run_crosslang_embed.merge_rows), so a run without
+C08's picture npz does not delete the picture rows. Needs results/<user>/embeddings/core_dinov3_h.npz
+(python -m scripts.run_core) and the bridge cache results/<user>/embeddings/bridge_dinov3_h.npz; without
+the cache it stops, because generate.bridge_data would download the decoder and ImageNet photos to
+rebuild it. Loads no model.
 
 Writes results/<user>/core/crosslang_pictures.csv (columns src.crosslang.COLUMNS),
 crosslang_pictures_lookalike.csv (en-es, en-fr, es-fr, ja-zh split by spelling, ADR-XL03; the columns
@@ -36,7 +38,7 @@ import pandas as pd
 
 from scripts.generate import bridge_data, fit_bridge, to_decoder_space
 from scripts.nn_decode import load_core
-from scripts.run_crosslang_embed import LOOKALIKE_COLUMNS
+from scripts.run_crosslang_embed import LOOKALIKE_COLUMNS, merge_rows
 from src.concepts import load_translations
 from src.config import CORE_DIR, EMBEDDINGS_DIR, PHOTO_MANIFEST
 from src.crosslang import CLEAN_PAIRS, COLUMNS, LANGS, LOOKALIKE_PAIRS, lookalike_rows, pair_rows, plot_heatmap
@@ -145,16 +147,18 @@ def main() -> None:
         print(f"wrote {BRIDGE_NPZ}", flush=True)
     # C08: --stage picture draws and re-encodes, and a picture source adds stages["picture"] when its npz exists.
 
-    df, like = score(stages, language_words(words))
+    new, like = score(stages, language_words(words))
     CORE_DIR.mkdir(parents=True, exist_ok=True)
+    df = merge_rows(CSV, new, COLUMNS)
+    like = merge_rows(LOOKALIKE_CSV, like, LOOKALIKE_COLUMNS)
     df.to_csv(CSV, index=False)
     like.to_csv(LOOKALIKE_CSV, index=False)
-    for stage, g in df.groupby("stage", sort=False):
+    for stage, g in new.groupby("stage", sort=False):
         out = HEATMAP_DIR / f"heatmap_{OUTPUT}_{MODEL}_{ROUTE}_{stage}.png"
         plot_heatmap(g, f"Picture path, DINOv3-H, stage {stage}: {STAGE_TEXT[stage]}", out)
     summary(df)
     print(f"wrote {CSV.name} ({len(df)} rows), {LOOKALIKE_CSV.name} ({len(like)} rows), "
-          f"{df.stage.nunique()} heatmaps in {HEATMAP_DIR}", flush=True)
+          f"{new.stage.nunique()} heatmaps in {HEATMAP_DIR}", flush=True)
 
 
 if __name__ == "__main__":
