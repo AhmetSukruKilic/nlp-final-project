@@ -33,6 +33,8 @@ test in this repo.
 - Live calls need only the key in `.env`; gateway access is settled (ADR-QL17).
 
 ## Context (anchors)
+- `.ledgers/qwen-lora-2-data/reference/llm-gateway.md` — gateway endpoints with curl and Python examples
+  (`GET /models`, `POST /chat/completions`), request and response shape, models and prices, retries.
 - Source (read only): `.ledgers/qwen-lora-2-data/reference/satir-llm/` — verbatim copy of the owner's SatIR
   client, in this repo (ADR-QL17); paths below are relative to it. Its `README.md` lists the files.
   - `src/satir/llm/__init__.py` (31 lines), `client.py` (496), `cache.py` (126), `cost.py` (175).

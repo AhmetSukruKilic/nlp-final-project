@@ -16,4 +16,5 @@ to the SatIR repo. **Not product code:** nothing imports it, and the test files 
 
 Dependencies: `requests`, `certifi`, `pydantic>=2`, `pyyaml`. Q04 copies these into `src/llm/`,
 renames `satir.llm` → `src.llm` and `SATIR_LLM_` → `NLP_LLM_`, and sets `budget_hkd: 50` (ADR-QL12).
+Endpoint examples without the client (curl, Python, request/response shape): `../llm-gateway.md`.
 No key is in this folder; each person puts their own `NLP_LLM_API_KEY` in `.env`.
