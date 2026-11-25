@@ -21,28 +21,28 @@ MUSE misses. Q05 owns the actual translation calls.
 | A call that would push spend past 50 HKD | — | Refused before sending (`BudgetExceeded`) |
 | `git status` after the owner creates `.env` | `.env` would show as untracked and could be committed | `.env` and `cache/` are ignored |
 
-**Unchanged on purpose:** the SatIR repo (read only, nothing edited there); every existing module and
+**Unchanged on purpose:** the reference copy in `.ledgers/qwen-lora-2-data/reference/satir-llm/` (read only); every existing module and
 test in this repo.
 
 ## Security boundaries
-- **Never read, print, copy or commit the key.** Do not `cat` either `.env`. The owner sets
-  `NLP_LLM_API_KEY` themselves. To check the key is present, use only
+- **Never read, print, copy or commit the key.** Do not `cat` any `.env`. The person running this ledger
+  (Uffe) sets his own `NLP_LLM_API_KEY` in `.env` himself (ADR-QL17). To check the key is present, use only
   `.venv/bin/python -c "from src.llm.client import read_api_key; read_api_key(); print('key present')"`.
 - Add `.env` and `cache/` to `.gitignore` **before** any other step, and confirm with `git check-ignore`.
 - Keep TLS verification on (certifi). Keep the client's redaction of the key in errors and `repr`.
-- Live calls only after the owner confirms the `st4011` gateway is allowed for this course (STATE.md
-  blocker). Without that, finish everything except the live smoke and set this task `blocked`.
+- Live calls need only the key in `.env`; gateway access is settled (ADR-QL17).
 
 ## Context (anchors)
-- Source (read only): `/Users/AhmetKilic/Workspaces/hku/paper/SatIR/`
+- Source (read only): `.ledgers/qwen-lora-2-data/reference/satir-llm/` — verbatim copy of the owner's SatIR
+  client, in this repo (ADR-QL17); paths below are relative to it. Its `README.md` lists the files.
   - `src/satir/llm/__init__.py` (31 lines), `client.py` (496), `cache.py` (126), `cost.py` (175).
   - `client.py:46` `KEY_ENV = "SATIR_LLM_API_KEY"`; `:114` `SATIR_LLM_CONFIG`; `:118` `read_api_key`;
     `:494` `list_models(client)` (free `GET /models`).
   - `cache.py:43` `SATIR_LLM_MODE` (`live` default, `replay` never touches the network).
   - `config/llm.yaml` — base URL, budget, cache path, timeouts, retries, model prices, stages.
-  - Tests: `tests/unit/test_llm_client.py` (319 lines, local HTTP server fixture, no network),
-    `tests/unit/test_llm_cache.py` (81).
-  - Dependencies (SatIR `pyproject.toml`): `requests`, `certifi`, `pydantic>=2`, `pyyaml`.
+  - Tests: `tests/satir_test_llm_client.py` (319 lines, local HTTP server fixture, no network),
+    `tests/satir_test_llm_cache.py` (81); renamed so pytest does not collect them in the ledger.
+  - Dependencies: `requests`, `certifi`, `pydantic>=2`, `pyyaml` (see the reference README).
 - This repo: `requirements.txt` has none of those four; `.gitignore` has no `.env` or `cache/` rule.
 
 ## Files touched
@@ -55,7 +55,8 @@ test in this repo.
 
 ## Steps
 - [ ] `.gitignore`: add `.env` and `cache/`; `git check-ignore -v .env cache/llm.sqlite` prints both rules.
-- [ ] Copy the four modules and two test files; replace `satir.llm` → `src.llm`, `SATIR_LLM_` →
+- [ ] Copy the four modules from the reference folder into `src/llm/` and the two test files into `tests/` as
+      `test_llm_client.py` / `test_llm_cache.py`; replace `satir.llm` → `src.llm`, `SATIR_LLM_` →
       `NLP_LLM_`, logger name `satir.llm` → `src.llm`, and SatIR-specific docstring references
       (S11, ADR-S.., paper A.8) with "ported from SatIR (owner's other project)". Logic unchanged.
 - [ ] `config/llm.yaml`: same base URL, timeouts, retries and model table; `budget_hkd: 50`;

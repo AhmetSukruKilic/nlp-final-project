@@ -79,7 +79,7 @@ Single-instance resources:
   a time (Q02 full runs, Q07 smoke, Q10 smoke). The controller hands out the "Qwen slot"; other lanes do
   code and unit tests meanwhile. Unit tests never load the real model.
 - **LLM gateway and its cache** (`cache/llm.sqlite`): lane A only.
-- **DTU HPC account** (Q08, Q09, Q12, Q13): jobs are submitted by the owner or over the owner's SSH key; one
+- **DTU HPC account** (Q08, Q09, Q12, Q13): jobs are submitted by Uffe on his own access (ADR-QL17); one
   controller decides the queue order.
 
 ## Isolation (preflight, once)
@@ -131,7 +131,7 @@ Changing one needs the controller's ADR.
 
 | Gate | Blocks | Who |
 |---|---|---|
-| `st4011` gateway allowed for this course + `NLP_LLM_API_KEY` in lane A's `.env` | Q04 live smoke, Q05 | owner |
+| `NLP_LLM_API_KEY` in lane A's `.env` (Uffe's own key) | Q04 live smoke, Q05 | Uffe |
 | DTU HPC host, queues, `hpc/setup.sh` run, job submissions | Q08, Q09, Q12 (HPC part), Q13 | owner |
 | Native spot check of `spot_check.tsv` | Q09 seeds 1–2 | native speakers |
 | Team OK on lifting "no training" (PR review of Q01) | merging integration into `main` | team |

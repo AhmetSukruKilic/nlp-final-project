@@ -20,7 +20,7 @@ and "Last session ended" line, and the row in `.ledgers/qwen-lora/STATE.md` (umb
 
 - Q07 waits for `.ledgers/qwen-lora-2-data/` Q06 (dataset).
 - Q09 waits for `.ledgers/qwen-lora-1-gate/` Q15 (gate verdicts) and for the native spot check (2-data, owner).
-- Q08/Q09 wait for the owner's DTU HPC access and job submissions.
+- Q08/Q09: jobs are submitted by Uffe on his own DTU HPC access (ADR-QL17).
 This ledger blocks:
 - Q07 → `.ledgers/qwen-lora-4-eval/` Q10 (adapter format, `apply_adapter`).
 - Q09 → `.ledgers/qwen-lora-4-eval/` Q12, Q13 (adapters).
