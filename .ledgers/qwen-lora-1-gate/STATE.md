@@ -1,8 +1,10 @@
 # Qwen LoRA 1 — Baseline and cosine gate — State
 
 Last updated: 2026-11-25
-Last session ended: **Ledger split from `.ledgers/qwen-lora/` (ADR-QL15), no task started.** Tasks keep
-their Q-numbers. Shared plan, decisions (ADR-QL log) and reference stay in `.ledgers/qwen-lora/`.
+Last session ended: **Q01 done (SPEC Part F written, out-of-scope lines amended).** Q02 code is on `main`;
+its run on DTU HPC is pending (Uffe).
+
+Prior: Ledger split from `.ledgers/qwen-lora/` (ADR-QL15), no task started. Tasks keep their Q-numbers.
 
 ## Execution protocol (follow exactly)
 
@@ -14,7 +16,7 @@ and "Last session ended" line, and the row in `.ledgers/qwen-lora/STATE.md` (umb
 
 ## Current task
 
-**Q02 — Part V and V+3 on seven languages** (Q01 can run in parallel). Q02 is first because Q15, the gate, needs its 7-language behaviour summary (and Kenji's crosslang C11 for the embeddings); the gate is what `.ledgers/qwen-lora-3-training/` Q09 waits for. Trap: Q02 rewrites the shared `vlm_qwen25_vl_3b.npz`; no other ledger's Qwen job may run at the same time.
+**Q02 — Part V and V+3 on seven languages** (code done; HPC run pending, Uffe). Q01 is done. Q02 is first because Q15, the gate, needs its 7-language behaviour summary (and Kenji's crosslang C11 for the embeddings); the gate is what `.ledgers/qwen-lora-3-training/` Q09 waits for. Trap: Q02 rewrites the shared `vlm_qwen25_vl_3b.npz`; no other ledger's Qwen job may run at the same time.
 
 ## Blocked by other ledgers
 
@@ -44,7 +46,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 
 | ID | Title | Repo | Status | Depends on |
 |----|-------|------|--------|------------|
-| Q01 | SPEC Part F and the out-of-scope change | | todo | — |
+| Q01 | SPEC Part F and the out-of-scope change | | done | — |
 | Q02 | Part V and V+3 on seven languages, base baselines | | in_progress | — |
 | Q15 | Stage diagnostic on the base model (cosine gate) | | todo | Q02, C11 (crosslang-cosine) |
 

@@ -95,7 +95,8 @@ So `top1`, `top5` and `median_rank` are far easier here and not comparable with 
 Everything above is built and has results (`FINDINGS.md`). This part is the plan for what comes next.
 
 Status (2026-11-21): V minimal version built (`FINDINGS.md` section 7); V in full, V+ (extensions to
-V), E0, A to D and the polysemy mini-test not built yet.
+V), E0, A to D and the polysemy mini-test not built yet. Part F (LoRA fine-tune of the
+VLM, added 2026-11-25) is planned for the report, not built yet.
 
 ## Schedule and priorities (updated 2026-11-20)
 
@@ -115,6 +116,7 @@ the team):
 | 3 | V in full (agreement scores, more words), V+5, V+1, D1, polysemy mini-test | report |
 | 4 | E0 + B (translation), C (zero-shot classification) | report, if time allows |
 | 5 | A (WordSim-353, analogies), D2 | last; A is the riskiest for the least payoff |
+| 6 | F. Fine-tuning the VLM (LoRA) | report |
 
 V comes first because it is the instructor's own suggestion (see `legacy/CONTEXT.md`, follow-up
 feedback: use one VLM, give it a blank image when only text is processed), it continues the Part I
@@ -382,6 +384,101 @@ All reuse `src/vlm.py` and the Part I data; no training. Each is fixed here befo
 
 Priority among these: V+5 and V+1 first, then V+3 and V+4, V+2 if time allows.
 
+## F. Fine-tuning the VLM (LoRA, added 2026-11-25, for the report)
+
+Fixed here before any training result or Q15 gate result exists. The plan and its decisions live in
+`.ledgers/qwen-lora/PLAN.md` and `DECISIONS.md` (ADR-QL01 to ADR-QL17); this section is the method.
+
+- **Question:** Part V shows Qwen2.5-VL-3B reads Spanish and Russian word images almost perfectly (V+3
+  `read` 0.96 to 1.00) but links them to the thing far less well than English or Mandarin. Word image →
+  photos, best layer, from `results/ahmetsukrukilic/core/vlm_layers.csv` (last-token read-out): English
+  0.90 (layer 34), Mandarin 0.84 (layer 35), Russian 0.50 (layer 36), Spanish 0.48 (layer 36). Can a small
+  LoRA fine-tune make a written word in a weak language land on its meaning? Does it transfer to
+  languages never trained? Are English and Mandarin kept? Which part of the model carries any gain?
+- **Model and code:** `Qwen/Qwen2.5-VL-3B-Instruct`, the Part V model, with LoRA via `peft` in a short
+  training loop in this repo (`src/ft_train.py`, `scripts/train_lora.py`). Every input is built with
+  `src.vlm.VLM.prompt` and the same 224x224 image handling as `src.vlm.VLM._inputs`. The 7B model is out
+  of scope.
+- **Languages:** train on Spanish, Russian and Arabic. French and Japanese are held out to test transfer
+  (French: close spelling to Spanish; Japanese: a different script). English and Mandarin are never
+  trained; they are forgetting checks.
+- **Split (no test leakage):** the training pool is the ImageNet-1k classes whose index is not among the
+  200 rows of `data/paper_class_names.tsv`. Drop every pool class where any word of any comma-separated
+  synonym (lower-cased, split on spaces and hyphens) equals any word of any synonym of the 50 sampled test
+  classes. From the rest, hold out 50 classes as `dev` with `SEED`; the remainder are `train`. A training
+  row is also dropped when its name in X equals (case-folded) the test concept's word in X in
+  `data/translations.tsv`. Output: `data/finetune/split.tsv` (`imagenet_index, wnid, class_name, english,
+  role`). A unit test pins both rules.
+- **Data:** photos from the ImageNet validation parquet in `.downloads/imagenet_val/` (50 per class),
+  referenced by file and row, never copied into the repo. English name = first synonym of the ImageNet
+  class name. Name in X: the MUSE `en-{x}` dictionary entry when the English name is one word and MUSE
+  lists it; otherwise the course gateway LLM through `src/llm/`, given all synonyms to fix the sense.
+  The source is recorded per cell in `data/finetune/names.tsv` (`imagenet_index, english, es, ru, ar,
+  source_es, source_ru, source_ar`). A native speaker reviews 30 random rows per language
+  (`data/finetune/spot_check.tsv`, `verdict` column) before the final runs.
+- **Task, both directions, one chat turn each** (one 224x224 image, one question, one answer; loss only
+  on the answer tokens and the end-of-turn token):
+  1. Word image in X → English name. Image from `src/render.py` with the V+4 fonts `sans`, `serif`,
+     `bold`, `hand` and size rules `lang` and `fixed` (8 images per class per language). Question: V+3's
+     `ASK["pixels", "english"]` verbatim, "What is the English word for what is written in this image?
+     Answer with one word." Answer: the class's English name.
+  2. Photo → name in X. 8 photos per class drawn with `SEED`. Question: "What is this called in
+     {Language}? Answer with the name only." Answer: the name in X.
+  Per train class: 3 languages x (8 + 8) = 48 examples. Dev classes use the same construction and serve
+  only the learning-rate sweep metric (V+3-style reply accuracy on word image → English, es/ru/ar).
+  Output: `data/finetune/examples_*.jsonl` (gitignored, regenerable) and
+  `data/finetune/dataset_stats.json` (counts per split, language, direction).
+- **LoRA runs:** rank 16, alpha 32, dropout 0.05.
+  - Run A (language model only): LoRA on `q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj,
+    down_proj` inside `model.language_model` (36 layers); vision frozen.
+  - Run B (vision side): LoRA on `qkv, proj, gate_proj, up_proj, down_proj` inside
+    `model.visual.blocks` (32 blocks), and `model.visual.merger` fully trained; language model frozen.
+  Modules are targeted by full module path, never by bare name, since the same names occur in the ViT and
+  the language model.
+- **Training settings and sweep:** AdamW, cosine schedule, 3% warm-up, effective batch 16, 2 epochs.
+  Learning-rate sweep {5e-5, 1e-4, 2e-4} per target on seed 0; the best by the dev metric; then seeds 0,
+  1, 2. fp16 with loss scaling on V100, bf16 on A100.
+- **Stage diagnostic (fixed before Q15 runs):** where is a language's signal lost? The same score at every
+  stage, per language (all 7): S0 `visual.patch_embed` output (pixels only, a floor); S1 ViT output
+  before the merger (width 1280, mean over the image's 256 patches); S2 merger output (width 2048, mean
+  over the image's 64 tokens); S3 LM layers 0 to 36 (the Part V last-token states); S4 the text reply
+  (V+3 `read` and `english`). Pairs: word image in X → photo means (meaning), and word image in X →
+  English word image of the same concept (agreement across languages). Score: rank-1 share, 95% bootstrap
+  interval, centered cosine gap and permutation p, computed with `src.vlm.layer_rows` (each set centered on
+  its own mean), plus cosine columns `cos_match`, `cos_other`, `cos_match_raw`, `cos_other_raw`. The
+  embeddings come from the shared extraction `src/qwen_states.py` (crosslang-cosine C11). It runs on the
+  base model before training (Q15) and on the six adapters after (Q16).
+- **Gate (fixed before Q15 runs):** one verdict per trained language (es, ru, ar), by this table:
+
+  | Q15 shows for the language (pair `pixels_photo`) | Verdict |
+  |---|---|
+  | S1 and S2 near chance (interval includes 0.02) and S3 weak | `train-B`: vision run first; run A is not expected to help |
+  | S1 or S2 clearly above chance, S3 at best layer below English by more than the interval | `train-A`: LM run first |
+  | S3 best layer within English's interval, only S4 `english` below | `rethink`: the representation is fine, the text output fails; Q09 does not start for this language until a new ADR |
+  | Chance at every stage S0–S4 | `drop`: no training for this language; report as a limit |
+  | Within English's interval at S1–S4 | `none`: no gap to close; train only as a control if at all |
+
+  Only the runs the verdicts allow are launched: run A if any language is `train-A`, run B if any is
+  `train-B`; both if the verdicts differ across languages. A skipped run is reported with its verdict.
+- **Evaluation:** the Part V, V+3 and V+1 scripts, unchanged except a `--adapter PATH --tag NAME` option
+  that loads and merges the adapter and adds `_{tag}` to every output name. Without the options, outputs
+  are byte-identical to before. Part V and V+3 run on all 7 languages for the base model and every
+  adapter; V+1 stays English and Mandarin. The 50-concept sample, templates, read-outs and scoring do not
+  change.
+- **Outside benchmarks:** one multilingual image-text benchmark covering as many of es, ru, ar, fr, ja as
+  possible and one English benchmark (forgetting check), each verified to run on Qwen2.5-VL with a known
+  evaluation script and licence. Chosen in Q11 before training ends and recorded as a new ADR.
+- **Compute:** DTU HPC, LSF (`bsub`), job files in `hpc/`. The Mac runs tiny smoke runs only.
+- **Output:** `results/<user>/core/ft_sweep.csv`, `ft_runs.csv`, `ft_compare.csv`, `ft_compare.png`,
+  `ft_benchmarks.csv`; adapters in `results/<user>/adapters/` (gitignored).
+- **Risks:** names in X are partly machine translations (stated as a limit; native spot check of 30 rows
+  per language); one small model, so a case study of that model; 3 seeds only, so small gains may sit
+  inside the intervals.
+
+Done when: `ft_compare.csv` and its figure give base vs run A vs run B (mean of 3 seeds, 95% intervals)
+for all 7 languages, the outside-benchmark table exists, and `FINDINGS.md` and the results page each have
+a section on it. A null or negative result written up honestly counts as done.
+
 ## Order and split
 
 0. Follow the priority table at the top of Part II: V first, for the presentation.
@@ -416,8 +513,8 @@ measured in the smoke test). No training of any neural network.
 
 ## Out of scope
 
-- Training or fine-tuning any model. The diffusion pictures stay an 8-concept illustration.
+- Training or fine-tuning any model, except the LoRA fine-tune of Part F. The diffusion pictures stay an 8-concept illustration.
 - Sentences, grammar, or anything beyond single words.
 - The paper's full rendering protocol (photo backgrounds, control images).
 - Comparing hidden states across different models. Part V stays inside one VLM, as the instructor advised.
-- Fine-tuning or adapting the VLM.
+- Fine-tuning the VLM beyond Part F (no full fine-tuning, no other VLM).

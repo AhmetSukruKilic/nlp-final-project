@@ -1,5 +1,5 @@
 # Q01 — SPEC Part F and the out-of-scope change
-REPO: this · Depends: — · Status: todo
+REPO: this · Depends: — · Status: done
 Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
@@ -44,7 +44,7 @@ out-of-scope lines and the status/priority lines named above.
 - `SPEC.md` — edit
 
 ## Steps
-- [ ] Add `## F. Fine-tuning the VLM (LoRA, added 2026-11-25, for the report)` after the V+ section with
+- [x] Add `## F. Fine-tuning the VLM (LoRA, added 2026-11-25, for the report)` after the V+ section with
       sub-points: question (meaning gap es/ru vs en/zh, with the four best-layer numbers from
       `results/ahmetsukrukilic/core/vlm_layers.csv`), languages (ADR-QL02), split (ADR-QL05), data
       (ADR-QL06), task and prompts (ADR-QL03, quote the two questions verbatim), LoRA runs A and B with
@@ -53,13 +53,13 @@ out-of-scope lines and the status/priority lines named above.
       training ends"), outputs (`ft_sweep.csv`, `ft_runs.csv`, `ft_compare.csv`, `ft_compare.png`,
       `ft_benchmarks.csv`), compute (DTU HPC, LSF), risks (machine translations; one model; 3 seeds),
       "Done when:" (ADR-QL10).
-- [ ] Add to Part F the stage diagnostic (ADR-QL13: stages S0–S4, pairs, rank-1 + cosine columns) and the
+- [x] Add to Part F the stage diagnostic (ADR-QL13: stages S0–S4, pairs, rank-1 + cosine columns) and the
       gate table of ADR-QL14 verbatim, stated as fixed before Q15 runs.
-- [ ] Edit :419 to "Training or fine-tuning any model, except the LoRA fine-tune of Part F. The diffusion
+- [x] Edit :419 to "Training or fine-tuning any model, except the LoRA fine-tune of Part F. The diffusion
       pictures stay an 8-concept illustration."
-- [ ] Edit :423 to "Fine-tuning the VLM beyond Part F (no full fine-tuning, no other VLM)."
-- [ ] Update the Part II status line and add a priority-table row for F ("report").
-- [ ] Re-read Part F against `PLAN.md` line by line; every number must match.
+- [x] Edit :423 to "Fine-tuning the VLM beyond Part F (no full fine-tuning, no other VLM)."
+- [x] Update the Part II status line and add a priority-table row for F ("report").
+- [x] Re-read Part F against `PLAN.md` line by line; every number must match.
 
 ## Definition of done
 - `SPEC.md` has a Part F that a teammate could implement from without the ledger.
@@ -74,3 +74,19 @@ Expected: the two greps print one line each, the negative grep prints nothing, t
 line, the priority table and the two out-of-scope lines changed.
 
 ## Notes
+2026-11-25 (cloud session, no GPU):
+- `SPEC.md` Part F inserted after V+ and before "Order and split" (lines 387 to 485). It covers question,
+  model and code, languages, split, data, task with both questions verbatim, LoRA runs A and B, settings
+  and sweep, the stage diagnostic (ADR-QL13 with the ADR-QL14 cosine columns), the gate table copied
+  from ADR-QL14, evaluation, outside benchmarks, compute, outputs, risks, "Done when:".
+- Best-layer numbers read from `results/ahmetsukrukilic/core/vlm_layers.csv` (`pixels_photo`, readout
+  `last`, earliest layer on a tie): en 0.90 (layer 34), zh 0.84 (35), ru 0.50 (36), es 0.48 (36). They
+  match PLAN.md and FINDINGS.md.
+- Out-of-scope lines edited as the task says. Status line got one added sentence; priority table got row 6
+  (F, report).
+- Every number checked against PLAN.md "Training contract" and DECISIONS.md: rank 16, alpha 32, dropout
+  0.05, lr {5e-5, 1e-4, 2e-4}, seeds 0/1/2, 8+8 per class per language, 48 per class, 50 dev classes,
+  2 epochs, effective batch 16, 3% warm-up, cosine schedule. No new settings.
+- Verification: both greps print one line, the negative grep prints nothing, `git diff --stat main --
+  SPEC.md` shows only SPEC.md (100 insertions, 3 deletions), tests 46 passed, 5 skipped (the 5 skips are
+  render tests that need `data/fonts/`, which is not in the cloud checkout).
