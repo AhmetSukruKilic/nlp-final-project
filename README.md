@@ -11,6 +11,9 @@ bash scripts/setup.sh                    # venv, fonts, 1,000 ImageNet photos (a
 .venv/bin/python -m scripts.run_core     # 3 models; about 3 minutes on Apple Silicon
 ```
 
+LLM steps (fine-tune names, Q05) need your own course gateway key: put `NLP_LLM_API_KEY=...` in `.env`
+(gitignored; never commit or print it).
+
 Results go to `results/<your git user.name>/core/` (override with `RESULTS_USER=name`): `metrics.csv`,
 `ranks.csv`, one heatmap per model, `words.png`.
 

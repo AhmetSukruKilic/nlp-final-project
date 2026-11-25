@@ -1,7 +1,12 @@
 # Qwen LoRA fine-tune — State (umbrella index)
 
 Last updated: 2026-11-25
-Last session ended: **Ledger split into four ordered ledgers (ADR-QL15); cosine gate added (ADR-QL14).**
+Last session ended: **Cloud session: Q01 and Q11 done; Q03 and Q04 code done, waiting on Uffe's Mac.**
+Q03: run `scripts.build_ft_split` against the parquet (Hugging Face blocked in the cloud). Q04: live smoke
+with `NLP_LLM_API_KEY` in `.env`. Q02 run on DTU HPC still pending. 83 tests pass (5 font tests skip
+without `data/fonts/`).
+
+Prior: **Ledger split into four ordered ledgers (ADR-QL15); cosine gate added (ADR-QL14).**
 No task started. Task IDs are unchanged; task files moved into the sub-ledgers below. This folder keeps the
 shared PLAN, DECISIONS (one ADR-QL log), REFERENCE and the split-run plan. Starting point: `main` with
 Part V, V+1, V+3, V+4, Uffe's nearest-photo figures and diffusion decode, and the owner's PR #6/#7
@@ -53,7 +58,7 @@ gate. 4-eval's Q11 can start any time; Q10 after Q02 and Q07; the rest after Q09
 | Q02 | Part V and V+3 on seven languages, base baselines | 1-gate | in_progress (code done, HPC run pending) | — |
 | Q15 | Stage diagnostic on the base model (cosine gate) | 1-gate | todo | Q02, C11 (crosslang-cosine) |
 | Q03 | Leakage-proof class split | 2-data | in_progress (code done; run on Mac pending) | — |
-| Q04 | Port the SatIR LLM client | 2-data | todo | — |
+| Q04 | Port the SatIR LLM client | 2-data | blocked (live smoke only, Uffe's key) | — |
 | Q05 | Training names in es, ru, ar | 2-data | todo | Q03, Q04 |
 | Q06 | Dataset builder | 2-data | todo | Q03, Q05 |
 | Q07 | LoRA training script and Mac smoke run | 3-training | todo | Q06 |
@@ -80,6 +85,8 @@ Q02 + crosslang C11 (Kenji) → Q15 (gate) and Q03 + Q04 → Q05 → Q06 → Q07
 
 ## Open blockers / decisions for the user
 
+- **Uffe, on the Mac:** Q03 builder run (writes `data/finetune/split.tsv`), Q04 live smoke (key in `.env`).
+  Both unblock Q05.
 - **Native-speaker spot check** of `data/finetune/spot_check.tsv` (30 rows each: es, ru, ar) after Q05.
   Unblocks 3-training Q09's final seeds (the sweep may start before).
 

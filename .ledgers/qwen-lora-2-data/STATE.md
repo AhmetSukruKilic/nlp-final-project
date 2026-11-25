@@ -1,7 +1,11 @@
 # Qwen LoRA 2 — Training data — State
 
 Last updated: 2026-11-25
-Last session ended: **Ledger split from `.ledgers/qwen-lora/` (ADR-QL15), no task started.** Tasks keep
+Last session ended: **Q03 and Q04 code done in a cloud session; both wait on Uffe's Mac.** Q03 needs
+the builder run against the ImageNet parquet (Hugging Face was blocked in the cloud); Q04 needs the live
+smoke with his key in `.env`.
+
+Prior: Ledger split from `.ledgers/qwen-lora/` (ADR-QL15), no task started. Tasks keep
 their Q-numbers. Shared plan, decisions (ADR-QL log) and reference stay in `.ledgers/qwen-lora/`.
 
 ## Execution protocol (follow exactly)
@@ -14,7 +18,7 @@ and "Last session ended" line, and the row in `.ledgers/qwen-lora/STATE.md` (umb
 
 ## Current task
 
-**Q03 — Leakage-proof class split** (Q04 can run in parallel). Both have no dependencies; Q05 needs both. Trap: Q04's live call needs Uffe's key in `.env` (never printed or committed); port from `reference/satir-llm/`.
+**Q03 — Leakage-proof class split**: run `scripts.build_ft_split` on the Mac (Verification block in the task file), then the Q04 live smoke. Q05 needs both. Trap: Q04's live call needs Uffe's key in `.env` (never printed or committed); port from `reference/satir-llm/`.
 
 ## Blocked by other ledgers
 
@@ -37,7 +41,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 | ID | Title | Repo | Status | Depends on |
 |----|-------|------|--------|------------|
 | Q03 | Leakage-proof class split | | in_progress (code done; run on Mac pending, Uffe) | — |
-| Q04 | Port the SatIR LLM client | | todo | — |
+| Q04 | Port the SatIR LLM client | | blocked (code and offline tests done; live smoke needs Uffe's key) | — |
 | Q05 | Training names in es, ru, ar | | todo | Q03, Q04 |
 | Q06 | Dataset builder | | todo | Q03, Q05 |
 

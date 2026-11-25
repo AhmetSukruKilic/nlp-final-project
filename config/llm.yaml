@@ -1,0 +1,65 @@
+# LLM client configuration, ported from SatIR (owner's other project), ADR-QL12. No secrets here: the
+# key comes only from NLP_LLM_API_KEY (environment or the git-ignored .env).
+base_url: https://st4011.loping151.net/v1
+
+# Hard spending cap (ADR-QL12). A call whose worst-case cost would cross it is refused before sending.
+budget_hkd: 50
+hkd_per_usd: 7.8
+
+# SQLite file holding the response cache and the cost ledger (relative to the project root).
+cache_path: cache/llm.sqlite
+
+# Retry policy, as in SatIR.
+timeouts:
+  connect_s: 10        # fixed per attempt
+  read_s: 55           # first attempt; grows x1.5 per attempt
+  read_cap_s: 120      # authors' read-timeout cap
+  total_cap_s: 300     # wall-clock cap for one call across all attempts
+retries:
+  max_attempts: 5      # 429 / 5xx / timeouts / connection errors only
+  base_backoff_s: 1
+  backoff_cap_s: 30    # full jitter: uniform(0, min(cap, base * 2^(n-1))); Retry-After wins
+
+# Prices in US$ per 1M tokens, from the gateway's /api/pricing reading, as recorded in SatIR.
+# To be corrected after the first live call is compared with the gateway Usage Logs.
+# Reasoning tokens are part of completion_tokens and billed at the output price.
+# price_cached_in (optional) prices provider prefix-cache hits; it defaults to price_in.
+# params are sent with every request to that model (drop a key if the model rejects it).
+models:
+  deepseek-flash:
+    price_in: 2.3
+    price_out: 9.3
+    token_param: max_tokens
+    concurrency: 8
+    params: {temperature: 0, seed: 42}
+  deepseek-v4-pro:
+    price_in: 10.5
+    price_out: 31.5
+    token_param: max_tokens
+    concurrency: 8
+    params: {temperature: 0, seed: 42}
+  glm-5.3:
+    price_in: 9.3
+    price_out: 33
+    token_param: max_tokens
+    concurrency: 5       # upstream limit
+    params: {temperature: 0, seed: 42}
+  glm-5.3-flash:
+    price_in: 0.93
+    price_out: 3.3
+    token_param: max_tokens
+    concurrency: 8
+    params: {temperature: 0, seed: 42}
+
+# Per-stage model and output limit. A stage name like "translate.es" uses the longest matching
+# prefix ("translate.es", then "translate"), then "default". max_tokens leaves room for reasoning.
+stages:
+  default:
+    model: deepseek-flash
+    max_tokens: 8192
+  smoke:
+    model: glm-5.3-flash
+    max_tokens: 1024
+  translate:             # Q05: ImageNet class names MUSE does not cover, 20 names per call
+    model: glm-5.3-flash
+    max_tokens: 2048

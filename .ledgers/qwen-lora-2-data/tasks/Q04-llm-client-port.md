@@ -1,5 +1,5 @@
 # Q04 — Port the SatIR LLM client
-REPO: this · Depends: — · Status: todo
+REPO: this · Depends: — · Status: blocked (live smoke only; Uffe)
 Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
@@ -56,19 +56,19 @@ test in this repo.
 - `README.md` — edit (one Quickstart line: put `NLP_LLM_API_KEY=` in `.env` for LLM steps)
 
 ## Steps
-- [ ] `.gitignore`: add `.env` and `cache/`; `git check-ignore -v .env cache/llm.sqlite` prints both rules.
-- [ ] Copy the four modules from the reference folder into `src/llm/` and the two test files into `tests/` as
+- [x] `.gitignore`: add `.env` and `cache/`; `git check-ignore -v .env cache/llm.sqlite` prints both rules.
+- [x] Copy the four modules from the reference folder into `src/llm/` and the two test files into `tests/` as
       `test_llm_client.py` / `test_llm_cache.py`; replace `satir.llm` → `src.llm`, `SATIR_LLM_` →
       `NLP_LLM_`, logger name `satir.llm` → `src.llm`, and SatIR-specific docstring references
       (S11, ADR-S.., paper A.8) with "ported from SatIR (owner's other project)". Logic unchanged.
-- [ ] `config/llm.yaml`: same base URL, timeouts, retries and model table; `budget_hkd: 50`;
+- [x] `config/llm.yaml`: same base URL, timeouts, retries and model table; `budget_hkd: 50`;
       `cache_path: cache/llm.sqlite`; stages `default` (deepseek-flash), `smoke` (glm-5.3-flash,
       max_tokens 1024) and `translate` (glm-5.3-flash, max_tokens 2048); drop the `patient` stage.
-- [ ] Add `requests`, `certifi`, `pydantic>=2`, `pyyaml` to `requirements.txt`; install into `.venv`.
-- [ ] Run the ported tests; fix only import or path issues, never test expectations.
+- [x] Add `requests`, `certifi`, `pydantic>=2`, `pyyaml` to `requirements.txt`; install into `.venv`.
+- [x] Run the ported tests; fix only import or path issues, never test expectations.
 - [ ] Live smoke (only after the owner's gateway answer and key): list models, then one `smoke` stage
       call ("Reply with the word ok."), then the same call again and confirm it came from the cache.
-- [ ] Hygiene: check `git status --porcelain`: no `.env`, `cache/`, weights, adapters or `*.npz` staged (the `verify-data-hygiene` skill was removed on 2026-11-25, PR #6).
+- [x] Hygiene: check `git status --porcelain`: no `.env`, `cache/`, weights, adapters or `*.npz` staged (the `verify-data-hygiene` skill was removed on 2026-11-25, PR #6).
 
 ## Definition of done
 - `src/llm` imports and its tests pass without network.
@@ -91,3 +91,27 @@ command again returns at once (cache hit). Adjust the `complete` call to the por
 and record the exact command in `## Notes`.
 
 ## Notes
+2026-11-25 (cloud session, no key):
+- Done: `.gitignore` got `.env` and `cache/` first (`git check-ignore -v .env cache/llm.sqlite` prints
+  `.gitignore:41:.env` and `.gitignore:42:cache/`). `src/llm/{__init__,client,cache,cost}.py` and
+  `tests/test_llm_{client,cache}.py` copied from `reference/satir-llm/`, with `satir.llm` -> `src.llm`,
+  `SATIR_LLM_` -> `NLP_LLM_` (key `NLP_LLM_API_KEY`, mode `NLP_LLM_MODE`, config `NLP_LLM_CONFIG`),
+  logger `src.llm`, and SatIR references (S11, ADR-S.., authors' file paths) replaced by "ported from
+  SatIR (owner's other project)". Logic unchanged. The test files keep SatIR's stage names
+  (`patient.parse`) as plain labels; the expectations are unchanged.
+- `config/llm.yaml`: same base URL, timeouts, retries and model table; `budget_hkd: 50`;
+  `cache_path: cache/llm.sqlite`; stages `default` (deepseek-flash, 8192), `smoke` (glm-5.3-flash, 1024),
+  `translate` (glm-5.3-flash, 2048); `patient` dropped.
+- `requirements.txt`: `requests`, `certifi`, `pydantic>=2`, `pyyaml`. README Quickstart: one line on
+  `NLP_LLM_API_KEY` in `.env`.
+- `DEFAULT_CONFIG` and `.env` are relative paths (as in SatIR): run from the repo root, as every script
+  here does.
+- Verification (offline part, verbatim): 83 passed, 5 skipped (render tests need `data/fonts/`);
+  `ignore ok`; `.env` not tracked. Offline check: `LLMClient(stage='translate', mode='replay',
+  api_key=None)` gives model `glm-5.3-flash`, max_tokens 2048.
+- **Blocked on Uffe: the live smoke.** No `.env` and no key exist in the cloud container, and none was
+  created. On the Mac, after putting `NLP_LLM_API_KEY=...` in `.env`, run
+  `.venv/bin/python -c "from src.llm.client import read_api_key; read_api_key(); print('key present')"`,
+  then the two live commands under Verification (signature matches: `complete(messages)` returns an
+  `LLMResult`; with `schema=` it returns the parsed model). Run the second one twice; the second run must
+  return at once (cache hit). Then tick the live step, set Status to done, record the model list here.

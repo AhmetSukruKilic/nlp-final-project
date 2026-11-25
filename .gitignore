@@ -36,3 +36,7 @@ data/photos/*
 # DTU HPC job logs
 hpc/logs/*
 !hpc/logs/.gitkeep
+
+# LLM gateway key and response cache (Q04, ADR-QL12): never committed
+.env
+cache/
