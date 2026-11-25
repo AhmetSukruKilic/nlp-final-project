@@ -1,6 +1,6 @@
 # Q08 — DTU HPC setup and smoke job
 REPO: this · Depends: Q07 · Status: todo
-Read first: STATE.md, REFERENCE.md, then this.
+Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
 Owner's ask:

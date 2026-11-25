@@ -1,6 +1,6 @@
 # Q16 — Stage diagnostic on the six adapters
-REPO: this · Depends: Q10, Q12, Q15 · Status: todo
-Read first: STATE.md, REFERENCE.md, then this.
+REPO: this · Depends: Q10, Q12, Q15 (1-gate) · Status: todo
+Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
 Owner's ask:
@@ -26,6 +26,8 @@ from S1 or S2 on. Anything else is a finding to report, not to explain away.
 **Unchanged on purpose:** `vlm_stages.csv` (base, from Q15), Q12's `ft_compare.csv`, scoring code.
 
 ## Non-negotiables
+- Same columns as Q15, including the four cosine columns, so a gain can be read as "right pairs moved
+  closer" or "wrong pairs moved apart".
 - Same script, same scorer as Q15: `scripts/run_stages.py --adapter PATH --tag TAG`, loading through
   `VLM(adapter=...)` from Q10 (merge, then hooks).
 - S3/S4 for an adapter come from Q12's tagged outputs (`vlm_qwen25_vl_3b_{tag}.npz` or the tagged layer CSV,

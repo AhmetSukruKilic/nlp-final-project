@@ -1,6 +1,6 @@
 # Q10 — Adapter option in the evaluation scripts
 REPO: this · Depends: Q02, Q07 · Status: todo
-Read first: STATE.md, REFERENCE.md, then this.
+Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
 Owner's ask:

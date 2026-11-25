@@ -1,6 +1,6 @@
 # Q12 — Evaluate every adapter, base vs fine-tuned tables
 REPO: this · Depends: Q09, Q10 · Status: todo
-Read first: STATE.md, REFERENCE.md, then this.
+Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
 Owner's ask:
@@ -65,7 +65,7 @@ over seeds with 95% intervals (ADR-QL08, ADR-QL10).
       inputs is 0 with a zero-width interval; base best layer is chosen on base only (negative case: an
       adapter's own best layer is never used).
 - [ ] Write `scripts/ft_compare.py`; run; open `ft_compare.png` with Read.
-- [ ] Run `verify-experiment` and `verify-data-hygiene` (no conflict example sheets outside `nearest/`).
+- [ ] Run `verify-experiment`. Hygiene: check `git status --porcelain`: no `.env`, `cache/`, weights, adapters or `*.npz` staged (the `verify-data-hygiene` skill was removed on 2026-11-25, PR #6).
 
 ## Definition of done
 - `ft_compare.csv` has, for each of the 7 languages (6 metrics where defined), base, lm, vision values,

@@ -1,6 +1,6 @@
 # Q04 — Port the SatIR LLM client
 REPO: this · Depends: — · Status: todo
-Read first: STATE.md, REFERENCE.md, then this.
+Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
 Owner's ask:
@@ -65,7 +65,7 @@ test in this repo.
 - [ ] Run the ported tests; fix only import or path issues, never test expectations.
 - [ ] Live smoke (only after the owner's gateway answer and key): list models, then one `smoke` stage
       call ("Reply with the word ok."), then the same call again and confirm it came from the cache.
-- [ ] Run the `verify-data-hygiene` skill; `git status` must not show `.env` or `cache/`.
+- [ ] Hygiene: check `git status --porcelain`: no `.env`, `cache/`, weights, adapters or `*.npz` staged (the `verify-data-hygiene` skill was removed on 2026-11-25, PR #6).
 
 ## Definition of done
 - `src/llm` imports and its tests pass without network.

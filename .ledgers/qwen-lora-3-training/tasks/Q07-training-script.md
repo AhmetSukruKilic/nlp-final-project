@@ -1,6 +1,6 @@
 # Q07 — LoRA training script and Mac smoke run
 REPO: this · Depends: Q06 · Status: todo
-Read first: STATE.md, REFERENCE.md, then this.
+Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
 Owner's ask:

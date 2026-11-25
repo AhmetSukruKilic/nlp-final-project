@@ -1,6 +1,6 @@
 # Q05 — Training names in es, ru, ar
 REPO: this · Depends: Q03, Q04 · Status: todo
-Read first: STATE.md, REFERENCE.md, then this.
+Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
 Owner's ask:
@@ -63,7 +63,7 @@ writes a spot-check sheet for native speakers (ADR-QL05, ADR-QL06).
       prompt before the full run if any is a description instead of a name.
 - [ ] Full run; print counts per language and source, leak drops, empty cells, spend in HKD.
 - [ ] Write `spot_check.tsv`; add the owner blocker line in STATE.md ("native check of spot_check.tsv").
-- [ ] Run the `verify-data-hygiene` skill.
+- [ ] Hygiene: check `git status --porcelain`: no `.env`, `cache/`, weights, adapters or `*.npz` staged (the `verify-data-hygiene` skill was removed on 2026-11-25, PR #6).
 
 ## Definition of done
 - Every train and dev class has a non-empty `es`, `ru`, `ar` cell, except leak-dropped ones (listed in Notes).

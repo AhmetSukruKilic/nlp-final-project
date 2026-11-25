@@ -1,6 +1,6 @@
 # Q09 — Learning-rate sweep and final runs
-REPO: this · Depends: Q08 · Status: todo
-Read first: STATE.md, REFERENCE.md, then this.
+REPO: this · Depends: Q08, Q15 (1-gate) · Status: todo
+Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
 Owner's ask:
@@ -22,6 +22,10 @@ judged on dev classes only, then seeds 0, 1, 2 at the chosen rate (ADR-QL04, PLA
 test concepts — the sweep never looks at the 50 test concepts or at fr/ja/en/zh.
 
 ## Non-negotiables
+- **Gate first (ADR-QL14).** Read the per-language verdicts in `.ledgers/qwen-lora-1-gate/tasks/Q15-stage-diagnostic-base.md`
+  `## Notes`. Launch run A only if a language is `train-A`, run B only if one is `train-B`. A `rethink`
+  language waits for a new ADR; a `drop` or `none` language is not trained. Write the verdicts and the
+  runs they allow at the top of this task's Notes before submitting any job.
 - The sweep metric is the dev metric only (`--eval-dev`: V+3-style word image → English accuracy on dev
   classes, mean of es, ru, ar). Never use any test-concept score to pick anything.
 - Pick rule fixed now: highest `dev_mean`; ties → the lower learning rate. Write the pick as a new ADR
@@ -51,7 +55,7 @@ test concepts — the sweep never looks at the 50 test concepts or at fr/ja/en/z
       chosen lr already exists from the sweep — reuse it, do not retrain).
 - [ ] Copy back the 6 adapters to `results/<user>/adapters/`; build `ft_runs.csv`.
 - [ ] Plot the six loss curves for a sanity look (not committed); record anything odd in Notes.
-- [ ] Run `verify-data-hygiene` (adapters must be ignored).
+- [ ] Hygiene: check `git status --porcelain`: no `.env`, `cache/`, weights, adapters or `*.npz` staged (the `verify-data-hygiene` skill was removed on 2026-11-25, PR #6); adapters must be ignored.
 
 ## Definition of done
 - Six adapters exist locally and are gitignored; both CSVs committed; "Learning rates" ADR appended.
@@ -61,10 +65,14 @@ test concepts — the sweep never looks at the 50 test concepts or at fr/ja/en/z
 .venv/bin/python -m pytest -q tests && .venv/bin/python - <<'EOF'
 import pandas as pd
 from src.config import CORE_DIR, RESULTS_DIR
+g = pd.read_csv(CORE_DIR / "vlm_gate.csv")
+v = set(g.verdict)
+allowed = ({"lm"} if "train-A" in v else set()) | ({"vision"} if "train-B" in v else set())
+assert allowed, "the gate allows no run: Q09 should not have started"
 s, r = pd.read_csv(CORE_DIR / "ft_sweep.csv"), pd.read_csv(CORE_DIR / "ft_runs.csv")
-assert len(s) == 6 and set(s.target) == {"lm", "vision"}, s
-assert len(r) == 6 and sorted(r.seed.unique()) == [0, 1, 2], r
-for t in ("lm", "vision"):
+assert set(s.target) == allowed and len(s) == 3 * len(allowed), (allowed, s)
+assert set(r.target) == allowed and len(r) == 3 * len(allowed) and sorted(r.seed.unique()) == [0, 1, 2], r
+for t in sorted(allowed):
     for seed in (0, 1, 2):
         assert (RESULTS_DIR / "adapters" / f"{t}_seed{seed}" / "adapter").is_dir(), (t, seed)
 print(r[["target", "lr", "seed", "final_loss", "dev_mean"]].to_string(index=False))
@@ -72,6 +80,6 @@ EOF
 git check-ignore -q "$(.venv/bin/python -c 'from src.config import RESULTS_DIR; print(RESULTS_DIR / "adapters")')" && echo "adapters ignored"
 ```
 
-Expected: tests pass, a 6-row table, `adapters ignored`.
+Expected: tests pass, a table with 3 rows per run the gate allowed (6 if both), `adapters ignored`.
 
 ## Notes

@@ -53,7 +53,7 @@ edited), `.gitignore` (`.downloads/` is already ignored at :26-27), `scripts/set
 - `wordfreq.zipf_frequency(word, lang)` with `lang` in `en, es, fr, ru`; returns 0.0 for unknown words.
 - Measured 2026-11-25 (REFERENCE.md "External data"): passing distinct source words es 4,846 / 1,427,
   fr 4,852 / 1,436, ru 4,743 / 1,400 (train / test); kept 2,000 / 1,000 each; English union 7,783.
-- qwen-lora Q05 (`.ledgers/qwen-lora/tasks/Q05-training-names.md`) downloads `en-{es,ru,ar}.txt` into
+- qwen-lora Q05 (`.ledgers/qwen-lora-2-data/tasks/Q05-training-names.md`) downloads `en-{es,ru,ar}.txt` into
   the same `.downloads/muse/`; same names, same URLs.
 
 ## Files touched

@@ -59,6 +59,8 @@ the same (ADR-QL08). Part I code (`scripts/run_core.py`, the three Part I models
 | ADR-QL11 | SPEC | New SPEC Part F; "Out of scope" training lines amended | SPEC currently forbids training |
 | ADR-QL12 | LLM client | Port SatIR's client (`src/satir/llm/`) into `src/llm/` with tests and `config/llm.yaml`; key `NLP_LLM_API_KEY`; cap 50 HKD | Already built and tested; cache means no paid call twice |
 | ADR-QL13 | Where is a language's signal lost? | Stage diagnostic S0 patch → S1 ViT → S2 merger → S3 LM layers → S4 reply, base (Q15) and adapters (Q16) | Tells run A from run B before and after training |
+| ADR-QL14 | Check embeddings before training? | Q15 is a gate for Q09: per-language verdict (train-A, train-B, rethink, drop, none) from rank-1 and cosine per stage | Days of HPC work only where the cheap check says it can help |
+| ADR-QL15 | One ledger or several? | Umbrella + four ordered ledgers (1 gate, 2 data, 3 training, 4 eval), IDs unchanged | The single ledger was too stacked |
 
 ## Data contract
 
@@ -91,14 +93,17 @@ Not committed (gitignored): `data/finetune/examples_*.jsonl` (regenerable, Q06),
   `model.visual.merger` fully. AdamW, cosine schedule, 3% warm-up, effective batch 16, 2 epochs.
   Learning-rate sweep {5e-5, 1e-4, 2e-4} per target on seed 0; best by dev metric; then seeds 0, 1, 2.
 
-## Phasing / task clusters (see STATE.md ledger)
+## Phasing (ADR-QL15: one ledger per phase)
 
-0. Groundwork (Q01–Q04, Q11): SPEC, 7-language baselines, split, LLM client, benchmark choice. All parallel.
-1. Data (Q05–Q06): names, dataset.
-2. Training (Q07–Q09): script, HPC, runs.
-3. Evaluation (Q10, Q12, Q13, Q15, Q16): adapter option, our tests, outside benchmarks, stage diagnostic
-   (Q15 on the base model, before training results are read; Q16 on the adapters).
-4. Write-up (Q14).
+1. `.ledgers/qwen-lora-1-gate/` (Q01, Q02, Q15) — SPEC, 7-language baselines, stage diagnostic and the
+   cosine gate. Runs first; its verdict decides which training runs happen.
+2. `.ledgers/qwen-lora-2-data/` (Q03, Q04, Q05, Q06) — split, LLM client, names, dataset. Runs in parallel
+   with 1; not gated.
+3. `.ledgers/qwen-lora-3-training/` (Q07, Q08, Q09) — script and HPC need 2; Q09 also needs 1's gate.
+4. `.ledgers/qwen-lora-4-eval/` (Q10, Q11, Q12, Q13, Q16, Q14) — adapter option and benchmark choice early;
+   the rest after 3.
+
+Umbrella index with all cross-ledger blockers: `.ledgers/qwen-lora/STATE.md`.
 
 ## Out of scope (post-initiative)
 

@@ -1,6 +1,6 @@
 # Q02 — Part V and V+3 on seven languages, base baselines
 REPO: this · Depends: — · Status: todo
-Read first: STATE.md, REFERENCE.md, then this.
+Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
 Owner's ask:

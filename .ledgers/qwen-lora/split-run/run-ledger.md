@@ -5,6 +5,10 @@ Lives at `.ledgers/qwen-lora/split-run/run-ledger.md`, committed on the integrat
 merge. It is the controller's recovery map: after compaction, a usage-limit stop or a new session, trust
 it and `git log`. Controller-owned: lanes never write it.
 
+Task files live in the four sub-ledgers since ADR-QL15 (`.ledgers/qwen-lora-1-gate/` … `-4-eval/`); lanes A–D
+map roughly onto them (A = 2-data + 3-training, B = Q03, C = 1-gate Q02/Q15 + 4-eval Q10, D = Q01 + Q11).
+Q09 additionally waits for Q15's gate (ADR-QL14) and launches only the runs it allows.
+
 How to run it: one controller session (the `split-the-build-for-agents` skill) creates the worktrees
 below, dispatches one implementer per task with that skill's `assets/lane-dispatch-template.md`, and merges
 each task into `integration/qwen-lora` as soon as it reports DONE. `integration/qwen-lora` reaches `main`
@@ -66,7 +70,7 @@ Start order: A (Q04), B (Q03), C (Q02), D (Q01) at once — 4 implementers, the 
 
 Splits at file boundaries: none needed.
 
-Controller-owned: `.ledgers/qwen-lora/STATE.md`, `DECISIONS.md`, this `split-run/` folder, `site/index.html`
+Controller-owned: `.ledgers/qwen-lora/STATE.md`, every sub-ledger's `STATE.md`, `DECISIONS.md`, this `split-run/` folder, `site/index.html`
 (regenerate with `.venv/bin/python -m scripts.build_site` after merging Q02 and Q14).
 
 Single-instance resources:

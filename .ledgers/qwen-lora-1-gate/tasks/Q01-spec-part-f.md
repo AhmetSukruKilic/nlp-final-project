@@ -1,6 +1,6 @@
 # Q01 — SPEC Part F and the out-of-scope change
 REPO: this · Depends: — · Status: todo
-Read first: STATE.md, REFERENCE.md, then this.
+Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
 Owner's ask:
@@ -37,7 +37,7 @@ out-of-scope lines and the status/priority lines named above.
   - `## Out of scope` :417; lines :419 ("Training or fine-tuning any model. The diffusion pictures stay an
     8-concept illustration.") and :423 ("Fine-tuning or adapting the VLM.").
 - `.ledgers/qwen-lora/PLAN.md` — Goal, invariant, Data contract, Training contract.
-- `.ledgers/qwen-lora/DECISIONS.md` — ADR-QL02 to ADR-QL10.
+- `.ledgers/qwen-lora/DECISIONS.md` — ADR-QL02 to ADR-QL10, ADR-QL13 (stage diagnostic), ADR-QL14 (gate).
 - `FINDINGS.md` :181-366 — the Part V numbers that motivate F (cite, don't copy tables).
 
 ## Files touched
@@ -53,6 +53,8 @@ out-of-scope lines and the status/priority lines named above.
       training ends"), outputs (`ft_sweep.csv`, `ft_runs.csv`, `ft_compare.csv`, `ft_compare.png`,
       `ft_benchmarks.csv`), compute (DTU HPC, LSF), risks (machine translations; one model; 3 seeds),
       "Done when:" (ADR-QL10).
+- [ ] Add to Part F the stage diagnostic (ADR-QL13: stages S0–S4, pairs, rank-1 + cosine columns) and the
+      gate table of ADR-QL14 verbatim, stated as fixed before Q15 runs.
 - [ ] Edit :419 to "Training or fine-tuning any model, except the LoRA fine-tune of Part F. The diffusion
       pictures stay an 8-concept illustration."
 - [ ] Edit :423 to "Fine-tuning the VLM beyond Part F (no full fine-tuning, no other VLM)."

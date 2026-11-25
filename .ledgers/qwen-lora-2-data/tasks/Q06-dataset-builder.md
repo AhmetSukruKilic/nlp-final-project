@@ -1,6 +1,6 @@
 # Q06 — Dataset builder
 REPO: this · Depends: Q03, Q05 · Status: todo
-Read first: STATE.md, REFERENCE.md, then this.
+Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
 Owner's ask:
@@ -66,7 +66,7 @@ them, don't edit), the test photos in `data/photos/`.
       (4) no fr/ja/zh/en example; (5) build is deterministic; (6) negative case — a dev class never in train.
 - [ ] Build; print counts per split, language and direction; write `dataset_stats.json`.
 - [ ] `--preview 24`; open the word-image sheet with Read (Latin, Cyrillic, Arabic, all four styles legible).
-- [ ] Run `verify-data-hygiene` (the preview sheet has no photos; photo examples are never drawn to disk).
+- [ ] Hygiene: check `git status --porcelain`: no `.env`, `cache/`, weights, adapters or `*.npz` staged (the `verify-data-hygiene` skill was removed on 2026-11-25, PR #6).
 
 ## Definition of done
 - About 750 x 48 train and 50 x 48 dev examples (exact counts in `dataset_stats.json`).

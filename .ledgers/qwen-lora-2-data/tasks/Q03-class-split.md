@@ -1,6 +1,6 @@
 # Q03 — Leakage-proof class split
 REPO: this · Depends: — · Status: todo
-Read first: STATE.md, REFERENCE.md, then this.
+Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
 Owner's ask:
@@ -56,7 +56,7 @@ as dev classes for the learning-rate sweep, following ADR-QL05. Q05 adds the per
       overlap rule lets "tiger shark" through (proves the rule is what drops it).
 - [ ] Run the builder; print pool size, dropped-by-overlap count with 10 examples, train and dev counts.
 - [ ] Run it twice and compare with `cmp`.
-- [ ] Run the `verify-data-hygiene` skill.
+- [ ] Hygiene: check `git status --porcelain`: no `.env`, `cache/`, weights, adapters or `*.npz` staged (the `verify-data-hygiene` skill was removed on 2026-11-25, PR #6).
 
 ## Definition of done
 - `data/finetune/split.tsv` exists, about 750 train + 50 dev rows (exact numbers in Notes).

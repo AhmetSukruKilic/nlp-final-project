@@ -1,6 +1,6 @@
 # Q14 — Write-up: FINDINGS, results page, HANDOVER
 REPO: this · Depends: Q12, Q13, Q16 · Status: todo
-Read first: STATE.md, REFERENCE.md, then this.
+Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
 Owner's ask:

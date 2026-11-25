@@ -1,6 +1,6 @@
 # Q13 — Run the outside benchmarks
 REPO: this · Depends: Q09, Q11 · Status: todo
-Read first: STATE.md, REFERENCE.md, then this.
+Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
 Owner's ask:
@@ -51,7 +51,7 @@ forgetting is measured.
       `ft_benchmarks.csv` (idempotent: replaces rows with the same benchmark, model, seed).
 - [ ] Submit 12 adapter jobs (6 adapters x 2 benchmarks); collect.
 - [ ] Add per-language mean over seeds and seed SD to the printed summary (not a separate file).
-- [ ] Run `verify-data-hygiene`.
+- [ ] Hygiene: check `git status --porcelain`: no `.env`, `cache/`, weights, adapters or `*.npz` staged (the `verify-data-hygiene` skill was removed on 2026-11-25, PR #6).
 
 ## Definition of done
 - `ft_benchmarks.csv` has rows for base and all six adapters on both benchmarks, per language where the

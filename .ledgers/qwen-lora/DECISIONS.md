@@ -190,3 +190,48 @@ diffusion plans in `.ledgers/plans/`.
 
 **Consequences:** two tasks (Q15, Q16); Q14 depends on Q16. Vision-only forward passes are cheap (no LM),
 so Q15 and Q16 run on the Mac. No existing output changes.
+
+## ADR-QL14 — 2026-11-25 — Cosine gate before training (strengthens ADR-QL13)
+
+**Context:** ADR-QL13 only required Q15's table to be committed before Q09's results were read. The owner
+asked whether the embeddings should be checked before committing to the hard part (HPC training) at all.
+Q15 costs one Q02 run plus a few minutes of vision-only passes; Q09 costs days of HPC work. Part V already
+shows es/ru weak at S3 (0.48, 0.50 vs en 0.90) and reading at ceiling at S4, but S1/S2 were never measured.
+
+**Decision:** Q15 is a gate for Q09. Q15 adds centered and raw cosine columns (`cos_match`, `cos_other`,
+`cos_match_raw`, `cos_other_raw`) next to rank-1, and records one gate verdict per trained language
+(es, ru, ar) in its `## Notes`, by this table, fixed now:
+
+| Q15 shows for the language (pair `pixels_photo`) | Verdict |
+|---|---|
+| S1 and S2 near chance (interval includes 0.02) and S3 weak | `train-B`: vision run first; run A is not expected to help |
+| S1 or S2 clearly above chance, S3 at best layer below English by more than the interval | `train-A`: LM run first |
+| S3 best layer within English's interval, only S4 `english` below | `rethink`: the representation is fine, the text output fails; Q09 does not start for this language until a new ADR |
+| Chance at every stage S0–S4 | `drop`: no training for this language; report as a limit |
+| Within English's interval at S1–S4 | `none`: no gap to close; train only as a control if at all |
+
+Q09 launches only the runs the verdicts allow: run A if any language is `train-A`, run B if any is
+`train-B`; both if the verdicts differ across languages. Data work (Q03–Q06) and the training script (Q07)
+are not gated: they are cheap and the same for every verdict.
+
+**Consequences:** Q09 depends on Q15. ADR-QL04's "both runs, 3 seeds each" holds only for runs the gate
+allows; a skipped run is reported with its verdict.
+
+## ADR-QL15 — 2026-11-25 — Split the ledger into four ordered ledgers
+
+**Context:** The owner found the single 16-task ledger too stacked and asked to separate it, with the
+blockers between parts noted.
+
+**Decision:** `.ledgers/qwen-lora/` stays as the umbrella: PLAN.md, this DECISIONS.md (the one shared ADR
+log), REFERENCE.md, an index STATE.md, the split-run plan. Tasks move, IDs unchanged, into:
+1. `.ledgers/qwen-lora-1-gate/` — Q01, Q02, Q15: SPEC, baselines, cosine gate.
+2. `.ledgers/qwen-lora-2-data/` — Q03, Q04, Q05, Q06: split, LLM client, names, dataset.
+3. `.ledgers/qwen-lora-3-training/` — Q07, Q08, Q09: script, HPC, runs.
+4. `.ledgers/qwen-lora-4-eval/` — Q10, Q11, Q12, Q13, Q16, Q14: adapters, benchmarks, comparison, write-up.
+Each has its own STATE.md (with a "Blocked by other ledgers" section), PLAN.md and EXECUTION_PROMPT.md.
+Every new ADR still goes into this file.
+
+**Why keep IDs:** other ledgers (vlm-completion, word-vectors, zeroshot-layers) already reference Q02, Q04,
+Q05, Q10, Q14 by ID; renumbering would break them silently.
+
+**Consequences:** a session works one sub-ledger. Cross-ledger dependencies are written as `Q06 (2-data)`.
