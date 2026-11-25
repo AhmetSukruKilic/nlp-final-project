@@ -6,7 +6,7 @@
 
 Needs the Part V hidden states (python -m scripts.run_vlm) for the photo means, and data/photos and
 data/fonts. Writes results/<user>/core/: vlm_conflict.csv, vlm_conflict.png, vlm_conflict_meta.json, and
-nearest/vlm_conflict_examples.png (gitignored: it shows ImageNet photos). Hidden states go to
+nearest/vlm_conflict_examples.png. Hidden states go to
 results/<user>/embeddings/vlm_conflict_<model>.npz.
 """
 
@@ -162,7 +162,7 @@ def main() -> None:
     meta = {"model": VLM_ID, "n": n, "seed": SEED, "n_perm": N_PERM_LAYER, "filler": FILLER,
             "pairs": [{"pictured": words[i], "written": words[j], "photo": int(k),
                        **{key: s[i] for key, s in strings.items()}} for i, (j, k) in enumerate(zip(written, pick))],
-            "examples": "nearest/vlm_conflict_examples.png (gitignored) rows: none, word_en, word_zh, nonword_en, nonword_zh; first 10 pairs"}
+            "examples": "nearest/vlm_conflict_examples.png rows: none, word_en, word_zh, nonword_en, nonword_zh; first 10 pairs"}
     if replies:
         meta["replies_first_pair"] = replies
     (CORE_DIR / "vlm_conflict_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))

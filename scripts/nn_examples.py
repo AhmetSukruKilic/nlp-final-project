@@ -6,7 +6,7 @@
 For each example the figure shows the word image, then its k nearest single photos, each captioned with
 the photo's class (green = the word's own concept, red = another one).
 
-Two views per model, written to results/<user>/core/nearest/examples/ (gitignored: ImageNet photos):
+Two views per model, written to results/<user>/core/nearest/examples/:
   <model>_<lang>.png       n right words (left) next to n wrong words (right) for one language
   <model>_concept_<w>.png  one concept the model gets right in English, its word in every language
   <model>_vs_en_<lang>.png the same right and wrong words, each under its English version
