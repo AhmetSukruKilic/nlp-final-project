@@ -59,3 +59,9 @@ controller, one at a time; lanes run tests and seconds-long scripts only, and ne
 - `C11 (code): complete (2c8ef0c..7a43732, pytest 57 passed, --help imports without a model)`
 - `C11 (code): merged into integration; STATE row in_progress (run pending on Ahmet's Mac)`
 - `C02 follow-up (ADR-XL13) + C03 phase 1: dispatched lane A (resumed)`
+- `ctrl: bridge cache built (generate.bridge_data, 4750 photos, lambda 1.0, held-out cosine 0.6163 = pilot, 903 s incl. unCLIP download)`
+- `C06 code + C11 raqm guard: dispatched lane C (resumed)`
+- `C07 phase 1 (code): dispatched lane B (resumed)`
+- `C02 follow-up: df66eea (ADR-XL13; NaN also counts as empty, for CSV round trips — cannot change a planned number)`
+- `C03 phase 1: 45144f3 (script only; Verification passed on pre-fix arrays; outputs not committed)`
+- `lane A: merged into integration (XL13 fix + C03 script); C03 phase 2 waits for the Part I rerun (staging folder results/k3ngi-b-rerun/)`
