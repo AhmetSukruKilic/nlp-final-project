@@ -1,4 +1,4 @@
-# Run ledger — plan: `.ledgers/qwen-lora/` (Q01–Q14)
+# Run ledger — plan: `.ledgers/qwen-lora/` (Q01–Q16)
 
 Integration: `integration/qwen-lora` in `.worktrees/qwen-lora-int` · planned 2026-11-25 · **not started**
 Lives at `.ledgers/qwen-lora/split-run/run-ledger.md`, committed on the integration branch at every
@@ -19,10 +19,11 @@ Q11 ─────────────────────────�
 Q03 ──┐                                                            │
 Q04 ──┴─ Q05 ─ Q06 ─ Q07 ─┬─ Q08 ─ Q09 ─┬─ Q12 ─┐                  │
                           │              └───────┼─ Q13 ◄───────────┘
-Q02 ──────────────────────┴─ Q10 ────────────────┘                  Q14 ◄─ Q12, Q13
+Q02 ─┬────────────────────┴─ Q10 ────────────────┘                  Q16 ◄─ Q10, Q12, Q15
+     └─ Q15 ──────────────────────────────────────────────────────── Q14 ◄─ Q12, Q13, Q16
 ```
 
-Critical path: Q04 → Q05 → Q06 → Q07 → Q08 → Q09 → Q12 → Q14. Most of it is gated by people and the
+Critical path: Q04 → Q05 → Q06 → Q07 → Q08 → Q09 → Q12 → Q16 → Q14. Most of it is gated by people and the
 cluster, not by agents (see "Human gates").
 
 ## File matrix (hot spots only; full footprints in each task's `## Files touched`)
@@ -49,16 +50,19 @@ No file is edited by two lanes that run at the same time.
 | 0 (hour zero) | none — no surface is shared by concurrent lanes | integration | `integration/qwen-lora` | — |
 | A (data → training) | Q04 → Q05 → Q06 → Q07 → Q08 → Q09 | `.worktrees/qwen-lora-a` | `qwen-lora-a` | `src/llm/`, `config/llm.yaml`, `src/ft_names.py`, `src/ft_dataset.py`, `src/ft_train.py`, `scripts/build_ft_names.py`, `scripts/build_ft_dataset.py`, `scripts/train_lora.py`, `scripts/collect_ft_runs.py`, `hpc/`, `data/finetune/names.tsv`, `spot_check.tsv`, `dataset_stats.json`, `.gitignore`, `requirements.txt`, `README.md`, `scripts/setup.sh`, their tests |
 | B (split) | Q03 | `.worktrees/qwen-lora-b` | `qwen-lora-b` | `src/ft_split.py`, `scripts/build_ft_split.py`, `tests/test_ft_split.py`, `data/finetune/split.tsv` |
-| C (evaluation code) | Q02 → Q10 | `.worktrees/qwen-lora-c` | `qwen-lora-c` | `scripts/run_vlm.py`, `scripts/run_behaviour.py`, `scripts/run_conflict.py`, `src/vlm.py`, `src/outputs.py`, `tests/test_vlm.py`, `tests/test_outputs.py`, `scripts/build_site.py` + `site/*` (Q02 only), base `vlm_*` result files |
+| C (evaluation code) | Q02 → Q15 → Q10 | `.worktrees/qwen-lora-c` | `qwen-lora-c` | `scripts/run_vlm.py`, `scripts/run_behaviour.py`, `scripts/run_conflict.py`, `src/vlm.py`, `src/outputs.py`, `tests/test_vlm.py`, `tests/test_outputs.py`, `src/vlm_stages.py`, `scripts/run_stages.py`, `tests/test_vlm_stages.py`, `scripts/build_site.py` + `site/*` (Q02 only), base `vlm_*` and `vlm_stages*` result files |
 | D (docs and research) | Q01 → Q11 | `.worktrees/qwen-lora-d` | `qwen-lora-d` | `SPEC.md`, the Q11 task file's Notes |
-| Close | Q12 ∥ Q13, then Q14 | integration | `integration/qwen-lora` | Q12: `src/ft_compare.py`, `scripts/ft_compare.py`, tagged results; Q13: `scripts/run_ft_benchmarks.py`, `hpc/eval.lsf` bench branch; Q14: write-up files |
+| Close | Q12 ∥ Q13, then Q16, then Q14 | integration | `integration/qwen-lora` | Q12: `src/ft_compare.py`, `scripts/ft_compare.py`, tagged results; Q13: `scripts/run_ft_benchmarks.py`, `hpc/eval.lsf` bench branch; Q16: `scripts/run_stages.py`, `src/vlm_stages.py` (edits), tagged stage results; Q14: write-up files |
 
 Start order: A (Q04), B (Q03), C (Q02), D (Q01) at once — 4 implementers, the cap.
 - Q05 starts in lane A when Q03 (lane B) **and** Q04 are merged; lane A merges integration forward first.
+- Q15 runs in lane C right after Q02 (needs only Q02's outputs; uses the Qwen slot for vision-only passes,
+  a few minutes) and must be merged before any Q09 result is read (ADR-QL13).
 - Q10 starts in lane C when Q02 is merged **and** Q07 (lane A) is merged; lane C merges integration
   forward first.
 - Q12 and Q13 run in parallel in two fresh worktrees off integration (`qwen-lora-e`, `qwen-lora-f`) once
-  Q09 + Q10 (Q12) and Q09 + Q11 (Q13) are merged; their files do not overlap. Q14 runs alone at the end.
+  Q09 + Q10 (Q12) and Q09 + Q11 (Q13) are merged; their files do not overlap. Q16 follows Q12 in `qwen-lora-e`
+  (it reads Q12's tagged outputs). Q14 runs alone at the end.
 
 Splits at file boundaries: none needed.
 

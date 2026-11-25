@@ -1,5 +1,5 @@
 # Q14 — Write-up: FINDINGS, results page, HANDOVER
-REPO: this · Depends: Q12, Q13 · Status: todo
+REPO: this · Depends: Q12, Q13, Q16 · Status: todo
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -37,7 +37,8 @@ all result CSVs.
 - `HANDOVER.md` — whole file is stale (2026-11-21).
 - `README.md` — "Layout" list.
 - `SPEC.md` — Part II status line, Part F (Q01).
-- `results/<user>/core/ft_compare.csv`, `ft_compare.png`, `ft_benchmarks.csv`, `ft_runs.csv`, `ft_sweep.csv`.
+- `results/<user>/core/ft_compare.csv`, `ft_compare.png`, `ft_benchmarks.csv`, `ft_runs.csv`, `ft_sweep.csv`,
+  `vlm_stages.csv`, `vlm_stages.png` (Q15), `vlm_stages_compare.csv`, `vlm_stages_compare.png` (Q16).
 
 ## Files touched
 - `FINDINGS.md` — edit (section 11, "What this means", "What this does not show", "Next", "Reproduce")
@@ -52,6 +53,9 @@ all result CSVs.
 - [ ] Draft section 11 from the two CSVs: table per language (base, lm, vision, difference with interval)
       for `pixels_photo_best` and `english_from_pixels`; prose for transfer (fr, ja), forgetting (en, zh,
       `photo_english`, English benchmark), reading check, LM vs vision, outside multilingual benchmark.
+- [ ] Add the stage diagnostic (ADR-QL13): where each language loses its signal in the base model
+      (`vlm_stages.csv`, Q15) and at which stage each run changed it (`vlm_stages_compare.csv`, Q16),
+      checked against Q15's written prediction.
 - [ ] Update "What this means", "What this does not show", "Next", "Reproduce" (training and eval commands).
 - [ ] Add the results-page section; rebuild; open `site/index.html` and check it renders.
 - [ ] Rewrite `HANDOVER.md` state; update `README.md` and the SPEC status line.

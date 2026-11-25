@@ -58,6 +58,7 @@ the same (ADR-QL08). Part I code (`scripts/run_core.py`, the three Part I models
 | ADR-QL10 | Done | Base vs fine-tuned tables, 7 languages, 95% intervals, FINDINGS + results-page sections; honest null counts | Report-ready |
 | ADR-QL11 | SPEC | New SPEC Part F; "Out of scope" training lines amended | SPEC currently forbids training |
 | ADR-QL12 | LLM client | Port SatIR's client (`src/satir/llm/`) into `src/llm/` with tests and `config/llm.yaml`; key `NLP_LLM_API_KEY`; cap 50 HKD | Already built and tested; cache means no paid call twice |
+| ADR-QL13 | Where is a language's signal lost? | Stage diagnostic S0 patch → S1 ViT → S2 merger → S3 LM layers → S4 reply, base (Q15) and adapters (Q16) | Tells run A from run B before and after training |
 
 ## Data contract
 
@@ -95,7 +96,8 @@ Not committed (gitignored): `data/finetune/examples_*.jsonl` (regenerable, Q06),
 0. Groundwork (Q01–Q04, Q11): SPEC, 7-language baselines, split, LLM client, benchmark choice. All parallel.
 1. Data (Q05–Q06): names, dataset.
 2. Training (Q07–Q09): script, HPC, runs.
-3. Evaluation (Q10, Q12, Q13): adapter option, our tests, outside benchmarks.
+3. Evaluation (Q10, Q12, Q13, Q15, Q16): adapter option, our tests, outside benchmarks, stage diagnostic
+   (Q15 on the base model, before training results are read; Q16 on the adapters).
 4. Write-up (Q14).
 
 ## Out of scope (post-initiative)

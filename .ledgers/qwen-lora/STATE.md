@@ -25,7 +25,7 @@ learning rates, seeds, example counts) from `PLAN.md` exactly; do not invent new
 Q11 can run in parallel with it.
 
 Parallel option: `split-run/run-ledger.md` runs this ledger as 4 agent lanes (A: Q04→Q09, B: Q03,
-C: Q02→Q10, D: Q01→Q11, then Q12 ∥ Q13, then Q14) with one controller session. Serial execution with
+C: Q02→Q15→Q10, D: Q01→Q11, then Q12 ∥ Q13, then Q16, then Q14) with one controller session. Serial execution with
 `EXECUTION_PROMPT.md` stays valid; pick one mode per run.
 
 ## Environment
@@ -47,7 +47,7 @@ C: Q02→Q10, D: Q01→Q11, then Q12 ∥ Q13, then Q14) with one controller sess
   Unblocks Q09's final runs (the sweep may start before).
 - **DTU HPC access**: SSH host, which GPU queues the student account may use. Unblocks Q08.
 
-## Task ledger (Q01–Q14)
+## Task ledger (Q01–Q16)
 
 Statuses: todo → in_progress → done → (blocked if waiting on user).
 `Repo`: blank = this repo.
@@ -68,11 +68,17 @@ Statuses: todo → in_progress → done → (blocked if waiting on user).
 | Q11 | Pick the outside benchmarks | | todo | — |
 | Q12 | Evaluate every adapter, base vs fine-tuned tables | | todo | Q09, Q10 |
 | Q13 | Run the outside benchmarks | | todo | Q09, Q11 |
-| Q14 | Write-up: FINDINGS, results page, HANDOVER | | todo | Q12, Q13 |
+| Q14 | Write-up: FINDINGS, results page, HANDOVER | | todo | Q12, Q13, Q16 |
+| Q15 | Stage diagnostic on the base model | | todo | Q02 |
+| Q16 | Stage diagnostic on the six adapters | | todo | Q10, Q12, Q15 |
 
 ## Critical path
 
-Q03 + Q04 → Q05 → Q06 → Q07 → Q08 → Q09 → Q12 → Q14.
+Q03 + Q04 → Q05 → Q06 → Q07 → Q08 → Q09 → Q12 → Q16 → Q14.
+
+Q15 (added 2026-11-25, ADR-QL13) has no training dependency but must be committed before anyone reads a
+Q09 result: its table is the written prediction for run A vs run B. It creates new files only, so it can
+run in parallel with anything after Q02.
 
 ## Backlog (deferred, unnumbered — promote to a task when its trigger fires)
 

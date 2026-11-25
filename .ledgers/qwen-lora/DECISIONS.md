@@ -160,3 +160,33 @@ validation, with tests.
 **Consequences:** `requests`, `pydantic`, `pyyaml`, `certifi` join `requirements.txt`. Open question for
 the owner: is the `st4011` gateway allowed for the NLP course project (the subdomain suggests another
 course)? Q04 cannot make live calls until answered.
+
+## ADR-QL13 — 2026-11-25 — Stage-by-stage diagnostic before and after training
+
+**Context:** The owner raised a debugging question the plan did not answer: when a language fails, is it
+because the model never embeds that language's word near its meaning, or because a later stage (the
+part that turns an embedding into text, or the diffusion decoder in the DINO pipeline) does not use an
+embedding that is fine? Part V measured only the language-model layers (37 states) and the text reply
+(V+3); the vision encoder and the merger were never measured. ADR-QL04 trains LoRA on the LM (run A) or on
+the ViT + merger (run B) without knowing where the gap is.
+
+**Decision:** Measure every stage of Qwen with the same score, per language (all 7):
+- S0 `visual.patch_embed` output (pixels only, a floor), S1 ViT output before the merger (width 1280,
+  mean over the image's 256 patches), S2 merger output (width 2048, mean over the image's 64 tokens),
+  S3 LM layers 0–36 (the Part V last-token states), S4 the text reply (V+3 `read` and `english`).
+- Pairs: word image in X → photo means (meaning) and word image in X → English word image of the same
+  concept (agreement across languages).
+- Score: rank-1 share, 95% bootstrap interval, centered cosine gap and permutation p, computed with
+  `src.vlm.layer_rows` (each set centered on its own mean, as in Part I and V).
+- Q15 runs it on the base model and its table is committed before any Q09 result is looked at; it is the
+  written prediction for run A vs run B. Q16 runs it on the six adapters.
+
+**Why not cosine values alone:** a raw cosine is inflated by the shared "black text on white" component
+and has no reference; rank among the 50 concepts against a permutation baseline is comparable across
+stages of different width.
+
+**Why not the DINO → bridge → unCLIP ladder here:** different model and code; it belongs with the
+diffusion plans in `.ledgers/plans/`.
+
+**Consequences:** two tasks (Q15, Q16); Q14 depends on Q16. Vision-only forward passes are cheap (no LM),
+so Q15 and Q16 run on the Mac. No existing output changes.
