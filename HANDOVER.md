@@ -74,7 +74,7 @@ Treat the vision model as a word-embedding model and test it with the course's t
 Order: V first (does not need E0). For A to D: E0 first (about 40 minutes of compute), then A + D1, B,
 C + D2 can go in parallel, one person each.
 
-## Idea under discussion (2026-11-25): does DINOv3 read the languages written on things?
+## Proposed idea (2026-11-25, not agreed by the team): does DINOv3 read the languages written on things?
 
 DINOv3-H hits 15 of 50 Russian words (`ranks.csv`), and five of them look like no English or
 European form: муха (fly), носок (sock), кроватка (crib), ванна (bathtub), стиральная машина (washer).
@@ -84,7 +84,7 @@ training photos (labels, packaging, signs), so it reads each language roughly as
 language is written on the objects. That fits the paper's "from images alone" but reads its
 "word meaning" as co-occurrence, which would also explain its weak synonym score (6%).
 
-First step, decided: **nearest-photo check.** Run multilingual OCR on the photos that
+Proposed first step: **nearest-photo check.** Run multilingual OCR on the photos that
 `scripts/nearest_photos.py` puts nearest each word image (needs the ImageNet photos locally). If the
 nearest photos for муха or носок contain written Russian or the word itself, that is direct evidence of a
 text shortcut. If they are clean photos of a fly or a sock, the association story weakens. Either way it
