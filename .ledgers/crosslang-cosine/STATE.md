@@ -5,7 +5,7 @@ Last session ended: **Parallel run in progress on Kenji's Mac** (controller + la
 `split-run/run-ledger.md`). C01 done and merged (SPEC section X, picture stage "pending owner"). ADR-XL12
 appended (C11 npz also stores `mean__text_{lang}`). Kenji's Part I rerun does **not** match Ahmet's
 `metrics.csv`: Pillow on this Mac has no raqm (fribidi missing), so Arabic word images render reversed and
-unjoined (Open blockers 3). Qwen runs (C11 full run, C06) are to happen on Ahmet's Mac (Kenji's decision).
+unjoined (Open blockers 3, since resolved: fribidi installed, rerun matches Ahmet's exactly). Qwen runs (C11 full run, C06) are to happen on Ahmet's Mac (Kenji's decision).
 Prior: **Ledger written, no task started.** A planning agent read the owner's brief,
 `src/compare.py`, `src/vlm.py`, `scripts/run_core.py`, `scripts/run_behaviour.py`, `scripts/generate.py`,
 `scripts/nn_decode.py`, `docs/diffusion-decode.md`, the Qwen gate ledger (Q02, Q15) and the npz keys on
@@ -81,12 +81,10 @@ merged to `main` early and tell Uffe.
 2. **ADR-XL08 (proposed)** — do not commit the ~400 single PNGs (~150 MB) under
    `generated/dinov3_h/nn_decode/`; commit CSVs, figures and one contact sheet. Unblocks C08's commit.
    (If the owner wants them committed or ignored instead, append an ADR.)
-3. **Arabic rendering on Kenji's Mac** (2026-11-25) — Pillow 13.0.0 there has no raqm because fribidi is
-   missing, so Arabic word images render left-to-right with unjoined letters (seen in `words.png` against
-   Ahmet's); Latin/Cyrillic spacing differs slightly too. Kenji's Part I rerun differs from Ahmet's
-   `metrics.csv` by up to 0.08 rank-1 (CLIP `ar_en` 0.02 vs 0.10). Needs `brew install fribidi` by Kenji,
-   then a `run_core` rerun that matches Ahmet's numbers. Blocks the C03 and C07 runs and the commit of the
-   Part I rerun; does not block code.
+3. ~~Arabic rendering on Kenji's Mac~~ — **resolved 2026-11-25.** Pillow there had no raqm (fribidi
+   missing), so Arabic word images rendered reversed and unjoined and the Part I rerun differed from Ahmet's
+   `metrics.csv` (up to 0.08 rank-1). Kenji installed fribidi; Arabic now renders pixel-identical to Ahmet's
+   and the rerun matches his `metrics.csv` on all 78 rows. Committed as Kenji's Part I rerun.
 
 ## Task ledger (C01–C11)
 

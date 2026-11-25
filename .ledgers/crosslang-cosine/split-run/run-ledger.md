@@ -65,3 +65,4 @@ controller, one at a time; lanes run tests and seconds-long scripts only, and ne
 - `C02 follow-up: df66eea (ADR-XL13; NaN also counts as empty, for CSV round trips — cannot change a planned number)`
 - `C03 phase 1: 45144f3 (script only; Verification passed on pre-fix arrays; outputs not committed)`
 - `lane A: merged into integration (XL13 fix + C03 script); C03 phase 2 waits for the Part I rerun (staging folder results/k3ngi-b-rerun/)`
+- `ctrl: Kenji installed fribidi (raqm 0.11.0); Arabic renders pixel-identical to Ahmet's; run_core rerun (232 s) matches Ahmet's metrics.csv on all 78 rows; moved into results/k3ngi-b/ and committed`
