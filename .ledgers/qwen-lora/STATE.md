@@ -41,8 +41,8 @@ gate. 4-eval's Q11 can start any time; Q10 after Q02 and Q07; the rest after Q09
 | # | Ledger | Tasks | Blocked by | Blocks |
 |---|---|---|---|---|
 | 1 | `.ledgers/qwen-lora-1-gate/` | Q01, Q02, Q15 | crosslang-cosine C11 (Q15) | 3-training Q09 (gate), 4-eval Q10 (Q02), Q16 (Q15) |
-| 2 | `.ledgers/qwen-lora-2-data/` | Q03, Q04, Q05, Q06 | owner: gateway + key (Q04 live, Q05) | 3-training Q07 (Q06) |
-| 3 | `.ledgers/qwen-lora-3-training/` | Q07, Q08, Q09 | 2-data Q06; 1-gate Q15; owner: HPC, spot check | 4-eval Q10 (Q07), Q12, Q13 (Q09) |
+| 2 | `.ledgers/qwen-lora-2-data/` | Q03, Q04, Q05, Q06 | — | 3-training Q07 (Q06) |
+| 3 | `.ledgers/qwen-lora-3-training/` | Q07, Q08, Q09 | 2-data Q06; 1-gate Q15; native spot check | 4-eval Q10 (Q07), Q12, Q13 (Q09) |
 | 4 | `.ledgers/qwen-lora-4-eval/` | Q10, Q11, Q12, Q13, Q16, Q14 | 1-gate Q02, Q15; 3-training Q07, Q09; crosslang-cosine C11 (Q16) | — |
 
 ## All tasks (status mirror — each sub-ledger's STATE.md is the source of truth)
@@ -74,20 +74,17 @@ Q02 + crosslang C11 (Kenji) → Q15 (gate) and Q03 + Q04 → Q05 → Q06 → Q07
 
 - Mac: `.venv/` exists with torch, transformers 5.23; `bash scripts/setup.sh` recreates it. Qwen weights
   are in the Hugging Face cache. ImageNet val parquet in `.downloads/imagenet_val/`.
-- LLM gateway: the owner puts `NLP_LLM_API_KEY=...` in `.env` (gitignored by Q04). Never print it.
-- DTU HPC: owner's student account; Q08 sets it up. SSH host to confirm with the owner
-  (DTU's documented login nodes are `login1.hpc.dtu.dk` / `login2.hpc.dtu.dk`).
+- LLM gateway: Uffe puts his own `NLP_LLM_API_KEY=...` in `.env` (gitignored by Q04). Never print it.
+- DTU HPC: Uffe's own access; Q08 sets it up (DTU's documented login nodes are `login1.hpc.dtu.dk` /
+  `login2.hpc.dtu.dk`).
 
 ## Open blockers / decisions for the user
 
-- **Is the `st4011.loping151.net` gateway allowed for the NLP course project?** The subdomain suggests a
-  different course. Unblocks 2-data Q04's live smoke call and Q05's LLM translations. If not allowed,
-  append an ADR choosing another translator.
-- **Set `NLP_LLM_API_KEY` in this repo's `.env`** (same value as `SATIR_LLM_API_KEY` in SatIR's `.env`,
-  copied by the owner, not by an agent). Unblocks 2-data Q04 live smoke, Q05.
 - **Native-speaker spot check** of `data/finetune/spot_check.tsv` (30 rows each: es, ru, ar) after Q05.
   Unblocks 3-training Q09's final seeds (the sweep may start before).
-- **DTU HPC access**: SSH host, which GPU queues the student account may use. Unblocks 3-training Q08.
+
+Resolved 2026-11-25 (ADR-QL17): Uffe has his own access to the course LLM gateway (key in his `.env`) and
+to DTU HPC; the SatIR client source is in `.ledgers/qwen-lora-2-data/reference/satir-llm/`.
 
 ## Backlog (deferred, unnumbered — promote to a task when its trigger fires)
 

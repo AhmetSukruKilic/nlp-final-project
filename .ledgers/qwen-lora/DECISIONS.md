@@ -252,3 +252,18 @@ Q02 still runs Part V and V+3 for 7 languages (vlm_layers.csv, behaviour summary
 **Consequences:** The gate (Q15) waits for Kenji's C11; C11 has no dependencies and starts first. Q15 itself
 becomes a short scoring task (no Qwen job). ADR-QL13's stage definitions are unchanged; only who extracts
 changed. Older notes saying Q15 extracts S0–S2 were true when written.
+
+## ADR-QL17 — 2026-11-25 — Uffe runs the Qwen ledgers with his own gateway and HPC access; client source in the repo
+
+**Context:** ADR-QL12 had the owner set the LLM key and ADR-QL07 had jobs run on the owner's DTU HPC
+account, which made the owner a blocker for Q04, Q05, Q08, Q09. The owner: "he has all access to those just
+add llm gateway from my old implemenation inside plan". The SatIR client lived only on the owner's machine.
+
+**Decision:** Uffe uses his own `NLP_LLM_API_KEY` (in his `.env`) and his own DTU HPC access. The SatIR client
+(`client.py`, `cache.py`, `cost.py`, `__init__.py`, `config/llm.yaml`, two test files) is copied verbatim into
+`.ledgers/qwen-lora-2-data/reference/satir-llm/` (test files renamed `satir_test_*.py` so pytest never
+collects them); Q04 ports from there. No key, `.env` or cache is copied. The gateway-permission blocker is
+closed.
+
+**Consequences:** ADR-QL12's port and ADR-QL07's LSF setup stand; only who holds the key and the account
+changes. The owner is no longer a blocker for the Qwen ledgers; the native spot check remains.
