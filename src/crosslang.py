@@ -173,6 +173,11 @@ def lookalike_rows(E: dict, words: dict[str, list[str]]) -> list[dict]:
     return rows
 
 
+def _empty(v) -> bool:
+    """No answer: "", None or a float NaN."""
+    return v is None or (isinstance(v, str) and v == "") or (isinstance(v, float) and v != v)
+
+
 def agreement_rows(outputs: dict[str, Sequence], correct: dict[str, np.ndarray] | None, n_perm=N_PERM_LAYER,
                    seed=SEED) -> list[dict]:
     """outputs: language -> n categorical outputs in concept order (normalized replies, or labels);
@@ -183,7 +188,11 @@ def agreement_rows(outputs: dict[str, Sequence], correct: dict[str, np.ndarray] 
     over concepts, N_BOOT, seed), chance_same (mean `same` when B's concepts are shuffled, n_perm times),
     p (share of shuffles with same >= observed, (1 + ge) / (1 + n_perm)), both_correct (share where both
     are correct; NaN without `correct`). Each row draws its shuffles from a fresh
-    np.random.default_rng(seed), as permutation_pvalue does."""
+    np.random.default_rng(seed), as permutation_pvalue does.
+
+    An empty output ("", None, or a float NaN as pandas reads an empty CSV cell) is no answer (ADR-XL13):
+    it never agrees, not even with another empty one, in `same` and in every shuffle. n stays the number
+    of concepts, so an empty output counts as a disagreement. 0 and other integer labels are answers."""
     _check_langs(outputs)
     rows = []
     for a, b in PAIRS:
@@ -193,8 +202,10 @@ def agreement_rows(outputs: dict[str, Sequence], correct: dict[str, np.ndarray] 
         n = len(out_a)
         if n == 0 or len(out_b) != n:
             raise ValueError(f"{a}-{b}: need equal non-empty lengths, got {len(out_a)} and {len(out_b)}")
-        code = {v: i for i, v in enumerate(dict.fromkeys(out_a + out_b))}
-        ca, cb = np.array([code[v] for v in out_a]), np.array([code[v] for v in out_b])
+        code = {v: i for i, v in enumerate(dict.fromkeys(v for v in out_a + out_b if not _empty(v)))}
+        # empty outputs get -1 in A and -2 in B: they match nothing, not even each other (ADR-XL13)
+        ca = np.array([-1 if _empty(v) else code[v] for v in out_a])
+        cb = np.array([-2 if _empty(v) else code[v] for v in out_b])
         hits = ca == cb
         obs = int(hits.sum())
         rng = np.random.default_rng(seed)
