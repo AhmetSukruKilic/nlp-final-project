@@ -1,0 +1,85 @@
+# C07 — Image generator: bridge stage (no drawing)
+REPO: this · Depends: C01, C02 · Status: todo
+Read first: STATE.md, REFERENCE.md, then this.
+
+## Goal
+Owner's ask:
+
+> we are not sure whether different languages embeded similar or generator (eg embedding->text or embeding->image difusion model) actually understand different embeddings did you understand. So we are trying to debug it
+> we can check cosine similarity for embeddings what do you think
+> i meant actually cos ledger for output of different language's same meaning words
+> if i pick 1 i create a ledger for all both text generation (embed->text gwen 2.5) and photo generation (embed->photo unclip)
+
+The "embedding → picture" generator is DINOv3-H word embedding minus its language mean → ridge bridge
+into CLIP ViT-L/14 image space → Stable unCLIP. This task measures the vector the decoder is handed,
+before any drawing: does the bridge keep the seven language versions of a concept together, or pull
+them apart? Pure numpy on the existing bridge cache; seconds. C08 draws and re-encodes the pictures.
+
+## Before / After
+
+| | Today | After this task |
+|---|---|---|
+| "Does the bridge keep chien and собака together?" | Unknown; only the 8-concept pilot pictures exist | `crosslang_pictures.csv` rows `stage=bridge`, all 42 ordered pairs |
+| The starting point of the picture path | Part I DINOv3-H rows | `stage=dino` rows (the same centered directions), equal to C03's `dinov3_h` rows when C03 has run |
+| Word decode inputs against photo decode inputs | Not compared | rows `lang_b = photo` at `dino` and `bridge`: each language's bridged word vs the bridged photo mean |
+| Bridge quality | Printed by `generate.py` (held-out cosine 0.6163 in the pilot) | Same number printed and written into Notes |
+
+**Unchanged on purpose:** `scripts/generate.py`, `scripts/nn_decode.py`, `bridge_dinov3_h.npz`,
+`core_dinov3_h.npz`, every generated picture and pilot CSV.
+
+## Non-negotiables
+- If `EMBEDDINGS_DIR / "bridge_dinov3_h.npz"` is missing, exit 1 with a message. Never call
+  `bridge_data` without its cache (it downloads the decoder and ImageNet photos).
+- Bridge: `fit_bridge(**bridge_data("dinov3_h", set(tested), device="cpu", force=False))` where `tested` =
+  the manifest's `imagenet_index` values; with the cache present no model is loaded.
+- Directions exactly as `nn_decode.main` :182-184: word = `core[lang] - core[lang].mean(axis=0)`;
+  photo = `core["photo"] - b["mx"]`. Bridged = `to_decoder_space(direction, b)` (768-d).
+- Rows: `output=picture, model=dinov3_h, route=pixels, readout=""`, `stage ∈ {dino, bridge}`, `layer`
+  empty; `pair_rows(E, against=photo)` for the `lang_b = photo` rows.
+- Save `EMBEDDINGS_DIR / "crosslang_bridge_dinov3_h.npz"` (`words`, `bridge__{lang}`, `bridge__photo`);
+  C08 reads it to draw exactly these vectors.
+
+## Context (anchors)
+- `scripts/generate.py` — `bridge_data` :68 (cache path :70), `fit_bridge` :91 (returns `W, mx, my, sx,
+  lambda, heldout_cosine, y_centered_norm`), `to_decoder_space` :114.
+- `scripts/nn_decode.py` — `load_core` :45, directions :182-184.
+- `src/crosslang.py` (C02) — `pair_rows`, `lookalike_rows`, `plot_heatmap`.
+
+## Files touched
+- `scripts/run_crosslang_pictures.py` — create (docstring; `--stage bridge` here, `--stage picture` added by C08)
+- `results/<user>/core/crosslang_pictures.csv` — create
+- `results/<user>/core/crosslang_pictures_lookalike.csv` — create
+- `results/<user>/core/crosslang/heatmap_picture_dinov3_h_pixels_{dino,bridge}.png` — create
+- `results/<user>/embeddings/crosslang_bridge_dinov3_h.npz` — create (gitignored)
+
+## Steps
+- [ ] Write the script (`--stage bridge`); it rewrites the CSV from every stage whose input exists.
+- [ ] Run it; record lambda and held-out cosine.
+- [ ] Open both heatmaps with Read; run the `verify-experiment` skill.
+- [ ] Notes: mean top1 per group at `dino` and `bridge`, and the `lang_b = photo` top1 per language.
+
+## Definition of done
+- 2 stages × (42 + 7) = 98 rows; `dino` rows equal `crosslang_embeddings.csv` `dinov3_h` `final` rows if that file exists.
+
+## Verification
+```bash
+.venv/bin/python -m pytest -q tests && .venv/bin/python -m scripts.run_crosslang_pictures --stage bridge && .venv/bin/python - <<'EOF'
+import pandas as pd
+from src.config import CORE_DIR
+p = pd.read_csv(CORE_DIR / "crosslang_pictures.csv")
+b = p[p.stage.isin(["dino", "bridge"])]
+assert len(b) == 2 * (42 + 7), len(b)
+assert set(b[b.lang_b == "photo"].lang_a) == {"en", "es", "fr", "ru", "ar", "ja", "zh"}
+f = CORE_DIR / "crosslang_embeddings.csv"
+if f.exists():
+    e = pd.read_csv(f)
+    e = e[(e.model == "dinov3_h") & (e.stage == "final")]
+    m = b[b.stage == "dino"].merge(e, on=["lang_a", "lang_b"], suffixes=("", "_e"))
+    assert len(m) == 42 and (m.top1 - m.top1_e).abs().max() < 1e-9 and (m.gap - m.gap_e).abs().max() < 1e-5
+print(b[b.lang_b != "photo"].groupby("stage").top1.mean().round(3))
+EOF
+```
+
+Expected: tests pass; the bridge line (lambda, held-out cosine 0.616); mean rank-1 for `dino` and `bridge`.
+
+## Notes

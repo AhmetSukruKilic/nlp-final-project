@@ -1,28 +1,74 @@
-# Qwen LoRA fine-tune — State
+# Qwen LoRA fine-tune — State (umbrella index)
 
 Last updated: 2026-11-25
-Last session ended: **Ledger written, no task started.** Planning session with the owner fixed every
-decision in `DECISIONS.md` (ADR-QL01 to ADR-QL12). Copies of the owner's `plan-initiative` and
-`update-initiative` skills were added to `.claude/skills/`. Starting point: `main` at `fb6a753` (Part V,
-V+1, V+3, V+4, Uffe's nearest-photo figures and diffusion decode merged), 51 tests pass with
-`.venv/bin/python -m pytest -q tests`. Part V base numbers for es/ru/zh/en are in
-`results/ahmetsukrukilic/core/vlm_layers.csv` and `vlm_behaviour_summary.csv`; fr, ar, ja do not exist
-yet (Q02).
+Last session ended: **Ledger split into four ordered ledgers (ADR-QL15); cosine gate added (ADR-QL14).**
+No task started. Task IDs are unchanged; task files moved into the sub-ledgers below. This folder keeps the
+shared PLAN, DECISIONS (one ADR-QL log), REFERENCE and the split-run plan. Starting point: `main` with
+Part V, V+1, V+3, V+4, Uffe's nearest-photo figures and diffusion decode, and the owner's PR #6/#7
+(ImageNet contact sheets and generated images committed, `verify-data-hygiene` skill removed). 51 tests
+pass with `.venv/bin/python -m pytest -q tests`.
 
-## Execution protocol (follow exactly)
+Prior: **Ledger written, no task started** (single ledger Q01–Q16, before the split).
 
-Read this file → read `REFERENCE.md` once → read only the current task's file → do the work, ticking
-checkboxes → run the task's `## Verification` command verbatim → fill in the task's `## Notes` → update
-this file's ledger row, "Current task" pointer, and "Last session ended" line → commit as
-`Q{NN}: <title>` → **STOP. Do not roll into the next task.**
+## How to work this initiative
 
-## Current task
+1. Pick a sub-ledger from the table below whose next task is unblocked.
+2. Paste that sub-ledger's `EXECUTION_PROMPT.md` into a fresh session. One session = one task.
+3. The session updates the sub-ledger's STATE.md **and** the task's row here.
 
-**Q01 — SPEC Part F and the out-of-scope change** (this repo).
-First because every later task cites SPEC Part F, and the project rule is that a method is written into
-`SPEC.md` before any result exists. It depends on nothing. The trap: copy the fixed numbers (LoRA rank,
-learning rates, seeds, example counts) from `PLAN.md` exactly; do not invent new ones. Q02, Q03, Q04 and
-Q11 can run in parallel with it.
+Parallel option: `split-run/run-ledger.md` runs the tasks as four agent lanes with one controller.
+
+## Order
+
+```
+1-gate      Q01 ┐
+            Q02 ─┴─ Q15 ══ GATE ══╗                 Q15 also waits for Kenji's crosslang C11 (embeddings)                 (verdict per language: train-A / train-B / rethink / drop / none)
+2-data      Q03 ┐                 ║
+            Q04 ┴─ Q05 ─ Q06 ─┐   ║
+3-training                    Q07 ─ Q08 ─ Q09 ◄═════╝ (only the runs the gate allows)
+4-eval      Q11 ──────────────────────────┐
+            Q10 ◄─ Q02, Q07               │
+                       Q12 ◄─ Q09, Q10    Q13 ◄─ Q09, Q11
+                       Q16 ◄─ Q10, Q12, Q15
+                       Q14 ◄─ Q12, Q13, Q16
+```
+
+1-gate and 2-data start at once. 3-training starts when 2-data's Q06 is done; its Q09 also waits for the
+gate. 4-eval's Q11 can start any time; Q10 after Q02 and Q07; the rest after Q09.
+
+## Sub-ledgers
+
+| # | Ledger | Tasks | Blocked by | Blocks |
+|---|---|---|---|---|
+| 1 | `.ledgers/qwen-lora-1-gate/` | Q01, Q02, Q15 | crosslang-cosine C11 (Q15) | 3-training Q09 (gate), 4-eval Q10 (Q02), Q16 (Q15) |
+| 2 | `.ledgers/qwen-lora-2-data/` | Q03, Q04, Q05, Q06 | owner: gateway + key (Q04 live, Q05) | 3-training Q07 (Q06) |
+| 3 | `.ledgers/qwen-lora-3-training/` | Q07, Q08, Q09 | 2-data Q06; 1-gate Q15; owner: HPC, spot check | 4-eval Q10 (Q07), Q12, Q13 (Q09) |
+| 4 | `.ledgers/qwen-lora-4-eval/` | Q10, Q11, Q12, Q13, Q16, Q14 | 1-gate Q02, Q15; 3-training Q07, Q09; crosslang-cosine C11 (Q16) | — |
+
+## All tasks (status mirror — each sub-ledger's STATE.md is the source of truth)
+
+| ID | Title | Ledger | Status | Depends on |
+|----|-------|--------|--------|------------|
+| Q01 | SPEC Part F and the out-of-scope change | 1-gate | todo | — |
+| Q02 | Part V and V+3 on seven languages, base baselines | 1-gate | todo | — |
+| Q15 | Stage diagnostic on the base model (cosine gate) | 1-gate | todo | Q02, C11 (crosslang-cosine) |
+| Q03 | Leakage-proof class split | 2-data | todo | — |
+| Q04 | Port the SatIR LLM client | 2-data | todo | — |
+| Q05 | Training names in es, ru, ar | 2-data | todo | Q03, Q04 |
+| Q06 | Dataset builder | 2-data | todo | Q03, Q05 |
+| Q07 | LoRA training script and Mac smoke run | 3-training | todo | Q06 |
+| Q08 | DTU HPC setup and smoke job | 3-training | todo | Q07 |
+| Q09 | Learning-rate sweep and final runs (gated) | 3-training | todo | Q08, Q15 |
+| Q10 | Adapter option in the evaluation scripts | 4-eval | todo | Q02, Q07 |
+| Q11 | Pick the outside benchmarks | 4-eval | todo | — |
+| Q12 | Evaluate every adapter, base vs fine-tuned tables | 4-eval | todo | Q09, Q10 |
+| Q13 | Run the outside benchmarks | 4-eval | todo | Q09, Q11 |
+| Q16 | Stage diagnostic on the adapters | 4-eval | todo | Q10, Q12, Q15, C11 (crosslang-cosine) |
+| Q14 | Write-up: FINDINGS, results page, HANDOVER | 4-eval | todo | Q12, Q13, Q16 |
+
+## Critical path
+
+Q02 + crosslang C11 (Kenji) → Q15 (gate) and Q03 + Q04 → Q05 → Q06 → Q07 → Q08 → Q09 → Q12 → Q16 → Q14.
 
 ## Environment
 
@@ -35,40 +81,13 @@ Q11 can run in parallel with it.
 ## Open blockers / decisions for the user
 
 - **Is the `st4011.loping151.net` gateway allowed for the NLP course project?** The subdomain suggests a
-  different course. Unblocks Q04's live smoke call and Q05's LLM translations. If not allowed, append an
-  ADR choosing another translator.
+  different course. Unblocks 2-data Q04's live smoke call and Q05's LLM translations. If not allowed,
+  append an ADR choosing another translator.
 - **Set `NLP_LLM_API_KEY` in this repo's `.env`** (same value as `SATIR_LLM_API_KEY` in SatIR's `.env`,
-  copied by the owner, not by an agent). Unblocks Q04 live smoke, Q05.
+  copied by the owner, not by an agent). Unblocks 2-data Q04 live smoke, Q05.
 - **Native-speaker spot check** of `data/finetune/spot_check.tsv` (30 rows each: es, ru, ar) after Q05.
-  Unblocks Q09's final runs (the sweep may start before).
-- **DTU HPC access**: SSH host, which GPU queues the student account may use. Unblocks Q08.
-
-## Task ledger (Q01–Q14)
-
-Statuses: todo → in_progress → done → (blocked if waiting on user).
-`Repo`: blank = this repo.
-`Depends on`: only tasks whose code this one needs — not "comes after".
-
-| ID | Title | Repo | Status | Depends on |
-|----|-------|------|--------|------------|
-| Q01 | SPEC Part F and the out-of-scope change | | todo | — |
-| Q02 | Part V and V+3 on seven languages, base baselines | | todo | — |
-| Q03 | Leakage-proof class split | | todo | — |
-| Q04 | Port the SatIR LLM client | | todo | — |
-| Q05 | Training names in es, ru, ar | | todo | Q03, Q04 |
-| Q06 | Dataset builder | | todo | Q03, Q05 |
-| Q07 | LoRA training script and Mac smoke run | | todo | Q06 |
-| Q08 | DTU HPC setup and smoke job | | todo | Q07 |
-| Q09 | Learning-rate sweep and final runs | | todo | Q08 |
-| Q10 | Adapter option in the evaluation scripts | | todo | Q02, Q07 |
-| Q11 | Pick the outside benchmarks | | todo | — |
-| Q12 | Evaluate every adapter, base vs fine-tuned tables | | todo | Q09, Q10 |
-| Q13 | Run the outside benchmarks | | todo | Q09, Q11 |
-| Q14 | Write-up: FINDINGS, results page, HANDOVER | | todo | Q12, Q13 |
-
-## Critical path
-
-Q03 + Q04 → Q05 → Q06 → Q07 → Q08 → Q09 → Q12 → Q14.
+  Unblocks 3-training Q09's final seeds (the sweep may start before).
+- **DTU HPC access**: SSH host, which GPU queues the student account may use. Unblocks 3-training Q08.
 
 ## Backlog (deferred, unnumbered — promote to a task when its trigger fires)
 
