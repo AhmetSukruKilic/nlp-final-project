@@ -66,3 +66,7 @@ controller, one at a time; lanes run tests and seconds-long scripts only, and ne
 - `C03 phase 1: 45144f3 (script only; Verification passed on pre-fix arrays; outputs not committed)`
 - `lane A: merged into integration (XL13 fix + C03 script); C03 phase 2 waits for the Part I rerun (staging folder results/k3ngi-b-rerun/)`
 - `ctrl: Kenji installed fribidi (raqm 0.11.0); Arabic renders pixel-identical to Ahmet's; run_core rerun (232 s) matches Ahmet's metrics.csv on all 78 rows; moved into results/k3ngi-b/ and committed`
+- `C07 phase 1: 91aeec5 (script only; Verification passed on pre-fix arrays; lambda 1.0, held-out 0.6163; outputs deleted)`
+- `C11 raqm guard 9f19330 + C06 code 5c4f725 (stub dry run: 39x42 rows, 350 replies, 21 agreement rows; real run pending on Ahmet's Mac)`
+- `lanes B, C: merged into integration; 75 tests passed`
+- `ADR-XL14 appended (C09: every step required, 2x2 figure) before C09 is dispatched`

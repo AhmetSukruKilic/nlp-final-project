@@ -25,7 +25,7 @@ and "Last session ended" line → commit as `C{NN}: <title>` → **STOP. Do not 
 ## Current task
 
 **Parallel run (2026-11-25):** a controller session runs lanes; read `split-run/run-ledger.md` and
-`git log` before picking anything. Done: C01, C02; C11 code merged (run pending on Ahmet's Mac, see its Notes "Run on Ahmet's Mac"). In flight: ADR-XL13 fix + C03 phase 1 (lane A), C06 code + raqm guard (lane C). Next: C07 (lane B, after the bridge cache).
+`git log` before picking anything. Done: C01, C02. Code merged, run pending on Ahmet's Mac: C11, C06. In flight: C03 and C07 phase 2 (outputs on the fixed Part I arrays), then C04/C05 code (lane A); C09 code (lane C, ADR-XL14). C08 blocked on the owner (ADR-XL07).
 
 **C11 — Shared Qwen embedding extraction** (this repo). First, because the Qwen ledgers wait for it:
 `.ledgers/qwen-lora-1-gate/` Q15 (the training gate) imports `src/qwen_states.py` and scores its npz, and
@@ -96,11 +96,11 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 |----|-------|------|--------|------------|
 | C01 | SPEC section X: cross-language agreement of outputs | | done | — |
 | C02 | Scoring module `src/crosslang.py` with tests | | done | — |
-| C03 | Embeddings: Part I image models, 21 language pairs | | todo | C01, C02 |
+| C03 | Embeddings: Part I image models, 21 language pairs | | in_progress | C01, C02 |
 | C04 | Embeddings: Qwen LM layers 0–36, seven languages | | todo | C03, C11 |
 | C05 | Embeddings: Qwen vision stages S0–S2 | | todo | C03, C11 |
-| C06 | Text generator: Qwen next-token output and replies | | todo | C01, C02 |
-| C07 | Image generator: bridge stage (no drawing) | | todo | C01, C02 |
+| C06 | Text generator: Qwen next-token output and replies | | in_progress (code done, run pending on Ahmet's Mac) | C01, C02 |
+| C07 | Image generator: bridge stage (no drawing) | | in_progress | C01, C02 |
 | C08 | Image generator: draw, re-encode and label 400 pictures | | blocked | C07; owner confirms ADR-XL07 |
 | C09 | Where agreement appears or disappears (flow) | | todo | C03, C04, C05, C06, C08 |
 | C10 | FINDINGS and results-page section | | todo | C09 |
@@ -118,9 +118,6 @@ Can start now: C01, C02; then C03, C06, C07 in parallel (C06 holds the Qwen lock
   render Arabic without raqm; needs the owner's agreement (shared script).
 - **C02's verification command** has `pytest -q ... -v`, which cancel, so `grep -c PASSED` prints 0 for any
   code (with `-v` alone: 17 PASSED). Left as written; fix the command if the task is ever rerun.
-- **C09 before it runs** (from C01's review): its "leave S0-S2 out if Q15 failed" deviation is stale since
-  ADR-XL11 (S0-S2 come from C11) and is in no ADR; ADR-XL10 puts reply/label in "a second panel" while
-  C09's task file says "two panels (text path, picture path)". Settle both with one ADR before C09's run.
 
 - **Qwen adapters (Q16) through the same scorer** — trigger: qwen-lora Q16 done and the owner asks whether
   fine-tuning changed cross-language agreement.

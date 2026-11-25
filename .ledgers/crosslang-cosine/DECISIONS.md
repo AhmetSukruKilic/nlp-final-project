@@ -245,3 +245,22 @@ nothing would inflate `same` (a false positive is the worse error for this quest
 
 **Consequences:** a small follow-up change to `src/crosslang.py` `agreement_rows` and one test (lane A,
 before C03); C06 lists the empty replies it finds in its Notes.
+
+## ADR-XL14 — 2026-11-25 — C09: every step required; figure is 2 × 2
+
+**Context:** Found in C01's review, before any family CSV beyond Part I and the bridge exists, and before
+C09 is written. (1) C09's task file allows leaving S0-S2 out "if C05 has not run because Q15 failed or was
+retired". Since ADR-XL11, S0-S2 come from C11's npz, the same file as the `LM` rows, so that case cannot
+happen without the `LM` steps missing too; the deviation is in no ADR. (2) ADR-XL10 puts the reply and label
+steps "in a second panel", while C09's task file asks for "two panels (text path, picture path)".
+
+**Decision:** (1) The deviation is withdrawn. Every step of ADR-XL10 is required; `run_crosslang_compare`
+exits 1 naming the missing step and the family task that makes it, and writes nothing. (2) `crosslang_flow.png`
+is a 2 × 2 grid: columns = text path, picture path; top row = the vector steps (mean `top1` per pair group,
+x = steps in ADR-XL10 order, dashed chance line at 0.02, the references marked), bottom row = the
+categorical step of that path (reply, label): `same` per group as points with `chance_same` as a marker
+beside each. `ci_low_mean`/`ci_high_mean` are drawn as a band labelled "mean of row intervals" in the
+legend. Nothing else in ADR-XL10 changes (steps, groups, statistics, `drop`, columns).
+
+**Consequences:** C09 implements this; SPEC section X's comparison paragraph stays true (a "second panel"
+per path). C09 runs only after C04, C05, C06 and C08 have their rows.
