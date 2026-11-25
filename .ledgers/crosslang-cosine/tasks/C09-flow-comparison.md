@@ -1,5 +1,5 @@
 # C09 — Where agreement appears or disappears (flow)
-REPO: this · Depends: C03, C04, C05, C06, C08 · Status: in_progress (code done, run waits for C04, C05, C06, C08)
+REPO: this · Depends: C03, C04, C05, C06, C08 · Status: in_progress (code done, run waits for C08)
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -94,3 +94,6 @@ Expected: tests pass; a table of mean rank-1 per path, step and group.
 - Dry run on synthetic family CSVs (real columns, stages and row counts) in `results/crosslang-dryrun/`, then
   deleted: Verification checks passed, a direct mean matched for `bridge` (picture) and `LM_best` clean
   (text), the figure was opened, and removing the S1 rows and the label CSV gave exit 1 with both named.
+- 2026-11-26 — C04, C05, C06 rows now exist in `results/k3ngi-b/core/`. `RESULTS_USER=k3ngi-b python -m
+  scripts.run_crosslang_compare` exits writing nothing (ADR-XL14) and names only C08's three steps:
+  picture, label, photo_picture. Nothing else is missing.

@@ -1,7 +1,12 @@
 # Cross-language cosine ledger — State
 
-Last updated: 2026-11-25
-Last session ended: **All Kenji-side lanes finished and merged on `crosslang-cosine`** (see
+Last updated: 2026-11-26
+Last session ended: **Qwen runs done on Ahmet's Mac (2026-11-26), outputs in `results/k3ngi-b/` by owner
+decision** (`RESULTS_USER=k3ngi-b`). C04, C05, C06 done and verified. C11 run and reproduction done
+(12 min; npz sha256 `88f01951…`), still open for the team-drive upload and the merge to `main`. C09 now waits
+only for C08. Fix 9a172f4: `run_crosslang_embed`/`run_crosslang_pictures` merge into their CSVs instead of
+rewriting them from the sources run (before, `--sources qwen_lm` deleted the Part I rows).
+Prior (2026-11-25): **All Kenji-side lanes finished and merged on `crosslang-cosine`** (see
 `split-run/run-ledger.md`). Done and verified with outputs in `results/k3ngi-b/core/`: C01, C02, C03, C07
 (C07 `dino` rows match C03 `dinov3_h` `final` rows: max top1 diff 0, max gap diff 4.4e-8). Code done and
 merged, waiting for Qwen/full runs on Ahmet's Mac: C11, C04, C05, C06, C09. Blocked on owner confirmation
@@ -28,11 +33,13 @@ and "Last session ended" line → commit as `C{NN}: <title>` → **STOP. Do not 
 `split-run/run-ledger.md`. Done: C01, C02, C03, C07. Code merged, run pending on Ahmet's Mac: C11, C04, C05,
 C06, C09. Blocked on the owner (ADR-XL07/XL08): C08. Remaining after C09 runs: C10.
 
-**Next on Ahmet's Mac: C11 — Shared Qwen embedding extraction** (this repo). First, because the Qwen ledgers wait for it:
-`.ledgers/qwen-lora-1-gate/` Q15 (the training gate) imports `src/qwen_states.py` and scores its npz, and
-`.ledgers/qwen-lora-4-eval/` Q16 calls the same functions on adapters (ADR-XL11). C01 and C02 can run in
-parallel with it. Trap: the frozen interface in C11 is a contract with another person's ledger; get it
-merged to `main` early and tell Uffe.
+**Qwen runs on Ahmet's Mac complete (2026-11-26):** C04, C05, C06 done; C11 run done. Outputs are in
+`results/k3ngi-b/` (run every crosslang script with `RESULTS_USER=k3ngi-b`). Reference files from Part V
+(`vlm_layers.csv`, `vlm_behaviour.csv`) stay in `results/ahmetsukrukilic/core/`; verifications read them there.
+
+**Next: finish C11** — put the npz on the team drive and write its path in C11's Notes, open the PR to
+`main`, tell Uffe (qwen-lora Q15 waits; its npz is under `results/k3ngi-b/embeddings/`). Then **C08**
+once the owner confirms ADR-XL07/XL08, then C09, then C10.
 
 ## Environment
 
@@ -54,7 +61,7 @@ merged to `main` early and tell Uffe.
 - Nothing. Since ADR-XL11, C04 and C05 read C11's npz instead of waiting for qwen-lora Q02/Q15.
 - **This ledger blocks:** `.ledgers/qwen-lora-1-gate/` Q15 and `.ledgers/qwen-lora-4-eval/` Q16 (both import
   C11's `src/qwen_states.py`; Q15 also reads its npz). Merge C11 to `main` as soon as it is done.
-- **Machine lock, not a dependency:** C11 (~1.5–2 h Qwen), C06 (Qwen, ~25 min) and C08 (unCLIP, ~80 min)
+- **Machine lock, not a dependency:** C11 (Qwen; measured 12 min on Ahmet's Mac), C06 (Qwen; measured 38 min) and C08 (unCLIP, ~80 min)
   must not run while any other Qwen job runs (qwen-lora Q02, Q15, Q16; vlm-completion V04, V06) — and
   never together.
 - **Related, not blocking:** `.ledgers/word-vectors/` W07 uses C03's `crosslang_embeddings.csv` (es/fr/ru → en)
@@ -98,14 +105,14 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 | C01 | SPEC section X: cross-language agreement of outputs | | done | — |
 | C02 | Scoring module `src/crosslang.py` with tests | | done | — |
 | C03 | Embeddings: Part I image models, 21 language pairs | | done | C01, C02 |
-| C04 | Embeddings: Qwen LM layers 0–36, seven languages | | in_progress (code done, run pending on Ahmet's Mac) | C03, C11 |
-| C05 | Embeddings: Qwen vision stages S0–S2 | | in_progress (code done, run pending on Ahmet's Mac) | C03, C11 |
-| C06 | Text generator: Qwen next-token output and replies | | in_progress (code done, run pending on Ahmet's Mac) | C01, C02 |
+| C04 | Embeddings: Qwen LM layers 0–36, seven languages | | done | C03, C11 |
+| C05 | Embeddings: Qwen vision stages S0–S2 | | done | C03, C11 |
+| C06 | Text generator: Qwen next-token output and replies | | done | C01, C02 |
 | C07 | Image generator: bridge stage (no drawing) | | done | C01, C02 |
 | C08 | Image generator: draw, re-encode and label 400 pictures | | blocked | C07; owner confirms ADR-XL07 |
-| C09 | Where agreement appears or disappears (flow) | | in_progress (code done, run waits for C04, C05, C06, C08) | C03, C04, C05, C06, C08 |
+| C09 | Where agreement appears or disappears (flow) | | in_progress (code done, run waits for C08) | C03, C04, C05, C06, C08 |
 | C10 | FINDINGS and results-page section | | todo | C09 |
-| C11 | Shared Qwen embedding extraction (blocks qwen-lora Q15, Q16) | | in_progress (code done, run pending on Ahmet's Mac) | — |
+| C11 | Shared Qwen embedding extraction (blocks qwen-lora Q15, Q16) | | in_progress (run done; team drive + merge to main pending) | — |
 
 ## Critical path
 
