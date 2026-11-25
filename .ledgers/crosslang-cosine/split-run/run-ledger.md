@@ -43,3 +43,12 @@ controller, one at a time; lanes run tests and seconds-long scripts only, and ne
 
 - `setup: scripts/setup.sh on Kenji's Mac, 51 tests passed (transformers 5.24.1, torch 2.15.0)`
 - `worktrees: lanes a, b, c created from crosslang-cosine at 1ef2911`
+- `ADR-XL12: appended by controller (2c8ef0c) before dispatch — C11 npz also stores mean__text_{lang}`
+- `C02: dispatched lane A (BASE 1ef2911)`
+- `C01: dispatched lane B (BASE 1ef2911, merges 2c8ef0c first)`
+- `C11 (code): dispatched lane C (BASE 1ef2911, merges 2c8ef0c first)`
+- `ctrl: run_core on Kenji's Mac, 270 s; metrics differ from Ahmet's (Pillow without raqm: Arabic reversed) — not committed, STATE Open blockers 3`
+- `ctrl: bridge cache build started (generate.bridge_data, unCLIP download)`
+- `C01: implemented 3f64aba (DONE_WITH_CONCERNS: wording notes for XL02/XL10, C09 stale deviation → STATE backlog)`
+- `C01: complete (2c8ef0c..3f64aba, verification passed: 51 tests, heading line 385, 22 crosslang_ mentions, one removed line = status line)`
+- `C01: merged into integration (db8d07f); forwarded to lanes: none needed now (lane B gets it by branching)`

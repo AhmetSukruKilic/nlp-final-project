@@ -1,7 +1,12 @@
 # Cross-language cosine ledger — State
 
 Last updated: 2026-11-25
-Last session ended: **Ledger written, no task started.** A planning agent read the owner's brief,
+Last session ended: **Parallel run in progress on Kenji's Mac** (controller + lanes, see
+`split-run/run-ledger.md`). C01 done and merged (SPEC section X, picture stage "pending owner"). ADR-XL12
+appended (C11 npz also stores `mean__text_{lang}`). Kenji's Part I rerun does **not** match Ahmet's
+`metrics.csv`: Pillow on this Mac has no raqm (fribidi missing), so Arabic word images render reversed and
+unjoined (Open blockers 3). Qwen runs (C11 full run, C06) are to happen on Ahmet's Mac (Kenji's decision).
+Prior: **Ledger written, no task started.** A planning agent read the owner's brief,
 `src/compare.py`, `src/vlm.py`, `scripts/run_core.py`, `scripts/run_behaviour.py`, `scripts/generate.py`,
 `scripts/nn_decode.py`, `docs/diffusion-decode.md`, the Qwen gate ledger (Q02, Q15) and the npz keys on
 disk, and wrote C01-C10 with ten ADRs (ADR-XL01-XL10). Two are **proposed, confirm with owner**: XL07
@@ -19,6 +24,9 @@ and "Last session ended" line → commit as `C{NN}: <title>` → **STOP. Do not 
 
 ## Current task
 
+**Parallel run (2026-11-25):** a controller session runs lanes; read `split-run/run-ledger.md` and
+`git log` before picking anything. In flight: C02 (lane A), C11 code (lane C). Next: C03, C07, C06 code.
+
 **C11 — Shared Qwen embedding extraction** (this repo). First, because the Qwen ledgers wait for it:
 `.ledgers/qwen-lora-1-gate/` Q15 (the training gate) imports `src/qwen_states.py` and scores its npz, and
 `.ledgers/qwen-lora-4-eval/` Q16 calls the same functions on adapters (ADR-XL11). C01 and C02 can run in
@@ -34,6 +42,11 @@ merged to `main` early and tell Uffe.
   `python -m scripts.run_core` first (and C04/C05/C06 need Qwen; C07/C08 need the bridge cache, which
   `scripts/generate.py` builds with downloads — ask the owner before that).
 - The unCLIP decoder and Qwen2.5-VL-3B are already in the Hugging Face cache on the owner's Mac.
+- Kenji's Mac (M3 Pro, 18 GB, 2026-11-25): `.venv` made by `setup.sh` (transformers 5.24.1, torch 2.15.0,
+  Pillow 13.0.0); Part I embeddings and the bridge cache regenerated under `results/k3ngi-b/embeddings/`.
+  No Qwen here (float32 needs about 15 GB). Pillow needs raqm for Arabic: check
+  `.venv/bin/python -c "from PIL import features; print(features.check('raqm'))"` prints True before any
+  run that renders words (`brew install fribidi` provides it).
 
 ## Blocked by other ledgers
 
@@ -68,6 +81,12 @@ merged to `main` early and tell Uffe.
 2. **ADR-XL08 (proposed)** — do not commit the ~400 single PNGs (~150 MB) under
    `generated/dinov3_h/nn_decode/`; commit CSVs, figures and one contact sheet. Unblocks C08's commit.
    (If the owner wants them committed or ignored instead, append an ADR.)
+3. **Arabic rendering on Kenji's Mac** (2026-11-25) — Pillow 13.0.0 there has no raqm because fribidi is
+   missing, so Arabic word images render left-to-right with unjoined letters (seen in `words.png` against
+   Ahmet's); Latin/Cyrillic spacing differs slightly too. Kenji's Part I rerun differs from Ahmet's
+   `metrics.csv` by up to 0.08 rank-1 (CLIP `ar_en` 0.02 vs 0.10). Needs `brew install fribidi` by Kenji,
+   then a `run_core` rerun that matches Ahmet's numbers. Blocks the C03 and C07 runs and the commit of the
+   Part I rerun; does not block code.
 
 ## Task ledger (C01–C11)
 
@@ -77,7 +96,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 
 | ID | Title | Repo | Status | Depends on |
 |----|-------|------|--------|------------|
-| C01 | SPEC section X: cross-language agreement of outputs | | todo | — |
+| C01 | SPEC section X: cross-language agreement of outputs | | done | — |
 | C02 | Scoring module `src/crosslang.py` with tests | | todo | — |
 | C03 | Embeddings: Part I image models, 21 language pairs | | todo | C01, C02 |
 | C04 | Embeddings: Qwen LM layers 0–36, seven languages | | todo | C03, C11 |
@@ -95,6 +114,13 @@ C11 (first: qwen-lora Q15 waits for it) → C04, C05; C01 → C03 → C09 → C1
 Can start now: C01, C02; then C03, C06, C07 in parallel (C06 holds the Qwen lock).
 
 ## Backlog (deferred, unnumbered — promote to a task when its trigger fires)
+
+- **`setup.sh` does not check raqm** (project-wide, not this ledger's files) — trigger: fired 2026-11-25 on
+  Kenji's Mac (Open blockers 3). A one-line check in `scripts/setup.sh` or `src/render.py` that refuses to
+  render Arabic without raqm; needs the owner's agreement (shared script).
+- **C09 before it runs** (from C01's review): its "leave S0-S2 out if Q15 failed" deviation is stale since
+  ADR-XL11 (S0-S2 come from C11) and is in no ADR; ADR-XL10 puts reply/label in "a second panel" while
+  C09's task file says "two panels (text path, picture path)". Settle both with one ADR before C09's run.
 
 - **Qwen adapters (Q16) through the same scorer** — trigger: qwen-lora Q16 done and the owner asks whether
   fine-tuning changed cross-language agreement.
