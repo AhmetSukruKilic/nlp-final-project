@@ -1,5 +1,5 @@
 # C07 — Image generator: bridge stage (no drawing)
-REPO: this · Depends: C01, C02 · Status: in_progress
+REPO: this · Depends: C01, C02 · Status: done
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -54,9 +54,9 @@ them apart? Pure numpy on the existing bridge cache; seconds. C08 draws and re-e
 
 ## Steps
 - [x] Write the script (`--stage bridge`); it rewrites the CSV from every stage whose input exists.
-- [ ] Run it; record lambda and held-out cosine.
-- [ ] Open both heatmaps with Read; run the `verify-experiment` skill.
-- [ ] Notes: mean top1 per group at `dino` and `bridge`, and the `lang_b = photo` top1 per language.
+- [x] Run it; record lambda and held-out cosine.
+- [x] Open both heatmaps with Read; run the `verify-experiment` skill.
+- [x] Notes: mean top1 per group at `dino` and `bridge`, and the `lang_b = photo` top1 per language.
 
 ## Definition of done
 - 2 stages × (42 + 7) = 98 rows; `dino` rows equal `crosslang_embeddings.csv` `dinov3_h` `final` rows if that file exists.
@@ -101,3 +101,43 @@ Expected: tests pass; the bridge line (lambda, held-out cosine 0.616); mean rank
 - `crosslang_pictures_lookalike.csv` columns: `output, model, route, readout, stage, layer` (layer empty)
   then `lookalike_rows`' `lang_a, lang_b, group, n, top1_ab, top1_ba, cos_same`. The CSVs are written at
   full precision, because the C07 cross-check needs `top1` within 1e-9 and `gap` within 1e-5.
+- **Phase 2 (2026-11-25, after merging `crosslang-cosine` at `9c76b2a`):** the Part I arrays were
+  regenerated with raqm (fribidi), and Kenji's rerun matches Ahmet's `metrics.csv` on all 78 rows. The
+  look-alike CSV now uses C03's `LOOKALIKE_COLUMNS`, imported from `scripts.run_crosslang_embed`
+  (commit "C07: look-alike columns as C03").
+- **Bridge:** lambda 1.0, held-out cosine 0.6163, the same as the pilot.
+- **Verification** (run as written): 75 passed. 98 rows; 7 photo rows per stage. The cross-check against
+  `crosslang_embeddings.csv` was skipped because C03's CSV is not in this worktree; the controller runs it
+  on integration.
+- **verify-experiment: PASS.**
+  - Tests pass.
+  - Real run: 4 s.
+  - Both CSVs, both heatmaps and the npz exist where the docstring says.
+  - Both heatmaps opened: labels readable, grey diagonal.
+  - Agreement with `metrics.csv` (dinov3_h, centered): the 6 `{lang}_en` and 7 `{lang}_photo` rows match
+    our `dino` rows on top1, ci_low, ci_high, median_rank, gap and match_cos (= cos_same) to 4.7e-5,
+    which is the 4-decimal rounding of `metrics.csv`.
+  - All 98 rows equal a direct `src.compare` recomputation (max difference 0).
+  - Two runs gave byte-identical CSVs.
+  - The docstring states the command, the outputs and the gitignored npz.
+- **Mean top1 per pair group** (chance 0.02; in brackets: mean centered gap):
+
+  | stage | all (42 rows) | clean (8) | Latin (6) |
+  |---|---|---|---|
+  | dino | 0.119 (0.087) | 0.097 (0.062) | 0.383 (0.303) |
+  | bridge | 0.117 (0.100) | 0.108 (0.074) | 0.360 (0.332) |
+
+  The bridge keeps cross-language agreement about where it was. top1 moves by at most 0.023 in a
+  group; the centered gap rises a little in every group.
+- **`lang_b = photo` top1 per language** (words of A against the photo directions):
+
+  | stage | en | es | fr | ru | ar | ja | zh |
+  |---|---|---|---|---|---|---|---|
+  | dino | 0.70 | 0.42 | 0.24 | 0.30 | 0.00 | 0.02 | 0.00 |
+  | bridge | 0.66 | 0.38 | 0.26 | 0.26 | 0.08 | 0.00 | 0.02 |
+
+  `dino` equals Part I's `{lang}_photo` centered rank-1 share.
+- **Look-alike** (top1 A→B / B→A):
+  - dino: es-fr 0.75/0.85 look-alike vs 0.13/0.10 not; ja-zh 0.09/0.45 vs 0.03/0.05.
+  - bridge: es-fr 0.70/0.80 vs 0.17/0.10; ja-zh 0.09/0.45 vs 0.00/0.08.
+  Most of the Latin agreement sits in the look-alike concepts at both stages.
