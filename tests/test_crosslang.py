@@ -188,6 +188,19 @@ def test_agreement_identical_and_deranged():
         agreement_rows({"en": en, "es": en[:-1]}, None)
 
 
+def test_agreement_empty_output_never_agrees():
+    en = ["dog", "", "cat", None, "fox", float("nan")]
+    es = ["dog", "", "cat", None, "owl", float("nan")]  # empty on both sides at 1, 3 and 5: no answer (ADR-XL13)
+    row = agreement_rows({"en": en, "es": es}, None, n_perm=200)[0]
+    assert row["n"] == 6 and row["same"] == pytest.approx(2 / 6)
+    filled = agreement_rows({"en": ["dog", "x", "cat", "y", "fox", "z"], "es": ["dog", "u", "cat", "v", "owl", "w"]},
+                            None, n_perm=200)[0]
+    row.pop("both_correct"), filled.pop("both_correct")  # NaN without `correct`
+    assert row == filled  # empty outputs act as answers that match nothing, in the shuffles too
+    labels = agreement_rows({"en": [0, 1, 2, 3], "es": [0, 1, 2, 0]}, None, n_perm=50)[0]
+    assert labels["same"] == 0.75  # integer label 0 is an answer, not empty
+
+
 def test_normalize_reply():
     assert normalize_reply("The dog.") == "dog"
     assert normalize_reply(" An Acorn ") == "acorn"

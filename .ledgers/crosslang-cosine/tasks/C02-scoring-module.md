@@ -137,3 +137,8 @@ metrics.csv exactly" needs the owner's npz, or a metrics.csv made from the same 
 and stops the chain. `-q` and `-v` together cancel out to the default verbosity, so pytest prints dots,
 not PASSED lines. No code change can fix that. Run separately: `pytest tests/test_crosslang.py -v |
 grep -c PASSED` → 17, and the import check prints `ok` and the 19 columns.
+
+ADR-XL13 follow-up (2026-11-25): in `agreement_rows` an empty output (`""`, `None`, and a float NaN, which is
+how pandas reads an empty CSV cell) never agrees, not even with another empty one, in `same` and in every
+shuffle. `n` stays the number of concepts, and integer labels (0 included) are unaffected. New test
+`test_agreement_empty_output_never_agrees`; suite 69 passed.

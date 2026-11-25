@@ -1,5 +1,5 @@
 # C03 — Embeddings: Part I image models, 21 language pairs
-REPO: this · Depends: C01, C02 · Status: todo
+REPO: this · Depends: C01, C02 · Status: in_progress
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -52,7 +52,7 @@ layers) and C05 (Qwen vision stages) extend.
 - `results/<user>/core/crosslang/heatmap_embedding_{dinov3_h,clip_b16,untrained_vitb}_pixels_final.png` — create
 
 ## Steps
-- [ ] Write the script: load the three npz files, check word order, build `E = {lang: z[lang]}` per model,
+- [x] Write the script: load the three npz files, check word order, build `E = {lang: z[lang]}` per model,
       `pair_rows(E)`, tag the rows, `lookalike_rows(E, words)`, write both CSVs and three heatmaps.
 - [ ] Run it (seconds). Open the three heatmaps with Read.
 - [ ] Run the `verify-experiment` skill.
@@ -93,3 +93,23 @@ ls results/*/core/crosslang/heatmap_embedding_*_pixels_final.png | wc -l
 Expected: tests pass; the run finishes in seconds; a 7 × 3 table of mean rank-1 per query language; `3`.
 
 ## Notes
+Phase 1 (2026-11-25, lane A): code verified on the pre-fix Part I arrays; outputs to be regenerated after
+the Part I rerun. The current `core_*.npz` were rendered with Pillow without raqm, so the Arabic word images
+are wrong (reversed, not joined). The CSVs and heatmaps from this run were not committed and no numbers are
+recorded here.
+
+- `scripts/run_crosslang_embed.py`: a loader takes the manifest words and returns `Unit`s (tags `model,
+  route, stage, readout`, plus `E` for `pair_rows` or `Q`, `C` for `pair_rows_cross`). It raises
+  `MissingInput` with the command that makes the file. `SOURCES = {"partI": load_part_i}`. C04 adds
+  `"qwen_lm": load_qwen_lm` (6 layered units: routes pixels and text × read-outs, plus pixels_text as Q/C
+  units) and its own layer-36 and best-layer heatmaps. C05 adds `"qwen_stages": load_qwen_stages` (3 units
+  without layers: the heatmaps then come from the generic loop as
+  `heatmap_embedding_qwen25_vl_3b_pixels_{S0,S1,S2}.png`). The Part I path stays untouched.
+- partI is required: a missing npz exits 1 with `python -m scripts.run_core --models <model>` (checked
+  with `RESULTS_USER` pointed at an empty folder). Any other source is skipped when its input is missing,
+  unless it is named in `--sources`. Each run rewrites both CSVs from the sources it ran, with floats to 8
+  decimals. The look-alike CSV uses the same tag columns plus `layer, lang_a, lang_b, group, n, top1_ab,
+  top1_ba, cos_same`. A summary prints mean top1 and gap per output for the all, clean and Latin groups.
+- Verification command as written: 69 tests pass; 126 rows; the 18 lang→en rows match
+  `results/k3ngi-b/core/metrics.csv` (Kenji's own run_core output from the same npz, copied in, not
+  staged) to 1e-4; 24 look-alike rows; 3 heatmaps, opened and checked. Two runs give byte-identical CSVs.
