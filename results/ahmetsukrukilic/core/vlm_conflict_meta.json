@@ -456,12 +456,5 @@
    "nonword_zh": "鹌机"
   }
  ],
- "examples": "vlm_conflict_examples.png rows: none, word_en, word_zh, nonword_en, nonword_zh; first 10 pairs",
- "replies_first_pair": {
-  "none": "The image appears to be a black and white photograph of an",
-  "word_en": "I'm not sure what you mean by \"hamper.\"",
-  "nonword_en": "I'm not sure what you mean by \"wqnhib",
-  "word_zh": "The image shows a person standing under an awning, holding",
-  "nonword_zh": "I'm sorry, but I don't have any specific information"
- }
+ "examples": "nearest/vlm_conflict_examples.png (gitignored) rows: none, word_en, word_zh, nonword_en, nonword_zh; first 10 pairs"
 }

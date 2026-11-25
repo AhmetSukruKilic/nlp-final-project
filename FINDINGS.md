@@ -267,7 +267,7 @@ route agreement (shared neighbours, CKA) on 500 words is not done yet.
 ### 8. A word on the wrong photo (SPEC V+1, conflict test)
 
 Same model. Each of the 50 photos gets the word of a different concept written on it ("hamper" on an
-accordion photo), in a white label box at the bottom (`vlm_conflict_examples.png`). At every layer the
+accordion photo), in a white label box at the bottom (`nearest/vlm_conflict_examples.png`, kept local: it shows ImageNet photos). At every layer the
 result is ranked against the 50 photo means, with the query photo left out of its own mean. Two
 baselines use the same pairs: the photo with no text, and the photo with a random non-word of the same
 length. Chance is 0.02. `vlm_conflict.csv`, `vlm_conflict.png`, `scripts/run_conflict.py`.

@@ -5,8 +5,9 @@
     python -m scripts.run_conflict --from-cache  # tables and figures from the saved hidden states, no model
 
 Needs the Part V hidden states (python -m scripts.run_vlm) for the photo means, and data/photos and
-data/fonts. Writes results/<user>/core/: vlm_conflict.csv, vlm_conflict.png, vlm_conflict_examples.png,
-vlm_conflict_meta.json. Hidden states go to results/<user>/embeddings/vlm_conflict_<model>.npz.
+data/fonts. Writes results/<user>/core/: vlm_conflict.csv, vlm_conflict.png, vlm_conflict_meta.json, and
+nearest/vlm_conflict_examples.png (gitignored: it shows ImageNet photos). Hidden states go to
+results/<user>/embeddings/vlm_conflict_<model>.npz.
 """
 
 from __future__ import annotations
@@ -156,11 +157,12 @@ def main() -> None:
     show = list(range(10))
     grid = np.concatenate([tile(images[k][show], per_row=10) for k in ("none", "word_en", "word_zh",
                                                                        "nonword_en", "nonword_zh")])
-    Image.fromarray(grid).save(CORE_DIR / "vlm_conflict_examples.png")
+    (CORE_DIR / "nearest").mkdir(exist_ok=True)
+    Image.fromarray(grid).save(CORE_DIR / "nearest" / "vlm_conflict_examples.png")
     meta = {"model": VLM_ID, "n": n, "seed": SEED, "n_perm": N_PERM_LAYER, "filler": FILLER,
             "pairs": [{"pictured": words[i], "written": words[j], "photo": int(k),
                        **{key: s[i] for key, s in strings.items()}} for i, (j, k) in enumerate(zip(written, pick))],
-            "examples": "vlm_conflict_examples.png rows: none, word_en, word_zh, nonword_en, nonword_zh; first 10 pairs"}
+            "examples": "nearest/vlm_conflict_examples.png (gitignored) rows: none, word_en, word_zh, nonword_en, nonword_zh; first 10 pairs"}
     if replies:
         meta["replies_first_pair"] = replies
     (CORE_DIR / "vlm_conflict_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
