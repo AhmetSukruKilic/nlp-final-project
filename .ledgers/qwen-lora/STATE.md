@@ -60,7 +60,7 @@ gate. 4-eval's Q11 can start any time; Q10 after Q02 and Q07; the rest after Q09
 | Q08 | DTU HPC setup and smoke job | 3-training | todo | Q07 |
 | Q09 | Learning-rate sweep and final runs (gated) | 3-training | todo | Q08, Q15 |
 | Q10 | Adapter option in the evaluation scripts | 4-eval | todo | Q02, Q07 |
-| Q11 | Pick the outside benchmarks | 4-eval | todo | — |
+| Q11 | Pick the outside benchmarks | 4-eval | done | — |
 | Q12 | Evaluate every adapter, base vs fine-tuned tables | 4-eval | todo | Q09, Q10 |
 | Q13 | Run the outside benchmarks | 4-eval | todo | Q09, Q11 |
 | Q16 | Stage diagnostic on the adapters | 4-eval | todo | Q10, Q12, Q15, C11 (crosslang-cosine) |

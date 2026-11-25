@@ -267,3 +267,62 @@ closed.
 
 **Consequences:** ADR-QL12's port and ADR-QL07's LSF setup stand; only who holds the key and the account
 changes. The owner is no longer a blocker for the Qwen ledgers; the native spot check remains.
+
+## ADR-QL18 — 2026-11-25 — Outside benchmarks
+
+**Context:** ADR-QL09 asks for one multilingual image-text benchmark (at least 3 of es, ru, ar, fr, ja,
+ideally a trained and a held-out language) and one English benchmark as a forgetting check, both with an
+existing harness entry for Qwen2.5-VL. Candidates and the URLs checked are in
+`.ledgers/qwen-lora-4-eval/tasks/Q11-pick-outside-benchmarks.md` Notes. The research ran in a cloud
+session where arxiv.org and huggingface.co were not reachable, so facts come from GitHub sources
+(dataset repos, harness code) and search-result abstracts; open items are listed under Consequences.
+
+**Decision:**
+1. **Multilingual: MTVQA** (ByteDance, multilingual text-centric VQA, human expert annotations).
+   Languages: AR, DE, FR, IT, JA, KO, RU, TH, VI. Ours covered: ar, ru (trained) and fr, ja (held out),
+   4 of 5; Spanish is not in it. The paper reports 6,778 question-answer pairs on 2,116 images. Licence
+   CC BY-NC 4.0 (research use allowed). Harness: VLMEvalKit dataset `MTVQA_TEST` (class `MTVQADataset`);
+   lmms-eval task `mtvqa`. Metric (VLMEvalKit code): a reply scores 1 if the lower-cased answer, dots
+   removed, is a substring of the lower-cased reply; mean x 100 per language and on average; no LLM judge.
+   The prompt adds "Answer the question using a word or phrase in the language of the question." We
+   report the per-language scores for ar, ru, fr, ja and the average.
+2. **English: MMStar** (1,500 multiple-choice questions, 6 capabilities x 250, chosen so the image is
+   needed). Harness: VLMEvalKit dataset `MMStar`; lmms-eval task `mmstar`. Metric: accuracy.
+
+**Evaluation command (Q13), VLMEvalKit (Apache-2.0), model key `Qwen2.5-VL-3B-Instruct` in
+`vlmeval/config.py`:**
+
+```bash
+python run.py --data MTVQA_TEST MMStar --model Qwen2.5-VL-3B-Instruct --work-dir results/<user>/benchmarks --verbose
+```
+
+For an adapter: merge it into a full checkpoint (`merge_and_unload()` then `save_pretrained`, the same
+merge as ADR-QL08) and add a config entry that is a copy of `Qwen2.5-VL-3B-Instruct` with `model_path`
+pointing at that folder. Fallback harness: `python -m lmms_eval --model qwen2_5_vl --model_args
+pretrained=<path> --tasks mtvqa,mmstar --batch_size 1`. Use one harness for all 7 models.
+
+**Why not the others:**
+- *CVQA*: VLMEvalKit has `CVQA_LOC`/`CVQA_EN`; it may cover Spanish, but its language list, licence and
+  per-language sizes could not be checked here (Hugging Face blocked). Culture questions test local
+  knowledge more than word-to-meaning. Kept as the option if Spanish coverage is needed (new ADR).
+- *MMMB (Parrot)*: en, zh, pt, ar, tr, ru: only 2 of our 5 (ar, ru), no held-out language.
+- *xGQA*: de, pt, ru, id, bn, ko, zh plus English: only ru; answers always English.
+- *MaXM*: en, fr, hi, he, ro, th, zh: only fr.
+- *XM3600*: all 5 languages (36 in all, CC BY 4.0 annotations), but it is captioning: needs CIDEr per
+  language with language-specific tokenisation (ja), and no harness entry for it was confirmed.
+- *English, MMBench_DEV_EN*: supported in VLMEvalKit (`MMBench_DEV_EN`, `MMBench_DEV_EN_V11`) and
+  lmms-eval (`mmbench_en_dev`), but larger and its VLMEvalKit scoring can call an LLM judge. MMStar is
+  smaller and was built to need the image.
+
+**Consequences:**
+- Spanish has no outside benchmark; its outside evidence is our own Part V and V+3. Stated as a limit.
+- MTVQA asks questions about text in photos (signs, documents). It tests reading and answering in the
+  language, not our word-to-photo link. A gain there means reading-and-answering improved; no change is
+  not evidence against our own result.
+- GPU estimate (not measured): MTVQA about 6,800 short generations, under 1 hour per model on one A100;
+  MMStar 1,500 questions, under 20 minutes. About 7 to 9 GPU hours for base + 6 adapters.
+- Open items for Q13, before the first run: (a) read the base Qwen2.5-VL-3B MTVQA and MMStar scores from
+  Table 3 of the Qwen2.5-VL report (arXiv 2502.13923; a model-card copy gives MMStar 55.9, unverified at
+  the source) and record them; (b) check the MMStar licence on its dataset card (`Lin-Chen/MMStar`);
+  (c) confirm the MTVQA test-set size per language from the TSV; (d) set VLMEvalKit's MCQ answer
+  matching to exact matching so no paid API judge is used, and record the flag.
