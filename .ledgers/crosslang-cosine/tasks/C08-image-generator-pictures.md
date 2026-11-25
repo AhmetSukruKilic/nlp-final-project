@@ -1,5 +1,5 @@
 # C08 — Image generator: draw, re-encode and label 400 pictures
-REPO: this · Depends: C07; owner confirms ADR-XL07 · Status: blocked
+REPO: this · Depends: C07 · Status: todo
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -44,7 +44,7 @@ the same label to the pictures of two languages? Inference only; no post-trainin
 - Sanity check, not data: for the 40 pilot JPEGs (`generated/dinov3_h/{photo,en,es,ru,zh}/<word>.jpg`),
   the cosine between the JPEG's re-encoding and the matching new PNG's. Expected above 0.9; report the
   minimum and mean in Notes.
-- Commit (ADR-XL08, proposed): CSVs, heatmaps, the contact sheet. Do not stage the PNGs under
+- Commit (ADR-XL08, confirmed in ADR-XL16): CSVs, heatmaps, the contact sheet. Do not stage the PNGs under
   `generated/dinov3_h/nn_decode/` unless the owner has said otherwise.
 
 ## Context (anchors)

@@ -450,8 +450,8 @@ Details fixed 2026-11-25, before any run: the 21 pairs and both directions, the 
 the controls and the look-alike threshold, the Qwen sources and the best-layer rule, the text run's
 question and decoding, the picture pipeline, the file names, and the comparison's two paths, steps,
 groups and statistics, all as written in this section. A change after any number is seen needs a new
-dated ADR in `.ledgers/crosslang-cosine/DECISIONS.md` first. ADR-XL07 and ADR-XL08 are proposed and not
-confirmed by the owner; the parts that depend on them are marked below.
+dated ADR in `.ledgers/crosslang-cosine/DECISIONS.md` first. ADR-XL07 and ADR-XL08 were confirmed by the
+owner on 2026-11-26 (ADR-XL15, ADR-XL16).
 
 Three families of outputs, one script and one tidy CSV each. Files go to `results/<user>/core/`, arrays
 to `results/<user>/embeddings/` (gitignored).
@@ -531,12 +531,10 @@ to `results/<user>/embeddings/` (gitignored).
   - The 40 pilot JPEGs (8 concepts; `generated/dinov3_h/{photo,en,es,ru,zh}/`) are not used as data.
     Sanity check: the cosine between each pilot JPEG's re-encoding and the matching new PNG's (expected
     above 0.9).
-  - Status of the picture stage and the labels: Pending the owner's go-ahead (ADR-XL07); not run.
-    ADR-XL07 (proposed) would allow exactly this inference-only decode, 50 concepts x 7 languages plus
-    50 photo means with one seed, without waiting for the ceiling condition of the deferred diffusion
-    run. Until it is confirmed, the "8-concept illustration" line under Out of scope stands and only
-    `dino` and `bridge` are run.
-  - What is committed (ADR-XL08, proposed, not confirmed): the CSVs, the heatmaps, the flow figure and
+  - Status of the picture stage and the labels: confirmed by the owner on 2026-11-26 (ADR-XL07, ADR-XL15).
+    ADR-XL07 allows exactly this inference-only decode, 50 concepts x 7 languages plus 50 photo means
+    with one seed, without waiting for the ceiling condition of the deferred diffusion run.
+  - What is committed (ADR-XL08, confirmed 2026-11-26 in ADR-XL16): the CSVs, the heatmaps, the flow figure and
     one contact sheet, `crosslang_pictures_dinov3_h.jpg` (decoded pictures only, no ImageNet photo). The
     single PNGs are not staged; `*.npz` stay in `results/<user>/embeddings/`.
   Output: `crosslang_pictures.csv` (2 x (42 + 7) rows for `dino` and `bridge`; `picture` adds 42 + 7),
@@ -610,7 +608,8 @@ measured in the smoke test). No training of any neural network.
 
 ## Out of scope
 
-- Training or fine-tuning any model. The diffusion pictures stay an 8-concept illustration.
+- Training or fine-tuning any model. The diffusion pictures stay an 8-concept illustration, except
+  section X's inference-only 50 concepts x 7 languages decode (ADR-XL07, confirmed in ADR-XL15).
 - Sentences, grammar, or anything beyond single words.
 - The paper's full rendering protocol (photo backgrounds, control images).
 - Comparing hidden states across different models. Part V stays inside one VLM, as the instructor advised.

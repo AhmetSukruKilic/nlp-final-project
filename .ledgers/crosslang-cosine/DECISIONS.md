@@ -264,3 +264,30 @@ legend. Nothing else in ADR-XL10 changes (steps, groups, statistics, `drop`, col
 
 **Consequences:** C09 implements this; SPEC section X's comparison paragraph stays true (a "second panel"
 per path). C09 runs only after C04, C05, C06 and C08 have their rows.
+
+## ADR-XL15 — 2026-11-26 — ADR-XL07 confirmed by owner
+
+**Context:** ADR-XL07 was proposed on 2026-11-25 and C08 was blocked on it. On 2026-11-26 the owner
+(Ahmet), shown the trade-off (SPEC "8-concept illustration" line vs this ledger's 50 × 7 decode, ~80 min
+of unCLIP inference, no training, not gated on Uffe's ceiling), answered "approve both". No picture-stage
+number had been seen.
+
+**Decision:** ADR-XL07 holds as written: C08 decodes 50 concepts × 7 languages plus the 50 photo means,
+one seed, inference only, without waiting for the ceiling condition of `.ledgers/plans/diffusion-full-run.md`
+(whose own `generate.py` run stays deferred). SPEC's Out-of-scope line is amended to allow exactly this
+decode.
+
+**Consequences:** C08 is unblocked (`todo`). SPEC section X's picture-stage status changes from "Pending
+the owner's go-ahead" to confirmed. Older Notes that call XL07 "proposed" were true when written.
+
+## ADR-XL16 — 2026-11-26 — ADR-XL08 confirmed by owner
+
+**Context:** ADR-XL08 (what C08 commits) was proposed on 2026-11-25. On 2026-11-26 the owner answered
+"approve both", after being told the single PNGs are ~400 files, ~150 MB, and would stay untracked.
+
+**Decision:** ADR-XL08 holds as written: commit the CSVs, heatmaps, flow figure and one contact sheet
+(`crosslang_pictures_dinov3_h.jpg`); never stage the single PNGs under `generated/dinov3_h/nn_decode/`;
+`*.npz` stay gitignored. Whether to commit or ignore those PNGs later is a separate change, not decided here.
+
+**Consequences:** the PNGs show as untracked in `git status` after C08. SPEC section X's "proposed, not
+confirmed" wording for XL08 changes to confirmed.

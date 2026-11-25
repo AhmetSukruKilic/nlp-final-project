@@ -38,8 +38,8 @@ C06, C09. Blocked on the owner (ADR-XL07/XL08): C08. Remaining after C09 runs: C
 (`vlm_layers.csv`, `vlm_behaviour.csv`) stay in `results/ahmetsukrukilic/core/`; verifications read them there.
 
 **Next: finish C11** — put the npz on the team drive and write its path in C11's Notes, open the PR to
-`main`, tell Uffe (qwen-lora Q15 waits; its npz is under `results/k3ngi-b/embeddings/`). Then **C08**
-once the owner confirms ADR-XL07/XL08, then C09, then C10.
+`main`, tell Uffe (qwen-lora Q15 waits; its npz is under `results/k3ngi-b/embeddings/`). **C08** is
+unblocked (owner confirmed ADR-XL07/XL08 on 2026-11-26, ADR-XL15/XL16), then C09, then C10.
 
 ## Environment
 
@@ -82,13 +82,8 @@ once the owner confirms ADR-XL07/XL08, then C09, then C10.
 
 ## Open blockers / decisions for the user
 
-1. **ADR-XL07 (proposed)** — allow the 50-concept × 7-language unCLIP decode (inference only, ~400
-   pictures, ~80 min), amending SPEC "Out of scope: The diffusion pictures stay an 8-concept
-   illustration", and run it without waiting for the deferred plan's ceiling condition
-   (`.ledgers/plans/diffusion-full-run.md`). Unblocks C08 and the Out-of-scope edit in C01.
-2. **ADR-XL08 (proposed)** — do not commit the ~400 single PNGs (~150 MB) under
-   `generated/dinov3_h/nn_decode/`; commit CSVs, figures and one contact sheet. Unblocks C08's commit.
-   (If the owner wants them committed or ignored instead, append an ADR.)
+1. ~~ADR-XL07 (proposed)~~ — **confirmed by owner 2026-11-26** (ADR-XL15); SPEC Out-of-scope line amended.
+2. ~~ADR-XL08 (proposed)~~ — **confirmed by owner 2026-11-26** (ADR-XL16); single PNGs stay unstaged.
 3. ~~Arabic rendering on Kenji's Mac~~ — **resolved 2026-11-25.** Pillow there had no raqm (fribidi
    missing), so Arabic word images rendered reversed and unjoined and the Part I rerun differed from Ahmet's
    `metrics.csv` (up to 0.08 rank-1). Kenji installed fribidi; Arabic now renders pixel-identical to Ahmet's
@@ -109,7 +104,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 | C05 | Embeddings: Qwen vision stages S0–S2 | | done | C03, C11 |
 | C06 | Text generator: Qwen next-token output and replies | | done | C01, C02 |
 | C07 | Image generator: bridge stage (no drawing) | | done | C01, C02 |
-| C08 | Image generator: draw, re-encode and label 400 pictures | | blocked | C07; owner confirms ADR-XL07 |
+| C08 | Image generator: draw, re-encode and label 400 pictures | | todo | C07 |
 | C09 | Where agreement appears or disappears (flow) | | in_progress (code done, run waits for C08) | C03, C04, C05, C06, C08 |
 | C10 | FINDINGS and results-page section | | todo | C09 |
 | C11 | Shared Qwen embedding extraction (blocks qwen-lora Q15, Q16) | | in_progress (run done; team drive + merge to main pending) | — |
