@@ -55,3 +55,7 @@ controller, one at a time; lanes run tests and seconds-long scripts only, and ne
 - `C02: implemented 60bcf1d (DONE_WITH_CONCERNS: verification command's `-q ... -v` cancel, so `grep -c PASSED` prints 0 for any code; with `-v` alone 17 PASSED; full suite 68 passed; import check ok)`
 - `C02: complete (1ef2911..60bcf1d, verification passed except the command defect above)`
 - `C02: merged into integration; ADR-XL13 appended (empty output never agrees) → follow-up commit in lane A before C03`
+- `C11 (code): implemented 7a43732 (DONE_WITH_CONCERNS: not run on the real model; only S1 is in window order in 5.24.1; fallback for older transformers untested)`
+- `C11 (code): complete (2c8ef0c..7a43732, pytest 57 passed, --help imports without a model)`
+- `C11 (code): merged into integration; STATE row in_progress (run pending on Ahmet's Mac)`
+- `C02 follow-up (ADR-XL13) + C03 phase 1: dispatched lane A (resumed)`

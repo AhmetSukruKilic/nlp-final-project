@@ -25,7 +25,7 @@ and "Last session ended" line → commit as `C{NN}: <title>` → **STOP. Do not 
 ## Current task
 
 **Parallel run (2026-11-25):** a controller session runs lanes; read `split-run/run-ledger.md` and
-`git log` before picking anything. Done: C01, C02. In flight: C11 code (lane C). Next: ADR-XL13 fix + C03 (lane A), C07 (lane B, after the bridge cache), C06 code (lane C).
+`git log` before picking anything. Done: C01, C02; C11 code merged (run pending on Ahmet's Mac, see its Notes "Run on Ahmet's Mac"). In flight: ADR-XL13 fix + C03 phase 1 (lane A), C06 code + raqm guard (lane C). Next: C07 (lane B, after the bridge cache).
 
 **C11 — Shared Qwen embedding extraction** (this repo). First, because the Qwen ledgers wait for it:
 `.ledgers/qwen-lora-1-gate/` Q15 (the training gate) imports `src/qwen_states.py` and scores its npz, and
@@ -106,7 +106,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 | C08 | Image generator: draw, re-encode and label 400 pictures | | blocked | C07; owner confirms ADR-XL07 |
 | C09 | Where agreement appears or disappears (flow) | | todo | C03, C04, C05, C06, C08 |
 | C10 | FINDINGS and results-page section | | todo | C09 |
-| C11 | Shared Qwen embedding extraction (blocks qwen-lora Q15, Q16) | | todo | — |
+| C11 | Shared Qwen embedding extraction (blocks qwen-lora Q15, Q16) | | in_progress (code done, run pending on Ahmet's Mac) | — |
 
 ## Critical path
 
