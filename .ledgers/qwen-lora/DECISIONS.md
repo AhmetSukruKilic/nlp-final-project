@@ -1,0 +1,162 @@
+# Qwen LoRA fine-tune — Decisions (append-only ADR log)
+
+Never edit past entries. Supersede with a new dated entry referencing the one it changes. Prefix
+`ADR-QL` (first ledger in this repo; future ledgers pick another prefix). Referenced back into `PLAN.md`.
+
+## ADR-QL01 — 2026-11-25 — Qwen2.5-VL-3B with an own PEFT training loop
+
+**Context:** The owner wants training "at least finetune" and picked the VLM over (1) a head on frozen
+DINOv3-H features and (2) LoRA on a Part I vision encoder. Training code options: (A) own loop with
+transformers + PEFT, (B) LLaMA-Factory, (C) ms-swift.
+
+**Decision:** Fine-tune `Qwen/Qwen2.5-VL-3B-Instruct`, the Part V model, with LoRA via `peft`, in a short
+training loop in this repo (`src/ft_train.py`, `scripts/train_lora.py`) that builds every input with
+`src.vlm.VLM.prompt` and the same 224x224 image handling as `src.vlm.VLM._inputs`.
+
+**Why not LLaMA-Factory / ms-swift:** their own data format and chat template would have to be matched to
+ours by hand, and choosing exactly which modules get LoRA (LM vs ViT vs merger) is awkward in YAML. A
+mismatch between training and evaluation inputs would silently weaken every result.
+
+**Consequences:** We own the loop (padding, label masking, checkpointing). `peft` joins
+`requirements.txt`. The 7B model is out of scope.
+
+## ADR-QL02 — 2026-11-25 — Train es, ru, ar; hold out fr, ja; en and zh untouched
+
+**Context:** Part V: word image → photos at the best layer is English 0.90, Mandarin 0.84, Russian 0.50,
+Spanish 0.48; French, Arabic, Japanese were never run on Qwen. Options: (A) train some, hold out some;
+(B) train all weak languages; (C) measure first, then decide.
+
+**Decision:** Train on Spanish, Russian, Arabic. French and Japanese are held out to test transfer
+(French: close spelling to Spanish, the easy transfer; Japanese: different script, the hard one).
+English and Mandarin are never trained; they are forgetting checks.
+
+**Why not train all:** no transfer test is left, so a gain could be memorisation of a word list.
+
+**Consequences:** Training names are needed only in es, ru, ar. Q02 must give base numbers for fr, ar, ja
+before any comparison.
+
+## ADR-QL03 — 2026-11-25 — Both directions: word image → English, photo → name in X
+
+**Context:** V+3 shows Qwen reads es/ru word images at 0.96–1.00, so reading is not the gap; meaning is.
+Options: (A) word image → English; (B) photo → name in X; (C) both.
+
+**Decision:** Both. Word image in X with V+3's `ASK["pixels", "english"]` question → the English name.
+Photo with "What is this called in {Language}? Answer with the name only." → the X name.
+
+**Why not one direction:** (A) alone can be solved as translation without touching the photo side; (B)
+alone never shows the model the written form.
+
+**Consequences:** The V+3 `english` score on `pixels` uses the training question, so it measures trained
+behaviour directly; Part V retrieval uses the question-free template and measures whether the
+representation moved. Both are reported, and the difference is part of the finding.
+
+## ADR-QL04 — 2026-11-25 — Two LoRA placements, three seeds each
+
+**Context:** Is the gap in the vision side or in the language model? Options: (A) LM only; (B) compare LM
+vs vision; (C) everything.
+
+**Decision:** Run A: LoRA on the 36 LM layers (`q,k,v,o,gate,up,down` projections in
+`model.language_model`), vision frozen. Run B: LoRA on the 32 ViT blocks (`qkv, proj, gate_proj,
+up_proj, down_proj` in `model.visual.blocks`) and the merger (`model.visual.merger`, about 37M
+parameters) fully trained, LM frozen. Seeds 0, 1, 2 for each, after a learning-rate sweep on seed 0.
+
+**Why not everything:** a gain could not be attributed to either side.
+
+**Consequences:** Six final adapters plus six sweep runs. A late-layers-only run is Backlog.
+
+## ADR-QL05 — 2026-11-25 — Leakage-proof class split
+
+**Context:** The invariant forbids test concepts in training. ImageNet has near-duplicates of test names
+("tiger" vs "tiger shark").
+
+**Decision:** Training pool = ImageNet-1k classes whose index is not among the 200 rows of
+`data/paper_class_names.tsv`. Drop every pool class where any word of any comma-separated synonym
+(lower-cased, split on spaces and hyphens) equals any word of any synonym of the 50 sampled test classes.
+From the rest, hold out 50 classes as `dev` with `SEED`; the remainder are `train`. Q05 additionally drops
+a training row whose name in X equals (case-folded) the test concept's word in X in
+`data/translations.tsv`.
+
+**Why not only exclude the 50:** the other 150 paper names stay clean for any later test on all 200.
+
+**Consequences:** About 750 train classes (exact count in `split.tsv`). A unit test pins both rules.
+
+## ADR-QL06 — 2026-11-25 — Data from the ImageNet val parquet, MUSE and the gateway LLM
+
+**Context:** Options for photos: (A) ImageNet val (50 per class, already downloaded); (B) ImageNet train
+(140 GB). Names: MUSE + LLM, or LLM only.
+
+**Decision:** Photos from the two val parquet files in `.downloads/imagenet_val/` (rows referenced by file
+and row, never copied into the repo). English name = first synonym of the ImageNet class name. Name in X:
+MUSE `en-{x}` dictionary entry when the English name is one word and MUSE lists it; otherwise the course
+gateway LLM through `src/llm/`, given all synonyms to fix the sense. Source recorded per cell. A native
+speaker reviews 30 random rows per language before Q09's final runs.
+
+**Why not ImageNet train:** 140 GB for a gain we do not need: 750 classes x 50 photos is plenty for LoRA.
+
+**Consequences:** Spot-check verdicts are an owner blocker for Q09. Machine translations are a stated
+limitation in the write-up.
+
+## ADR-QL07 — 2026-11-25 — DTU HPC with LSF
+
+**Context:** The owner has DTU HPC as a student ("Jeg bruger DTU HPC-computer som student"). DTU uses LSF
+(`bsub`, `#BSUB`), not Slurm. Queue names (likely `gpuv100`, `gpua100`) and student access are unverified.
+
+**Decision:** Job files in `hpc/` for LSF. fp16 with loss scaling on V100 (no bf16), bf16 on A100. Q08
+verifies queues with `bqueues`/`nodestat` and runs a smoke job before anything long.
+
+**Consequences:** The Mac does tiny smoke runs only. Every HPC job writes its log under `hpc/logs/`
+(gitignored).
+
+## ADR-QL08 — 2026-11-25 — Unchanged evaluation with an adapter option
+
+**Context:** The invariant requires the same scorer for base and fine-tuned models.
+
+**Decision:** `src/vlm.VLM` gains `adapter: str | None`; when set, it loads the PEFT adapter and merges it
+(`merge_and_unload`) before the hooks are registered, so `model.model.language_model.layers` is the same
+object path. `scripts/run_vlm.py`, `run_behaviour.py`, `run_conflict.py` gain `--adapter PATH --tag NAME`;
+with a tag, every output name gets `_{tag}` before the extension. Without the options, outputs are
+byte-identical to today's. Part V and V+3 run on all 7 languages (Q02); V+1 stays English and Mandarin.
+
+**Consequences:** One code path for every model. The base model's 7-language files become the reference.
+
+## ADR-QL09 — 2026-11-25 — Outside benchmarks chosen by research (Q11)
+
+**Context:** Our 50-word tests alone could hide overfitting to rendered single words.
+
+**Decision:** Q11 picks one multilingual image–text benchmark covering as many of es, ru, ar, fr, ja as
+possible and one English benchmark (forgetting check), each verified to run on Qwen2.5-VL with a known
+evaluation script and licence. Q11 appends the choice as a new ADR.
+
+**Consequences:** Q13 depends on that ADR.
+
+## ADR-QL10 — 2026-11-25 — Definition of done
+
+**Decision:** Done = `ft_compare.csv` and figure with base vs run A vs run B (mean of 3 seeds, 95%
+intervals) for all 7 languages, outside-benchmark table, a `FINDINGS.md` section and a results-page
+section, before the report deadline. A null or negative result written up honestly counts as done.
+
+## ADR-QL11 — 2026-11-25 — SPEC Part F
+
+**Decision:** `SPEC.md` gets "Part F. Fine-tuning the VLM" with this plan's fixed settings, written before
+any training result exists, and the two "Out of scope" lines that forbid training or fine-tuning are
+amended to point at Part F.
+
+## ADR-QL12 — 2026-11-25 — Port the SatIR LLM client
+
+**Context:** Translation of the class names MUSE misses needs an LLM. The owner already has a tested client
+for the course gateway in `../../paper/SatIR/src/satir/llm/` (client, cache, cost; tests in
+`tests/unit/test_llm_client.py`, `tests/unit/test_llm_cache.py`; config `config/llm.yaml`, base URL
+`https://st4011.loping151.net/v1`).
+
+**Decision:** Copy it into `src/llm/` with imports renamed `satir.llm` → `src.llm`, env vars
+`SATIR_LLM_*` → `NLP_LLM_*` (key `NLP_LLM_API_KEY`, read from the environment or this repo's `.env`),
+config at `config/llm.yaml` with `budget_hkd: 50` and a `translate` stage on `glm-5.3-flash`. `.env` and
+`cache/` go into `.gitignore` before any key exists here. The key is never copied by an agent; the owner
+sets it.
+
+**Why not a new client:** the existing one already has caching, a spending cap, retries and schema
+validation, with tests.
+
+**Consequences:** `requests`, `pydantic`, `pyyaml`, `certifi` join `requirements.txt`. Open question for
+the owner: is the `st4011` gateway allowed for the NLP course project (the subdomain suggests another
+course)? Q04 cannot make live calls until answered.
