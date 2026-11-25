@@ -36,7 +36,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 
 | ID | Title | Repo | Status | Depends on |
 |----|-------|------|--------|------------|
-| Q03 | Leakage-proof class split | | todo | — |
+| Q03 | Leakage-proof class split | | in_progress (code done; run on Mac pending, Uffe) | — |
 | Q04 | Port the SatIR LLM client | | todo | — |
 | Q05 | Training names in es, ru, ar | | todo | Q03, Q04 |
 | Q06 | Dataset builder | | todo | Q03, Q05 |

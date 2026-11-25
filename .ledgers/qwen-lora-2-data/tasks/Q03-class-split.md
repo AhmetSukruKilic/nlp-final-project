@@ -1,5 +1,5 @@
 # Q03 — Leakage-proof class split
-REPO: this · Depends: — · Status: todo
+REPO: this · Depends: — · Status: in_progress
 Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
@@ -48,15 +48,15 @@ as dev classes for the learning-rate sweep, following ADR-QL05. Q05 adds the per
   so take it from the parquet metadata if present, else leave the column out and note it)
 
 ## Steps
-- [ ] Write `src/ft_split.py` with the three pure functions and a module docstring citing ADR-QL05.
-- [ ] Write `scripts/build_ft_split.py` (docstring with the run command, like other scripts).
-- [ ] Tests: (1) a paper class never survives; (2) "tiger shark" is dropped when "tiger" is a test word;
+- [x] Write `src/ft_split.py` with the three pure functions and a module docstring citing ADR-QL05.
+- [x] Write `scripts/build_ft_split.py` (docstring with the run command, like other scripts).
+- [x] Tests: (1) a paper class never survives; (2) "tiger shark" is dropped when "tiger" is a test word;
       (3) "tiger shark" survives when no test word matches; (4) short words ("of") never cause a drop;
       (5) `split` is deterministic and returns exactly `n_dev` dev rows; (6) negative case — removing the
       overlap rule lets "tiger shark" through (proves the rule is what drops it).
 - [ ] Run the builder; print pool size, dropped-by-overlap count with 10 examples, train and dev counts.
 - [ ] Run it twice and compare with `cmp`.
-- [ ] Hygiene: check `git status --porcelain`: no `.env`, `cache/`, weights, adapters or `*.npz` staged (the `verify-data-hygiene` skill was removed on 2026-11-25, PR #6).
+- [x] Hygiene: check `git status --porcelain`: no `.env`, `cache/`, weights, adapters or `*.npz` staged (the `verify-data-hygiene` skill was removed on 2026-11-25, PR #6).
 
 ## Definition of done
 - `data/finetune/split.tsv` exists, about 750 train + 50 dev rows (exact numbers in Notes).
@@ -80,3 +80,23 @@ EOF
 Expected: tests pass, `cmp` silent, `split ok: ~750 train, 50 dev`.
 
 ## Notes
+2026-11-25 (cloud session, no GPU, no Hugging Face access):
+- Done: `src/ft_split.py` (`words_of`, `english_of`, `pool`, `split`), `scripts/build_ft_split.py`,
+  `tests/test_ft_split.py` (7 tests: the six in Steps plus one for `words_of`). Tests: 53 passed, 5 skipped
+  (render tests need `data/fonts/`, not in the cloud checkout).
+- **Not done: the real run.** huggingface.co is blocked from the cloud container, so the parquet metadata
+  (the source of the 1,000 class names) cannot be read here. `data/finetune/split.tsv` is not committed.
+  Uffe: on the Mac (parquet already in `.downloads/imagenet_val/`) run the `## Verification` block
+  verbatim, fill the counts below, tick the last two Steps, set Status to done, commit.
+- `wnid` column left out: the parquet metadata used by `fetch_photos.py` holds only the class names.
+  Columns are `imagenet_index, class_name, english, role`. Q06 joins on `imagenet_index`.
+- Word rule as written: split on whitespace and hyphens, lower-case, words of length < 3 ignored. Other
+  punctuation is kept inside words (so "o'" in "jack-o'-lantern" is a 2-letter word and is ignored).
+- The builder checks that every paper index names the same class as the parquet (as `fetch_photos` does),
+  and prints how many classes the length rule keeps (`dropped with min_len=1` minus `dropped`).
+- Provisional dry run (not committed) with the class list from tensorflow/tfjs-models
+  (https://raw.githubusercontent.com/tensorflow/tfjs-models/master/mobilenet/src/imagenet_classes.ts).
+  That list is not the parquet's: index 107 reads "jelly fish" there, "jellyfish" in the paper TSV. Counts
+  to expect: pool 800, dropped by overlap 44 (for example "bald eagle, American eagle" on "american",
+  "sea snake" on "sea", "box turtle" on "box"), length rule changes 0 classes, train 706, dev 50. The real
+  run decides the final numbers.
