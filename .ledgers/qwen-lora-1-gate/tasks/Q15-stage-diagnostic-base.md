@@ -1,5 +1,5 @@
 # Q15 — Stage diagnostic on the base model
-REPO: this · Depends: Q02 · Status: todo
+REPO: this · Depends: Q02, C11 (crosslang-cosine) · Status: todo
 Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
@@ -27,23 +27,19 @@ adapters.
 | "Should we train, and which run?" | Decided blind | `vlm_gate.csv`: one verdict per trained language (es, ru, ar) by ADR-QL14's table |
 
 **Unchanged on purpose:** `src/vlm.py`, `scripts/run_vlm.py`, `scripts/run_behaviour.py`, every existing
-`vlm_*` output file. This task only reads Q02's saved states and CSVs and adds new files.
+`vlm_*` output file, and `src/qwen_states.py` (Kenji's, C11). This task only reads C11's npz and Q02's CSVs and adds new files.
 
 ## Non-negotiables
 - Score with `src.vlm.layer_rows` (centering, rank-1, bootstrap interval, gap, permutation p) — one call per
-  stage with arrays shaped `(n, 1, D)`; no new scoring code. S3 rows come from Q02's saved
-  `vlm_qwen25_vl_3b.npz` (`last__pixels_{lang}`, `last__photo`), S4 rows from Q02's
-  `vlm_behaviour_summary.csv` (`correct` for `read`, `correct_en` for `english`, route `pixels`).
-- S0–S2 come from vision-only forward passes: `vlm.model.model.visual(pixel_values, grid_thw=...)` with
-  forward hooks on `visual.patch_embed` (S0) and on `visual` itself (`last_hidden_state` = S1,
-  `pooler_output` = S2). Do not run the language model for these stages.
-- Pool per image: S0/S1 mean over that image's 256 patch rows, S2 mean over its 64 merged rows.
-  **Trap:** S0/S1 rows are in window-attention order (`get_vision_window_index`, modeling file :441), S2 is
-  re-ordered back (:479-480). Assert in code that each image's rows stay inside its own contiguous slice
-  (compute the window index for the batch's `grid_thw` and check no index crosses an image boundary);
-  the mean is then order-free.
-- Photo side: mean over each concept's 20 photos of the pooled per-photo vector (same as Part V's photo
-  mean, but per stage).
+  stage with arrays shaped `(n, 1, D)`; no new scoring code. **Embeddings come from Kenji's ledger
+  (ADR-QL16):** S0–S3 from `EMBEDDINGS_DIR / "qwen_states_qwen25_vl_3b.npz"` written by
+  `.ledgers/crosslang-cosine/` C11 (`S0__pixels_{lang}`, `S1__…`, `S2__…`, `S0__photo` …, and
+  `last__pixels_{lang}`, `last__photo` for S3) — take the file from the team drive and check its sha256
+  against `qwen_states_meta.json`, or regenerate it with `.venv/bin/python -m scripts.run_qwen_states`.
+  S4 rows from Q02's `vlm_behaviour_summary.csv` (`correct` for `read`, `correct_en` for `english`, route
+  `pixels`).
+- **Do not write hook or pooling code here.** Extraction lives in `src/qwen_states.py` (C11, frozen
+  interface). If it does not fit, stop and ask for an ADR in both ledgers.
 - Cosine columns per row: `cos_match`, `cos_other` (centered; their difference equals `gap`) and
   `cos_match_raw`, `cos_other_raw` (no centering). Compute them from the same matrices `layer_rows` uses
   (`src.compare.similarity(..., centered=True/False)`), diagonal mean vs off-diagonal mean.
@@ -53,20 +49,17 @@ adapters.
   (`gate_verdict(rows, lang) -> str`) so the verdict is reproducible, not judged by eye.
 
 ## Context (anchors)
-- `src/vlm.py` — `layer_rows` :49 (scoring), `VLM.__init__` :74 (model, processor; `self.model.model.visual`
-  is the vision tower), `VLM._inputs` :102 (how images become `pixel_values` + `image_grid_thw`).
-- `transformers/models/qwen2_5_vl/modeling_qwen2_5_vl.py` (transformers 5.23 in `.venv`): vision forward
-  :440-485 (window index :441, `patch_embed` :452, blocks :462, merger + reverse :479-480, returns
-  `last_hidden_state` and `pooler_output`); `Qwen2_5_VLPatchMerger` :180.
-- `scripts/run_vlm.py` — how word images and photos are built (`render_words`, `load_photos`), `LANGS` (7
-  after Q02), npz key names (`{readout}__{route}_{lang}`, `{readout}__photo`).
+- `src/vlm.py` — `layer_rows` :49 (scoring).
+- `.ledgers/crosslang-cosine/tasks/C11-shared-qwen-states.md` — the frozen npz keys and `src/qwen_states.py`
+  interface; how S0/S1/S2 are pooled.
 - `scripts/run_behaviour.py` — `vlm_behaviour_summary.csv` columns (`lang, route, ask, n, correct, ...`).
 - `src/compare.py` — `similarity`, `correct_ranks`, `bootstrap_ci`, `match_gap`, `permutation_pvalue`.
-- Q02 must be merged first: it produces the 7-language npz and behaviour summary this task reads.
+- Blocked until both are on `main`: Q02 (7-language behaviour summary for S4) and crosslang-cosine C11
+  (the embeddings). Check `.ledgers/crosslang-cosine/STATE.md` row C11 = `done`.
 
 ## Files touched
-- `src/vlm_stages.py` — create (`vision_stage_states(vlm, images, batch_size) -> {"S0","S1","S2": (N, D)}`,
-  `check_window_slices(grid_thw, ...)`, `stage_rows(states, photo_states, en_states) -> list[dict]`)
+- `src/vlm_stages.py` — create (`stage_rows(states, photo_states, en_states) -> list[dict]`, cosine columns,
+  `gate_verdict(rows, lang) -> str`; scoring only, no extraction)
 - `scripts/run_stages.py` — create (docstring with commands; `--smoke` = 3 concepts, writes nothing)
 - `tests/test_vlm_stages.py` — create
 - `results/<user>/core/vlm_stages.csv` — create (`stage, layer, pair, lang, n, top1, ci_low, ci_high,
@@ -75,19 +68,16 @@ adapters.
 - `results/<user>/core/vlm_gate.csv` — create (`lang, verdict, s1_top1, s2_top1, s3_best_top1, s3_best_layer,
   s4_english, en_s3_best_top1`; rows es, ru, ar)
 - `results/<user>/core/vlm_stages.png` — create
-- `results/<user>/embeddings/vlm_stages_qwen25_vl_3b.npz` — create (gitignored)
 
 ## Steps
-- [ ] Write `src/vlm_stages.py`; the S0–S2 hook captures both tensors in one vision forward per batch.
-- [ ] Tests (no model download; tiny random `Qwen2_5_VLConfig` vision tower, 2 images of 28x28):
-      (1) pooled shapes `(2, 1280)` / `(2, 2048)` per tiny config widths; (2) pooling an image alone equals
-      pooling it inside a batch of two (proves no cross-image mixing); (3) `check_window_slices` raises on a
-      hand-made permutation that crosses images (negative case); (4) `stage_rows` on synthetic data where
-      only stage S2 carries the concept gives top1 ≈ 1 at S2 and near chance at S0; (5) `cos_match -
-      cos_other == gap` on random data; (6) `gate_verdict` returns each of the five verdicts on five
+- [ ] Get C11's npz (team drive + sha256 check, or regenerate); print its keys.
+- [ ] Write `src/vlm_stages.py` (scoring and gate only).
+- [ ] Tests (synthetic arrays, no model): (1) `stage_rows` on synthetic data where
+      only stage S2 carries the concept gives top1 ≈ 1 at S2 and near chance at S0; (2) `cos_match -
+      cos_other == gap` on random data; (3) `gate_verdict` returns each of the five verdicts on five
       hand-made row sets, one per row of ADR-QL14's table.
-- [ ] `--smoke`, then the full run (7 languages x 50 word images + 1,000 photos through the vision tower).
-- [ ] Add S3 rows (layers 0–36) and S4 rows from Q02's outputs; write the CSV and the figure (x: S0, S1,
+- [ ] `--smoke`, then the full run (reads the npz; seconds, no Qwen job).
+- [ ] Add S3 rows (layers 0–36, from C11's npz) and S4 rows (from Q02's behaviour summary); write the CSV and the figure (x: S0, S1,
       S2, S3 at layers 0/12/24/36 plus best, S4; one line per language; two panels: meaning, agreement).
 - [ ] Open the figure with Read; run `verify-experiment`.
 - [ ] Write `vlm_gate.csv` with `gate_verdict`; open it and check each verdict against the figure.

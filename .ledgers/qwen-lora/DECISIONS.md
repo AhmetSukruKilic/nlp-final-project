@@ -235,3 +235,20 @@ Every new ADR still goes into this file.
 Q05, Q10, Q14 by ID; renumbering would break them silently.
 
 **Consequences:** a session works one sub-ledger. Cross-ledger dependencies are written as `Q06 (2-data)`.
+
+## ADR-QL16 — 2026-11-25 — Q15 and Q16 use the shared extraction from crosslang-cosine C11
+
+**Context:** Q15 was to write its own vision-stage hooks and read S3 from Q02's npz; crosslang-cosine C04/C05
+were to wait for Q02/Q15. The owner reversed the direction: "maybe kenji can create embeddings then pass it
+to uffe" / "say uffe should wait for kenjis". Embedding files are gitignored, so the hand-over is code via
+`main` plus an npz on the team drive (sha256 in the committed `qwen_states_meta.json`) or a regeneration.
+
+**Decision:** Extraction of Qwen embeddings at every stage (S0–S2 vision, LM layers 0–36), for all 7
+languages, is owned by `.ledgers/crosslang-cosine/` C11 (`src/qwen_states.py`, `scripts/run_qwen_states.py`,
+frozen interface; ADR-XL11 there). Q15 depends on C11, scores its npz and computes the gate; it writes no
+hook or pooling code. Q16 builds `VLM(adapter=...)` (Q10) and calls the same `vision_states` / `lm_states`.
+Q02 still runs Part V and V+3 for 7 languages (vlm_layers.csv, behaviour summary for S4).
+
+**Consequences:** The gate (Q15) waits for Kenji's C11; C11 has no dependencies and starts first. Q15 itself
+becomes a short scoring task (no Qwen job). ADR-QL13's stage definitions are unchanged; only who extracts
+changed. Older notes saying Q15 extracts S0–S2 were true when written.

@@ -193,3 +193,22 @@ not an interval of the mean). Reply and label steps use `same` from the agreemen
 chance level, in a second panel. Route `pixels`, readout `last` wherever a choice exists.
 
 **Consequences:** C09 implements exactly this; anything else is a new ADR before the run.
+
+## ADR-XL11 — 2026-11-25 — This ledger owns the shared Qwen embedding extraction (C11)
+
+**Context:** C04 and C05 waited for qwen-lora Q02 (7-language Part V states) and Q15 (vision stages). The
+owner decided the other way round: "maybe kenji can create embeddings then pass it to uffe" / "say uffe
+should wait for kenjis". Embedding files are gitignored, so what really passes between the two ledgers is
+code plus, optionally, one npz on the team drive.
+
+**Decision:** New task C11 writes `src/qwen_states.py` (`vision_states`, `lm_states`) and
+`scripts/run_qwen_states.py`, frozen interface and npz keys as in the C11 task file, and runs it on the
+base model for all 7 languages. C04 and C05 read its npz and no longer depend on qwen-lora. qwen-lora Q15
+and Q16 import the same module (ADR-QL16 in `.ledgers/qwen-lora/DECISIONS.md`). The npz is handed over via
+the team drive with its sha256 in the committed `qwen_states_meta.json`, or regenerated with one command.
+
+**Why not let each ledger extract its own:** base and fine-tuned models must go through one code path
+(qwen-lora invariant), and two hook implementations could differ silently.
+
+**Consequences:** C11 is the first task of this ledger and blocks qwen-lora Q15 and Q16. Its interface can
+change only with a new ADR here and in qwen-lora. C11 must reproduce Part V's committed numbers.

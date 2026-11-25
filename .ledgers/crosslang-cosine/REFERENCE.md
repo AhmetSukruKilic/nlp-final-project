@@ -36,7 +36,7 @@ Scripts this ledger adds (each with a docstring listing its commands): `scripts/
 | `embeddings/core_dinov3_h.npz` | `words` (50,), `photo`, `en`, `es`, `fr`, `ru`, `ar`, `ja`, `zh` each (50, 1280) | `scripts/run_core.py`:128 `np.savez(cache, words=words, **E)` |
 | `embeddings/core_clip_b16.npz`, `core_untrained_vitb.npz` | same keys, (50, 768) | same |
 | `embeddings/vlm_qwen25_vl_3b.npz` | `words`, `{last,mean}__pixels_{l}`, `{last,mean}__text_{l}` for l in en, es, ru, zh only; `{last,mean}__photo`; each (50, 37, 2048) | `scripts/run_vlm.py`:211; Q02 rewrites it with 7 languages |
-| `embeddings/vlm_stages_qwen25_vl_3b.npz` | does not exist yet; key names not fixed by Q15 | Q15 (`.ledgers/qwen-lora-1-gate/tasks/Q15-stage-diagnostic-base.md`) |
+| `embeddings/qwen_states_qwen25_vl_3b.npz` | created by C11 (ADR-XL11): `S0/S1/S2__pixels_{l}`, `S0/S1/S2__photo` (50, D); `{last,mean}__pixels_{l}`, `last__text_{l}`, `{last,mean}__photo` (50, 37, 2048), 7 languages | `scripts/run_qwen_states.py` (C11); also read by qwen-lora Q15/Q16 |
 | `embeddings/bridge_dinov3_h.npz` | `x` (4750, 1280), `y` (4750, 768) | `scripts/generate.py` `bridge_data` :68 |
 | `core/metrics.csv` | Part I; rows `pair = {lang}_en`, `variant = centered/raw` are the lang→English word-image pairs | `run_core` |
 | `core/vlm_layers.csv` | Part V; `readout, pair, lang, layer, top1, ci_*, median_rank, gap, p`; pairs `pixels_text`, `pixels_photo`, `text_photo`, `pixels_zh_text_en`, `pixels_en_text_zh` | `run_vlm` |

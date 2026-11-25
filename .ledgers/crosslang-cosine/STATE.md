@@ -19,11 +19,11 @@ and "Last session ended" line → commit as `C{NN}: <title>` → **STOP. Do not 
 
 ## Current task
 
-**C01 — SPEC section X: cross-language agreement of outputs** (this repo).
-First because no run may happen before its method is in `SPEC.md` (fixed before seen). C02 (scoring
-module) has no dependency and may run in parallel; it touches no shared file. Trap: `SPEC.md` is edited
-by five other ledgers' tasks; check none of them is `in_progress` first, and do not write the
-Out-of-scope amendment for the pictures unless the owner has confirmed ADR-XL07.
+**C11 — Shared Qwen embedding extraction** (this repo). First, because the Qwen ledgers wait for it:
+`.ledgers/qwen-lora-1-gate/` Q15 (the training gate) imports `src/qwen_states.py` and scores its npz, and
+`.ledgers/qwen-lora-4-eval/` Q16 calls the same functions on adapters (ADR-XL11). C01 and C02 can run in
+parallel with it. Trap: the frozen interface in C11 is a contract with another person's ledger; get it
+merged to `main` early and tell Uffe.
 
 ## Environment
 
@@ -37,15 +37,12 @@ Out-of-scope amendment for the pictures unless the owner has confirmed ADR-XL07.
 
 ## Blocked by other ledgers
 
-- **C04 ← Q02 (qwen-lora-1-gate)**: needs the 7-language `vlm_qwen25_vl_3b.npz`. Today it holds
-  en/es/ru/zh only. Check `.ledgers/qwen-lora-1-gate/STATE.md` row Q02 = `done`, then
-  `np.load(EMBEDDINGS_DIR / "vlm_qwen25_vl_3b.npz").files` contains `last__pixels_ar`.
-- **C05 ← Q15 (qwen-lora-1-gate)**: needs `vlm_stages_qwen25_vl_3b.npz` (S0-S2 word-image states,
-  7 languages). Q15 depends on Q02.
-- **Machine lock, not a dependency:** C06 (Qwen, ~25 min) and C08 (unCLIP, ~80 min) must not run while
-  any other Qwen job runs (qwen-lora Q02, Q15, Q16; vlm-completion V04, V06) — and never together.
-  Q02 rewrites `vlm_qwen25_vl_3b.npz`; never read it (C04) while Q02 is `in_progress`.
-- This ledger blocks nothing in other ledgers.
+- Nothing. Since ADR-XL11, C04 and C05 read C11's npz instead of waiting for qwen-lora Q02/Q15.
+- **This ledger blocks:** `.ledgers/qwen-lora-1-gate/` Q15 and `.ledgers/qwen-lora-4-eval/` Q16 (both import
+  C11's `src/qwen_states.py`; Q15 also reads its npz). Merge C11 to `main` as soon as it is done.
+- **Machine lock, not a dependency:** C11 (~1.5–2 h Qwen), C06 (Qwen, ~25 min) and C08 (unCLIP, ~80 min)
+  must not run while any other Qwen job runs (qwen-lora Q02, Q15, Q16; vlm-completion V04, V06) — and
+  never together.
 - **Related, not blocking:** `.ledgers/word-vectors/` W07 uses C03's `crosslang_embeddings.csv` (es/fr/ru → en)
   as a small-scale preview of its 3,000-word translation run; C10 cites W07's `translation.csv` if it exists.
 
@@ -72,7 +69,7 @@ Out-of-scope amendment for the pictures unless the owner has confirmed ADR-XL07.
    `generated/dinov3_h/nn_decode/`; commit CSVs, figures and one contact sheet. Unblocks C08's commit.
    (If the owner wants them committed or ignored instead, append an ADR.)
 
-## Task ledger (C01–C10)
+## Task ledger (C01–C11)
 
 Statuses: todo → in_progress → done → (blocked if waiting on user) → retired.
 `Depends on`: only tasks whose code, output or decision this one needs; `(1-gate)` names
@@ -83,17 +80,18 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 | C01 | SPEC section X: cross-language agreement of outputs | | todo | — |
 | C02 | Scoring module `src/crosslang.py` with tests | | todo | — |
 | C03 | Embeddings: Part I image models, 21 language pairs | | todo | C01, C02 |
-| C04 | Embeddings: Qwen LM layers 0–36, seven languages | | todo | C03, Q02 (1-gate) |
-| C05 | Embeddings: Qwen vision stages S0–S2 | | todo | C03, Q15 (1-gate) |
+| C04 | Embeddings: Qwen LM layers 0–36, seven languages | | todo | C03, C11 |
+| C05 | Embeddings: Qwen vision stages S0–S2 | | todo | C03, C11 |
 | C06 | Text generator: Qwen next-token output and replies | | todo | C01, C02 |
 | C07 | Image generator: bridge stage (no drawing) | | todo | C01, C02 |
 | C08 | Image generator: draw, re-encode and label 400 pictures | | blocked | C07; owner confirms ADR-XL07 |
 | C09 | Where agreement appears or disappears (flow) | | todo | C03, C04, C05, C06, C08 |
 | C10 | FINDINGS and results-page section | | todo | C09 |
+| C11 | Shared Qwen embedding extraction (blocks qwen-lora Q15, Q16) | | todo | — |
 
 ## Critical path
 
-C01 → C03 → (Q02 → C04) → (Q15 → C05) → C09 → C10; C08 (owner go-ahead, ~80 min) is the longest single run.
+C11 (first: qwen-lora Q15 waits for it) → C04, C05; C01 → C03 → C09 → C10; C08 (owner go-ahead, ~80 min) is the longest single run.
 Can start now: C01, C02; then C03, C06, C07 in parallel (C06 holds the Qwen lock).
 
 ## Backlog (deferred, unnumbered — promote to a task when its trigger fires)

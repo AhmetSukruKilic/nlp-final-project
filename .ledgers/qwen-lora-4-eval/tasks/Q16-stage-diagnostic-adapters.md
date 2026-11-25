@@ -1,5 +1,5 @@
 # Q16 — Stage diagnostic on the six adapters
-REPO: this · Depends: Q10, Q12, Q15 (1-gate) · Status: todo
+REPO: this · Depends: Q10, Q12, Q15 (1-gate), C11 (crosslang-cosine) · Status: todo
 Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
@@ -28,6 +28,8 @@ from S1 or S2 on. Anything else is a finding to report, not to explain away.
 ## Non-negotiables
 - Same columns as Q15, including the four cosine columns, so a gain can be read as "right pairs moved
   closer" or "wrong pairs moved apart".
+- Same extraction as the base model (ADR-QL16): build `VLM(adapter=...)` (Q10) and pass it to
+  `src.qwen_states.vision_states` / `lm_states` (crosslang-cosine C11). Never write a second extraction.
 - Same script, same scorer as Q15: `scripts/run_stages.py --adapter PATH --tag TAG`, loading through
   `VLM(adapter=...)` from Q10 (merge, then hooks).
 - S3/S4 for an adapter come from Q12's tagged outputs (`vlm_qwen25_vl_3b_{tag}.npz` or the tagged layer CSV,

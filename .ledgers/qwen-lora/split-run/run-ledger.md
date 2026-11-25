@@ -60,8 +60,9 @@ No file is edited by two lanes that run at the same time.
 
 Start order: A (Q04), B (Q03), C (Q02), D (Q01) at once — 4 implementers, the cap.
 - Q05 starts in lane A when Q03 (lane B) **and** Q04 are merged; lane A merges integration forward first.
-- Q15 runs in lane C right after Q02 (needs only Q02's outputs; uses the Qwen slot for vision-only passes,
-  a few minutes) and must be merged before any Q09 result is read (ADR-QL13).
+- Q15 runs in lane C after Q02 **and** after Kenji's `.ledgers/crosslang-cosine/` C11 is merged to `main`
+  (ADR-QL16: shared extraction; Q15 only scores the npz, no Qwen job). Lane C merges `main` forward first.
+  Q16 likewise needs C11.
 - Q10 starts in lane C when Q02 is merged **and** Q07 (lane A) is merged; lane C merges integration
   forward first.
 - Q12 and Q13 run in parallel in two fresh worktrees off integration (`qwen-lora-e`, `qwen-lora-f`) once

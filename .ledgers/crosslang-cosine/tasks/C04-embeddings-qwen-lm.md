@@ -1,5 +1,5 @@
 # C04 — Embeddings: Qwen LM layers 0–36, seven languages
-REPO: this · Depends: C03, Q02 (qwen-lora-1-gate) · Status: todo
+REPO: this · Depends: C03, C11 · Status: todo
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -12,7 +12,8 @@ Owner's ask:
 
 Inside Qwen2.5-VL-3B's language model, at which layer do the seven language versions of one concept
 come together? Uses the saved Part V states (Part V template, filler slot, no question), all 37 layers,
-both read-outs, three routes. Needs Q02's 7-language rerun; no new Qwen job here. C05 adds the vision
+both read-outs, three routes. Reads C11's `qwen_states_qwen25_vl_3b.npz` (same keys as Part V, 7 languages);
+no new Qwen job here. C05 adds the vision
 stages; C06 does the same for the question prompt and the model's output.
 
 ## Before / After
@@ -24,12 +25,12 @@ stages; C06 does the same for the question prompt and the model's output.
 | Image of a word vs typed translation | zh↔en only | `route=pixels_text` rows for all 42 ordered pairs |
 | A figure | None | `crosslang/qwen_lm_layers.png` (mean top1 per layer, one line per pair group) and 7×7 heatmaps at layer 36 and the best layer |
 
-**Unchanged on purpose:** `vlm_qwen25_vl_3b.npz`, `vlm_layers.csv`, `src/vlm.py`, `scripts/run_vlm.py`;
+**Unchanged on purpose:** `qwen_states_qwen25_vl_3b.npz`, `vlm_qwen25_vl_3b.npz`, `vlm_layers.csv`, `src/vlm.py`, `scripts/run_vlm.py`;
 the Part I rows already in `crosslang_embeddings.csv` (rewritten identically).
 
 ## Non-negotiables
-- Start only when `.ledgers/qwen-lora-1-gate/STATE.md` row Q02 is `done` and the npz has all 7 languages
-  (`last__pixels_ar` in `.files`). Never read the npz while Q02 or another `run_vlm` is running.
+- Read `EMBEDDINGS_DIR / "qwen_states_qwen25_vl_3b.npz"` from C11 (ADR-XL11); never Part V's npz, which
+  qwen-lora Q02 rewrites.
 - Keys: `{readout}__pixels_{lang}`, `{readout}__text_{lang}`, readouts `last`, `mean`; arrays
   `(50, 37, 2048)`; check `list(z["words"])` equals the manifest order.
 - Routes: `pixels` and `text` via `pair_rows`; `pixels_text` via `pair_rows_cross(Q=pixels, C=text)`.
@@ -39,12 +40,11 @@ the Part I rows already in `crosslang_embeddings.csv` (rewritten identically).
 - Best layer by `src.crosslang.best_layer` on route `pixels`, readout `last` (ADR-XL04); write it in Notes.
 
 ## Context (anchors)
-- `scripts/run_vlm.py` — npz written at :211 (`np.savez(cache, words=words, **H)`), `key_of` :41.
+- `.ledgers/crosslang-cosine/tasks/C11-shared-qwen-states.md` — the frozen npz keys (`last__pixels_{lang}` etc.).
 - `src/vlm.py` `layer_rows` :49 (NaN rule :60).
 - `results/<user>/core/vlm_layers.csv` — rows `pair = pixels_zh_text_en`, `readout = last`: the
   consistency reference for our `route=pixels_text, lang_a=zh, lang_b=en` rows (same scorer, same states).
 - `scripts/run_crosslang_embed.py` (C03) — add `"qwen_lm": load_qwen_lm` to `SOURCES`.
-- `.ledgers/qwen-lora-1-gate/tasks/Q02-seven-language-baselines.md` — what Q02 changes.
 
 ## Files touched
 - `scripts/run_crosslang_embed.py` — edit (source `qwen_lm`, layer figure, two heatmap layers)

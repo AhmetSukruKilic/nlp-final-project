@@ -20,7 +20,8 @@ and "Last session ended" line, and the row in `.ledgers/qwen-lora/STATE.md` (umb
 
 - Q10 waits for `.ledgers/qwen-lora-1-gate/` Q02 and `.ledgers/qwen-lora-3-training/` Q07.
 - Q12, Q13 wait for `.ledgers/qwen-lora-3-training/` Q09 (adapters).
-- Q16 waits for `.ledgers/qwen-lora-1-gate/` Q15.
+- Q16 waits for `.ledgers/qwen-lora-1-gate/` Q15 and `.ledgers/crosslang-cosine/` C11 (Kenji's shared
+  `src/qwen_states.py`, ADR-QL16).
 - If the gate allows no run, Q12, Q13, Q16 are retired and Q14 writes up the gate result instead (new ADR first).
 
 ## Shared files (do not run in parallel)
@@ -42,7 +43,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 | Q11 | Pick the outside benchmarks | | todo | — |
 | Q12 | Evaluate every adapter, base vs fine-tuned tables | | todo | Q09 (3-training), Q10 |
 | Q13 | Run the outside benchmarks | | todo | Q09 (3-training), Q11 |
-| Q16 | Stage diagnostic on the adapters | | todo | Q10, Q12, Q15 (1-gate) |
+| Q16 | Stage diagnostic on the adapters | | todo | Q10, Q12, Q15 (1-gate), C11 (crosslang-cosine) |
 | Q14 | Write-up: FINDINGS, results page, HANDOVER | | todo | Q12, Q13, Q16 |
 
 ## Critical path

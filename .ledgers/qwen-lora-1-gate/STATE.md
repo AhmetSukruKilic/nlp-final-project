@@ -14,14 +14,19 @@ and "Last session ended" line, and the row in `.ledgers/qwen-lora/STATE.md` (umb
 
 ## Current task
 
-**Q02 — Part V and V+3 on seven languages** (Q01 can run in parallel). Q02 is first because Q15, the gate, needs its saved states; the gate is what `.ledgers/qwen-lora-3-training/` Q09 waits for. Trap: Q02 rewrites the shared `vlm_qwen25_vl_3b.npz`; no other ledger's Qwen job may run at the same time.
+**Q02 — Part V and V+3 on seven languages** (Q01 can run in parallel). Q02 is first because Q15, the gate, needs its 7-language behaviour summary (and Kenji's crosslang C11 for the embeddings); the gate is what `.ledgers/qwen-lora-3-training/` Q09 waits for. Trap: Q02 rewrites the shared `vlm_qwen25_vl_3b.npz`; no other ledger's Qwen job may run at the same time.
 
 ## Blocked by other ledgers
 
-Nothing. This ledger blocks others:
+- **Q15 ← C11 (`.ledgers/crosslang-cosine/`, Kenji)** — the shared Qwen embedding extraction
+  (`src/qwen_states.py` + `qwen_states_qwen25_vl_3b.npz`, ADR-QL16). Start Q15 only when C11 is `done` and
+  merged to `main`; take the npz from the team drive (check the sha256 in `qwen_states_meta.json`) or
+  regenerate it with `.venv/bin/python -m scripts.run_qwen_states`.
+
+This ledger blocks others:
 - Q15 → `.ledgers/qwen-lora-3-training/` Q09 (gate verdicts in `vlm_gate.csv` and Q15's Notes).
 - Q02 → `.ledgers/qwen-lora-4-eval/` Q10 (Q10 edits the same scripts after Q02).
-- Q15 → `.ledgers/qwen-lora-4-eval/` Q16 (same script, adapters).
+- Q15 → `.ledgers/qwen-lora-4-eval/` Q16 (same scorer, adapters).
 - Q01 should merge before any other ledger's write-up cites SPEC Part F.
 
 ## Shared files (do not run in parallel)
@@ -41,8 +46,8 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 |----|-------|------|--------|------------|
 | Q01 | SPEC Part F and the out-of-scope change | | todo | — |
 | Q02 | Part V and V+3 on seven languages, base baselines | | todo | — |
-| Q15 | Stage diagnostic on the base model (cosine gate) | | todo | Q02 |
+| Q15 | Stage diagnostic on the base model (cosine gate) | | todo | Q02, C11 (crosslang-cosine) |
 
 ## Critical path
 
-Q02 → Q15 → (gate) → 3-training Q09.
+Q02 + crosslang C11 → Q15 → (gate) → 3-training Q09.

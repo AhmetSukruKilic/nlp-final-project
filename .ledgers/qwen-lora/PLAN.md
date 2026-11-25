@@ -61,6 +61,7 @@ the same (ADR-QL08). Part I code (`scripts/run_core.py`, the three Part I models
 | ADR-QL13 | Where is a language's signal lost? | Stage diagnostic S0 patch → S1 ViT → S2 merger → S3 LM layers → S4 reply, base (Q15) and adapters (Q16) | Tells run A from run B before and after training |
 | ADR-QL14 | Check embeddings before training? | Q15 is a gate for Q09: per-language verdict (train-A, train-B, rethink, drop, none) from rank-1 and cosine per stage | Days of HPC work only where the cheap check says it can help |
 | ADR-QL15 | One ledger or several? | Umbrella + four ordered ledgers (1 gate, 2 data, 3 training, 4 eval), IDs unchanged | The single ledger was too stacked |
+| ADR-QL16 | Who extracts the stage embeddings? | Kenji's crosslang-cosine C11 (`src/qwen_states.py`); Q15 and Q16 import it and wait for it | Owner's call; one code path for base and adapters |
 
 ## Data contract
 

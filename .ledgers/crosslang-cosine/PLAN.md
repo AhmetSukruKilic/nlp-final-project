@@ -38,8 +38,7 @@ data/translations.tsv (50 concepts x 7 languages) -> src.render.render_words -> 
                                                                                       |
   Family 1 EMBEDDINGS (C03-C05)                                                      |
   core_<model>.npz (Part I, run_core) -------------------------------------------- DINOv3-H, CLIP-B/16, untrained ViT-B
-  vlm_qwen25_vl_3b.npz (Part V, after Q02) --------------------------------------- Qwen LM layers 0-36 (pixels, text)
-  vlm_stages_qwen25_vl_3b.npz (Q15) ---------------------------------------------- Qwen vision S0, S1, S2
+  qwen_states_qwen25_vl_3b.npz (C11, shared with qwen-lora Q15/Q16) ------------- Qwen vision S0-S2 + LM layers 0-36
                                                      \
   Family 2 TEXT GENERATOR (C06)                       \   src/crosslang.py (C02): pair_rows, lookalike_rows,
   VLM.states + VLM.lens + VLM.reply, ASK[pixels,english]   agreement_rows, normalize_reply, plot_heatmap
@@ -69,6 +68,7 @@ All results under `results/<user>/core/` (`src.config.CORE_DIR`), arrays under
 | D8 | What gets committed (ADR-XL08) | **Proposed, confirm with owner**: CSVs, figures, one contact sheet; not the ~400 single PNGs | ~150 MB of PNGs; `results/*/core/generated/` is no longer gitignored |
 | D9 | Files and names (ADR-XL09) | One tidy CSV per family, one script per family, heatmaps in `CORE_DIR/crosslang/`, SPEC section "X" | Lets families run in parallel without sharing files |
 | D10 | The final comparison (ADR-XL10) | Two fixed paths, fixed steps, three pair groups; mean of ordered-row top1 and gap | Fixed before seen, so the "where does it disappear" story cannot be picked after looking |
+| D11 | Who extracts Qwen embeddings (ADR-XL11, supersedes the sources in ADR-XL04) | This ledger, task C11: shared `src/qwen_states.py` + one npz for all 7 languages and stages; qwen-lora Q15/Q16 import it and wait for it | Owner's call; one code path for base and adapters |
 
 ## The metric (core mechanic)
 

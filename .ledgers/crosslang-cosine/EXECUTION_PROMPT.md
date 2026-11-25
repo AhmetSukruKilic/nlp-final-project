@@ -18,7 +18,7 @@ scope beyond the task file.
    - If "Current task" names one, use it — unless the user's message this session names a different ID,
      in which case the user wins.
    - Otherwise take the first `todo` row whose `Depends on` is empty or all-`done`. For a cross-ledger
-     dependency like `Q02 (1-gate)`, check that row in `.ledgers/qwen-lora-1-gate/STATE.md`. Ties go to
+     dependency (none since ADR-XL11), check that row in `.ledgers/qwen-lora-1-gate/STATE.md`. Ties go to
      the earlier row (the table is dependency-sorted).
    - Check "Shared files": if another ledger's task that edits the same file is `in_progress`, pick
      another eligible task or stop.
