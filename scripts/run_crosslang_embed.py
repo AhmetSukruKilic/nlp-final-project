@@ -9,7 +9,8 @@ results/<user>/embeddings/core_<model>.npz (python -m scripts.run_core). partI i
 stops the run. Other sources are skipped when their input is missing, unless named in --sources.
 
 Writes results/<user>/core/: crosslang_embeddings.csv, crosslang_embeddings_lookalike.csv (rewritten from
-the sources run), crosslang/heatmap_embedding_<model>_<route>_<stage>.png.
+the sources run), crosslang/heatmap_embedding_<model>_<route>_<stage>.png. All of it is committed; only
+the npz it reads (results/<user>/embeddings/) is gitignored.
 """
 
 from __future__ import annotations
