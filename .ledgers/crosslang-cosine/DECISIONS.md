@@ -212,3 +212,122 @@ the team drive with its sha256 in the committed `qwen_states_meta.json`, or rege
 
 **Consequences:** C11 is the first task of this ledger and blocks qwen-lora Q15 and Q16. Its interface can
 change only with a new ADR here and in qwen-lora. C11 must reproduce Part V's committed numbers.
+
+## ADR-XL12 — 2026-11-25 — C11's npz also stores `mean__text_{lang}`
+
+**Context:** C11's frozen key list has `last__pixels_{lang}`, `mean__pixels_{lang}` and `last__text_{lang}`,
+but C04 scores routes `text` and `pixels_text` with both read-outs (`last`, `mean`; 3 routes × 2 read-outs
+× 37 layers × 42 = 9,324 rows), which needs `mean__text_{lang}`. Found by the controller before any C11
+code or run, while splitting the ledger into parallel lanes.
+
+**Decision:** `scripts/run_qwen_states.py` also writes `mean__text_{lang}` (50, 37, 2048) for the 7
+languages. It comes from the same `VLM.states` call that gives `last__text_{lang}` (that call returns both
+read-outs), so no extra forward pass and no other key changes. The frozen function interface
+(`vision_states`, `lm_states`) is unchanged.
+
+**Consequences:** additive only: every key qwen-lora Q15/Q16 read keeps its name and shape, so no ADR is
+needed in `.ledgers/qwen-lora/`. `qwen_states_meta.json` lists the extra key. REFERENCE "Inputs on disk"
+updated to `{last,mean}__text_{l}`.
+
+## ADR-XL13 — 2026-11-25 — An empty output never agrees
+
+**Context:** C02's `agreement_rows` compares outputs with `==`, so two replies that are empty after
+`normalize_reply` (a reply of only punctuation) count as "the same reply". Found in the controller's review
+of C02, before any reply or label exists.
+
+**Decision:** An empty output (`""` or `None`) is no answer: it never agrees, not even with another empty
+output, in `same` and in every shuffle behind `chance_same` and `p`. `n` stays the number of concepts (50),
+so an empty reply counts as a disagreement. Labels (`label50`, integers) are never empty, so C08 is
+unaffected.
+
+**Why:** "Two languages give the same reply" should mean the model named the same thing; agreeing on
+nothing would inflate `same` (a false positive is the worse error for this question).
+
+**Consequences:** a small follow-up change to `src/crosslang.py` `agreement_rows` and one test (lane A,
+before C03); C06 lists the empty replies it finds in its Notes.
+
+## ADR-XL14 — 2026-11-25 — C09: every step required; figure is 2 × 2
+
+**Context:** Found in C01's review, before any family CSV beyond Part I and the bridge exists, and before
+C09 is written. (1) C09's task file allows leaving S0-S2 out "if C05 has not run because Q15 failed or was
+retired". Since ADR-XL11, S0-S2 come from C11's npz, the same file as the `LM` rows, so that case cannot
+happen without the `LM` steps missing too; the deviation is in no ADR. (2) ADR-XL10 puts the reply and label
+steps "in a second panel", while C09's task file asks for "two panels (text path, picture path)".
+
+**Decision:** (1) The deviation is withdrawn. Every step of ADR-XL10 is required; `run_crosslang_compare`
+exits 1 naming the missing step and the family task that makes it, and writes nothing. (2) `crosslang_flow.png`
+is a 2 × 2 grid: columns = text path, picture path; top row = the vector steps (mean `top1` per pair group,
+x = steps in ADR-XL10 order, dashed chance line at 0.02, the references marked), bottom row = the
+categorical step of that path (reply, label): `same` per group as points with `chance_same` as a marker
+beside each. `ci_low_mean`/`ci_high_mean` are drawn as a band labelled "mean of row intervals" in the
+legend. Nothing else in ADR-XL10 changes (steps, groups, statistics, `drop`, columns).
+
+**Consequences:** C09 implements this; SPEC section X's comparison paragraph stays true (a "second panel"
+per path). C09 runs only after C04, C05, C06 and C08 have their rows.
+
+## ADR-XL15 — 2026-11-26 — ADR-XL07 confirmed by owner
+
+**Context:** ADR-XL07 was proposed on 2026-11-25 and C08 was blocked on it. On 2026-11-26 the owner
+(Ahmet), shown the trade-off (SPEC "8-concept illustration" line vs this ledger's 50 × 7 decode, ~80 min
+of unCLIP inference, no training, not gated on Uffe's ceiling), answered "approve both". No picture-stage
+number had been seen.
+
+**Decision:** ADR-XL07 holds as written: C08 decodes 50 concepts × 7 languages plus the 50 photo means,
+one seed, inference only, without waiting for the ceiling condition of `.ledgers/plans/diffusion-full-run.md`
+(whose own `generate.py` run stays deferred). SPEC's Out-of-scope line is amended to allow exactly this
+decode.
+
+**Consequences:** C08 is unblocked (`todo`). SPEC section X's picture-stage status changes from "Pending
+the owner's go-ahead" to confirmed. Older Notes that call XL07 "proposed" were true when written.
+
+## ADR-XL16 — 2026-11-26 — ADR-XL08 confirmed by owner
+
+**Context:** ADR-XL08 (what C08 commits) was proposed on 2026-11-25. On 2026-11-26 the owner answered
+"approve both", after being told the single PNGs are ~400 files, ~150 MB, and would stay untracked.
+
+**Decision:** ADR-XL08 holds as written: commit the CSVs, heatmaps, flow figure and one contact sheet
+(`crosslang_pictures_dinov3_h.jpg`); never stage the single PNGs under `generated/dinov3_h/nn_decode/`;
+`*.npz` stay gitignored. Whether to commit or ignore those PNGs later is a separate change, not decided here.
+
+**Consequences:** the PNGs show as untracked in `git status` after C08. SPEC section X's "proposed, not
+confirmed" wording for XL08 changes to confirmed.
+
+## ADR-XL17 — 2026-11-26 — C12: a second picture path drawn from Qwen's hidden states (amends ADR-XL01 and PLAN "Out of scope")
+
+**Context:** C09 (2026-11-26) measured that the two paths start from different encoders: for the clean pairs
+DINOv3-H is at rank-1 0.10 while Qwen's language model is at 0.52 (layers 35 and 36). So "text agrees, pictures
+do not" mixes the encoder with the generator. The picture decoder itself works (photo-mean pictures labelled
+right 0.78, C08). The owner asked, 2026-11-26: "just like embed -> text can i do embed -> image with current
+results", "isnt qwen lm so embed->text", "ok write the C12 ledger task for qwen bridge", and "implement with
+subagents and run the process then investigate the result ... you go ahead". PLAN "Out of scope" said "Training
+or fitting anything new ... The ridge bridge is reused as is" and "other models through the bridge (only
+DINOv3-H has a bridge cache)"; this lifts both for C12 only.
+
+**Decision:**
+- Source vector: Qwen2.5-VL-3B LM hidden state, Part V template, read-out `last`, **layer 36** (the vector
+  under Qwen's own output head, i.e. the input of embed → text; C04 `LM_L36`). Word direction = the
+  word image's state minus its language's mean over the 50 words (as the `dino` directions). Photo ceiling =
+  the concept's photo state (`last__photo`, mean over its 20 photos) minus the bridge photo mean `mx`.
+- Bridge: the same `generate.fit_bridge` ridge map (lambda on a held-out 10%), fitted from Qwen states of the
+  **same 4,750 photos of the 950 untested classes** that `bridge_dinov3_h.npz` holds (`read_photos(untested,
+  5)`, same order), to the same CLIP ViT-L/14 targets `y` from that file. Never fitted on word images or the 50
+  tested classes. Qwen photo states are extracted once with `src.qwen_states.lm_states` (template filler `.`)
+  and cached with layers 35 and 36 only. This ridge map is the only thing fitted; no diffusion, LoRA, MLP or
+  adapter training (`docs/diffusion-decode.md` item 4 still needs a separate go-ahead).
+- Drawing, re-encoding, labelling and scoring exactly as C08 (`nn_decode.draw_missing`, `decoder_embed`,
+  `label_pictures`, `pair_rows`, `agreement_rows`), into a separate cache
+  `results/<user>/core/generated/qwen25_vl_3b/nn_decode/<cond>/<word>.png` (C08's cache untouched).
+- Output rows (`output = picture`, `model = qwen25_vl_3b`, `route = pixels`, `readout = last`, `layer = 36`),
+  stages `LM` (the source vectors; must equal C04's `LM` layer-36 rows), `bridge`, `picture`; plus
+  `lang_b = photo` rows. New files only: `crosslang_qwen_pictures.csv`, `_lookalike.csv`,
+  `crosslang_qwen_picture_labels.csv`, `crosslang_qwen_label_agreement.csv`, heatmap
+  `crosslang/heatmap_picture_qwen25_vl_3b_pixels_picture_L36.png`, contact sheet
+  `crosslang_qwen_pictures.jpg`. C07/C08 files and `crosslang_flow.*` unchanged.
+- Committed as ADR-XL16: CSVs, heatmap, contact sheet; not the PNGs, not the npz.
+- Decided before any C12 number is seen: layer 36, read-out `last`, the groups (all, clean, Latin), the
+  comparison against C08 (same stages) and C06 (reply agreement on the same layer's vector).
+
+**Consequences:** PLAN gets row D12; its Out-of-scope lines on fitting and on other models through the bridge
+no longer apply to C12. Older Notes and ADR-XL01 text saying "nothing is trained except reusing the ridge
+bridge" were true when written. Caveat stated in C12: the map is fitted on photo states and applied to
+word-image states (modality gap); the photo ceiling separates a gap failure from a decoder failure.

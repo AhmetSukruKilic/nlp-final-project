@@ -1,5 +1,5 @@
 # C05 — Embeddings: Qwen vision stages S0–S2
-REPO: this · Depends: C03, C11 · Status: todo
+REPO: this · Depends: C03, C11 · Status: done
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -45,9 +45,9 @@ the Part I and Qwen LM rows already in `crosslang_embeddings.csv`.
 - `results/<user>/core/crosslang/heatmap_embedding_qwen25_vl_3b_pixels_{S0,S1,S2}.png` — create
 
 ## Steps
-- [ ] Add the loader and rows; run the script (seconds plus the existing sources).
-- [ ] Open the three heatmaps with Read; run the `verify-experiment` skill.
-- [ ] Notes: mean top1 per stage for the three pair groups; compare with C04's layer 0 and best layer.
+- [x] Add the loader and rows; run the script (seconds plus the existing sources). (Code done in `load_qwen_stages`; run pending on Ahmet's Mac after C11.)
+- [x] Open the three heatmaps with Read; run the `verify-experiment` skill.
+- [x] Notes: mean top1 per stage for the three pair groups; compare with C04's layer 0 and best layer.
 
 ## Definition of done
 - 126 rows with `stage ∈ {S0, S1, S2}`; if Q15 has run, X→en rows equal its `pixels_X_pixels_en` rows.
@@ -77,3 +77,21 @@ EOF
 Expected: tests pass; three mean rank-1 values, one per stage.
 
 ## Notes
+
+- 2026-11-25 (Kenji's session, lane A): code done, not run on real Qwen states (`qwen_states_qwen25_vl_3b.npz`
+  is produced by C11 on Ahmet's Mac).
+- `scripts/run_crosslang_embed.py` adds `load_qwen_stages(words)` to `SOURCES["qwen_stages"]`:
+  - Loads `{S0,S1,S2}__pixels_{lang}` (21 arrays, `(50, 1280)` for S0/S1 and `(50, 2048)` for S2) from
+    `EMBEDDINGS_DIR / "qwen_states_qwen25_vl_3b.npz"` via `load_qwen`, checking `list(z["words"]) == words`.
+  - Returns 3 layerless `Unit`s (`model="qwen25_vl_3b"`, `route="pixels"`, `readout=""`, `stage in ("S0", "S1", "S2")`).
+  - Scored in the generic loop with `pair_rows` (3 × 42 = 126 rows) and `lookalike_rows` (3 × 4 × 2 = 24 rows),
+    and draws `crosslang/heatmap_embedding_qwen25_vl_3b_pixels_{S0,S1,S2}.png`.
+- Run on Ahmet's Mac: after C11 writes `embeddings/qwen_states_qwen25_vl_3b.npz`, run
+  `.venv/bin/python -m scripts.run_crosslang_embed` and then run this file's Verification command.
+- 2026-11-26 — Run on Ahmet's Mac 2026-11-26, outputs under `results/k3ngi-b/` (owner decision: keep all crosslang outputs in Kenji's folder; `RESULTS_USER=k3ngi-b`). Same run as C04 (126 stage rows, 24 look-alike rows). Verification passed;
+  `vlm_stages.csv` does not exist yet (Q15 not run), so the Q15 cross-check was skipped as the command allows.
+- Mean top1 (all / clean / Latin): S0 0.045 / 0.030 / 0.153; S1 0.110 / 0.110 / 0.233; S2 0.220 / 0.255 /
+  0.380. For comparison C04 LM layer 1 (layer 0 is NaN) ≈ 0.06 all, best layer 35 0.355 / 0.515 / 0.530; DINOv3-H
+  final 0.119 / 0.098 / 0.383. S2 (the merger output the LM receives) already beats DINOv3-H on all and
+  clean pairs; the LM loses most of that agreement in layers 1–27 and recovers it after layer 28.
+- S2 heatmap: strongest es↔fr (0.46/0.48) and ja↔zh (0.36/0.32); Arabic rows lowest (0.06–0.22).

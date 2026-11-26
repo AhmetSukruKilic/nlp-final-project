@@ -1,5 +1,5 @@
 # C01 — SPEC section X: cross-language agreement of outputs
-REPO: this · Depends: — · Status: todo
+REPO: this · Depends: — · Status: done
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -52,18 +52,18 @@ except the one Out-of-scope line and only after the owner's confirmation. No cod
 - `.ledgers/crosslang-cosine/DECISIONS.md` — edit (append only if the owner confirms XL07/XL08)
 
 ## Steps
-- [ ] Check no other ledger's SPEC task is `in_progress`.
-- [ ] Ask the owner once: confirm ADR-XL07 (50 × 7 decode, no ceiling gate) and ADR-XL08 (PNGs not
+- [x] Check no other ledger's SPEC task is `in_progress`.
+- [x] Ask the owner once: confirm ADR-XL07 (50 × 7 decode, no ceiling gate) and ADR-XL08 (PNGs not
       committed)? Record the answer; append confirming ADRs if yes.
-- [ ] Write `## X. Cross-language agreement of outputs`: question (quote the owner's last line), the 7
+- [x] Write `## X. Cross-language agreement of outputs`: question (quote the owner's last line), the 7
       languages and 50 concepts, the metric (ADR-XL02 including column order and heatmap layout), controls
       (XL03 with the four look-alike pairs and the threshold), and a "Details fixed <date>, before any run"
       paragraph.
-- [ ] Three sub-bullets, one per family, each with its inputs, stages, script and output files
+- [x] Three sub-bullets, one per family, each with its inputs, stages, script and output files
       (XL04, XL05, XL06, XL09); the picture family carries XL07's status.
-- [ ] The comparison (XL10): both paths step by step, groups, statistics, and what the mean of intervals means.
-- [ ] One "Done when:" line: the three family CSVs, `crosslang_flow.csv/.png`, FINDINGS section.
-- [ ] Update the Part II status line :97.
+- [x] The comparison (XL10): both paths step by step, groups, statistics, and what the mean of intervals means.
+- [x] One "Done when:" line: the three family CSVs, `crosslang_flow.csv/.png`, FINDINGS section.
+- [x] Update the Part II status line :97.
 
 ## Definition of done
 - `SPEC.md` has section X with every decided ADR's content; a stranger could rerun any family from it.
@@ -78,3 +78,41 @@ Expected: 51 (or more) tests pass; the heading line; a count of at least 8 file-
 `SPEC.md` changed; removed lines are at most the status line :97 and, if XL07 is confirmed, the diffusion line :419.
 
 ## Notes
+- 2026-11-25, lane B of the parallel run (worktree `crosslang-b`, branch `crosslang-cosine-b`, after
+  `git merge crosslang-cosine` at `2c8ef0c`, which brought ADR-XL12 and the run ledger).
+- **Shared-file check (2026-11-25):** read-only in this worktree and on `main`: qwen-lora Q01 `todo`
+  (`.ledgers/qwen-lora/STATE.md` and `qwen-lora-1-gate/STATE.md`), Q14 `todo` (`qwen-lora/STATE.md`,
+  `qwen-lora-4-eval/STATE.md`); vlm-completion V01 `blocked`, V08 `todo`; word-vectors W01 `todo`, W10
+  `todo`; zeroshot-layers Z02 `todo`, Z07 `blocked`. No SPEC task `in_progress`. The only `in_progress`
+  row in any other ledger is qwen-lora Q02 (seven-language Part V run), which does not touch `SPEC.md`.
+  Matches the controller's check of the same day. No Part F in SPEC yet (Q01 not done), so X sits after
+  V+ and right before `## Order and split`.
+- **Owner question (ADR-XL07, XL08):** asked this session. Kenji (running this ledger) answered on
+  2026-11-25: "Not yet / don't know": the owner (Ahmet) has confirmed neither. So: no ADR appended to
+  `DECISIONS.md`; the picture stage and labels in SPEC X carry "Pending the owner's go-ahead (ADR-XL07);
+  not run."; XL08 is written as "proposed, not confirmed"; the Out-of-scope diffusion line is unchanged.
+  C08 stays `blocked`.
+- **Sources as they stand after ADR-XL11/XL12:** family 1's Qwen LM rows and vision stages S0-S2 are read
+  from C11's `qwen_states_qwen25_vl_3b.npz` (`scripts/run_qwen_states.py`, `src/qwen_states.py`), with
+  `{last,mean}__text_{lang}`; not from Part V's npz or Q15. XL04's routes, read-outs and best-layer rule
+  are kept. S0/S1/S2 definitions and pooling copied from C11 "Non-negotiables" (patch_embed / ViT before
+  merger / merger; 256 patch rows, 64 merged rows).
+- **ADR-XL03 counts re-checked** with `src.spelling.spelling_similarity >= 0.5` on the manifest words and
+  `load_translations`: en-es 13, en-fr 15, es-fr 20, ja-zh 11, as in the ADR.
+- **What SPEC X carries beyond the ADRs, taken from the task files (file formats, not method):** the
+  look-alike columns `top1_ab, top1_ba` (C02 frozen API); agreement columns and their definitions (C02,
+  PLAN "The metric"); `crosslang_replies.csv` and `crosslang_picture_labels.csv` columns (C06, C08); the
+  `crosslang_flow.csv` columns and `drop` (C09); `crosslang/qwen_lm_layers.png` (C04); float64 for
+  `prob`/`logprob` and the 98% first-token expectation (C06).
+- **Small wording choices (no method change):** ADR-XL02 calls the gap panel "symmetric"; that holds only
+  when both sides use the same route (not for `pixels_text`), so SPEC says "symmetric when both sides use
+  the same route", as PLAN "The metric" does. ADR-XL10 puts reply/label `same` "in a second panel"; SPEC
+  keeps that wording and does not fix the rest of the figure layout.
+- **Left for later tasks (not SPEC):** C09's task file still allows dropping S0-S2 "if C05 has not run
+  because Q15 failed or was retired". Since ADR-XL11, C05 no longer depends on Q15, and that exception is
+  in no ADR, so SPEC X does not carry it. C09's "two panels (text path, picture path)" vs ADR-XL10's
+  "second panel" for reply/label: C09 should settle the layout with XL10's wording.
+- **Verification (run before the commit, from the worktree root):** 51 passed; heading at line 385;
+  22 lines with `crosslang_`; `SPEC.md | 196 +++…-`, 195 insertions, 1 deletion; the one removed line is
+  the second physical line of the Part II status sentence (:97-98):
+  `-V), E0, A to D and the polysemy mini-test not built yet.`

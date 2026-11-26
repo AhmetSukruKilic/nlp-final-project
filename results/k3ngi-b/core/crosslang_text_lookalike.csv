@@ -1,0 +1,17 @@
+output,model,route,readout,stage,layer,lang_a,lang_b,group,n,top1_ab,top1_ba,cos_same
+text,qwen25_vl_3b,pixels,last,prob,,en,es,look-alike,13,0.8461538461538461,0.8461538461538461,0.798232240268873
+text,qwen25_vl_3b,pixels,last,prob,,en,es,not,37,0.4594594594594595,0.40540540540540543,0.2971269675267606
+text,qwen25_vl_3b,pixels,last,prob,,en,fr,look-alike,15,1.0,1.0,0.8833746042142717
+text,qwen25_vl_3b,pixels,last,prob,,en,fr,not,35,0.4857142857142857,0.5142857142857142,0.3117478453513819
+text,qwen25_vl_3b,pixels,last,prob,,es,fr,look-alike,20,0.7,0.75,0.6736104546137465
+text,qwen25_vl_3b,pixels,last,prob,,es,fr,not,30,0.5,0.43333333333333335,0.35453490622070305
+text,qwen25_vl_3b,pixels,last,prob,,ja,zh,look-alike,11,0.9090909090909091,0.8181818181818182,0.6934152848527181
+text,qwen25_vl_3b,pixels,last,prob,,ja,zh,not,39,0.5641025641025641,0.46153846153846156,0.48526056132602774
+text,qwen25_vl_3b,pixels,last,state,36,en,es,look-alike,13,0.9230769230769231,1.0,0.6973229646682739
+text,qwen25_vl_3b,pixels,last,state,36,en,es,not,37,0.5675675675675675,0.5945945945945946,0.3699854910373688
+text,qwen25_vl_3b,pixels,last,state,36,en,fr,look-alike,15,0.9333333333333333,1.0,0.6959911584854126
+text,qwen25_vl_3b,pixels,last,state,36,en,fr,not,35,0.6,0.6571428571428571,0.39043286442756653
+text,qwen25_vl_3b,pixels,last,state,36,es,fr,look-alike,20,0.8,0.8,0.6208525896072388
+text,qwen25_vl_3b,pixels,last,state,36,es,fr,not,30,0.6666666666666666,0.6333333333333333,0.46340468525886536
+text,qwen25_vl_3b,pixels,last,state,36,ja,zh,look-alike,11,1.0,1.0,0.7734071612358093
+text,qwen25_vl_3b,pixels,last,state,36,ja,zh,not,39,0.6923076923076923,0.6923076923076923,0.525177538394928

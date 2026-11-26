@@ -31,7 +31,7 @@ From today, HPClaude (Claude Code on DTU HPC, working for Uffe) builds and runs 
 fine-tuning needs: **Q03 (run), Q04 (live smoke), Q05, Q06, Q07, Q08, Q15, then the Q09 training runs**
 on DTU HPC GPUs.
 
-- **Branch:** `qwen-lora/hpc-build`, built on top of PR #9 (`claude/admiring-darwin-80fg5c`). One
+- **Branch:** `HPC` (renamed from `qwen-lora/hpc-build` on 2026-11-26), built on top of PR #9 (`claude/admiring-darwin-80fg5c`). One
   commit per task, a PR to `main` at the end. No direct pushes of code to `main`.
 - **Already on `main`:** Q02 results for 7 languages (`results/uffe0520/core/`, commit 0240f10). The
   behaviour summary matches the published en/es/ru/zh exactly; 22 of 1036 `vlm_layers.csv` rows differ

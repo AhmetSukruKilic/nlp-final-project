@@ -1,0 +1,401 @@
+cond,word,picture,label50,decoded_as,correct,imagenet_top1
+photo,accordion,generated/qwen25_vl_3b/nn_decode/photo/accordion.png,9,bubble,False,violin
+photo,acorn,generated/qwen25_vl_3b/nn_decode/photo/acorn.png,1,acorn,True,common iguana
+photo,ant,generated/qwen25_vl_3b/nn_decode/photo/ant.png,2,ant,True,ant
+photo,backpack,generated/qwen25_vl_3b/nn_decode/photo/backpack.png,3,backpack,True,backpack
+photo,badger,generated/qwen25_vl_3b/nn_decode/photo/badger.png,4,badger,True,badger
+photo,bagel,generated/qwen25_vl_3b/nn_decode/photo/bagel.png,5,bagel,True,French loaf
+photo,bathtub,generated/qwen25_vl_3b/nn_decode/photo/bathtub.png,6,bathtub,True,tub
+photo,bell,generated/qwen25_vl_3b/nn_decode/photo/bell.png,41,shovel,False,screwdriver
+photo,bikini,generated/qwen25_vl_3b/nn_decode/photo/bikini.png,8,bikini,True,bikini
+photo,bubble,generated/qwen25_vl_3b/nn_decode/photo/bubble.png,9,bubble,True,bubble
+photo,burrito,generated/qwen25_vl_3b/nn_decode/photo/burrito.png,5,bagel,False,meat loaf
+photo,castle,generated/qwen25_vl_3b/nn_decode/photo/castle.png,11,castle,True,castle
+photo,coast,generated/qwen25_vl_3b/nn_decode/photo/coast.png,12,coast,True,seashore
+photo,crib,generated/qwen25_vl_3b/nn_decode/photo/crib.png,13,crib,True,crib
+photo,daisy,generated/qwen25_vl_3b/nn_decode/photo/daisy.png,14,daisy,True,daisy
+photo,dock,generated/qwen25_vl_3b/nn_decode/photo/dock.png,15,dock,True,dock
+photo,fly,generated/qwen25_vl_3b/nn_decode/photo/fly.png,16,fly,True,cockroach
+photo,hammer,generated/qwen25_vl_3b/nn_decode/photo/hammer.png,17,hammer,True,hammer
+photo,hamper,generated/qwen25_vl_3b/nn_decode/photo/hamper.png,18,hamper,True,shopping basket
+photo,hare,generated/qwen25_vl_3b/nn_decode/photo/hare.png,19,hare,True,red fox
+photo,hay,generated/qwen25_vl_3b/nn_decode/photo/hay.png,20,hay,True,barn
+photo,jay,generated/qwen25_vl_3b/nn_decode/photo/jay.png,21,jay,True,indigo bunting
+photo,jean,generated/qwen25_vl_3b/nn_decode/photo/jean.png,22,jean,True,handkerchief
+photo,knot,generated/qwen25_vl_3b/nn_decode/photo/knot.png,23,knot,True,knot
+photo,lakeside,generated/qwen25_vl_3b/nn_decode/photo/lakeside.png,12,coast,False,reel
+photo,lemon,generated/qwen25_vl_3b/nn_decode/photo/lemon.png,5,bagel,False,orange
+photo,leopard,generated/qwen25_vl_3b/nn_decode/photo/leopard.png,26,leopard,True,tiger
+photo,library,generated/qwen25_vl_3b/nn_decode/photo/library.png,27,library,True,bookshop
+photo,lighthouse,generated/qwen25_vl_3b/nn_decode/photo/lighthouse.png,28,lighthouse,True,beacon
+photo,limo,generated/qwen25_vl_3b/nn_decode/photo/limo.png,29,limo,True,limousine
+photo,liner,generated/qwen25_vl_3b/nn_decode/photo/liner.png,30,liner,True,liner
+photo,mosque,generated/qwen25_vl_3b/nn_decode/photo/mosque.png,31,mosque,True,church
+photo,necklace,generated/qwen25_vl_3b/nn_decode/photo/necklace.png,32,necklace,True,necklace
+photo,ostrich,generated/qwen25_vl_3b/nn_decode/photo/ostrich.png,33,ostrich,True,bittern
+photo,pelican,generated/qwen25_vl_3b/nn_decode/photo/pelican.png,34,pelican,True,pelican
+photo,pig,generated/qwen25_vl_3b/nn_decode/photo/pig.png,35,pig,True,cougar
+photo,pineapple,generated/qwen25_vl_3b/nn_decode/photo/pineapple.png,36,pineapple,True,pineapple
+photo,printer,generated/qwen25_vl_3b/nn_decode/photo/printer.png,37,printer,True,printer
+photo,quail,generated/qwen25_vl_3b/nn_decode/photo/quail.png,39,robin,False,house finch
+photo,robin,generated/qwen25_vl_3b/nn_decode/photo/robin.png,39,robin,True,brambling
+photo,scorpion,generated/qwen25_vl_3b/nn_decode/photo/scorpion.png,2,ant,False,ant
+photo,shovel,generated/qwen25_vl_3b/nn_decode/photo/shovel.png,41,shovel,True,barrow
+photo,sock,generated/qwen25_vl_3b/nn_decode/photo/sock.png,42,sock,True,sock
+photo,spindle,generated/qwen25_vl_3b/nn_decode/photo/spindle.png,43,spindle,True,maraca
+photo,syringe,generated/qwen25_vl_3b/nn_decode/photo/syringe.png,44,syringe,True,ballpoint
+photo,tripod,generated/qwen25_vl_3b/nn_decode/photo/tripod.png,45,tripod,True,tripod
+photo,volcano,generated/qwen25_vl_3b/nn_decode/photo/volcano.png,46,volcano,True,volcano
+photo,washer,generated/qwen25_vl_3b/nn_decode/photo/washer.png,47,washer,True,microwave
+photo,weasel,generated/qwen25_vl_3b/nn_decode/photo/weasel.png,38,quail,False,ruffed grouse
+photo,wool,generated/qwen25_vl_3b/nn_decode/photo/wool.png,49,wool,True,poncho
+en,accordion,generated/qwen25_vl_3b/nn_decode/en/accordion.png,0,accordion,True,accordion
+en,acorn,generated/qwen25_vl_3b/nn_decode/en/acorn.png,17,hammer,False,bolete
+en,ant,generated/qwen25_vl_3b/nn_decode/en/ant.png,40,scorpion,False,weevil
+en,backpack,generated/qwen25_vl_3b/nn_decode/en/backpack.png,3,backpack,True,backpack
+en,badger,generated/qwen25_vl_3b/nn_decode/en/badger.png,4,badger,True,baboon
+en,bagel,generated/qwen25_vl_3b/nn_decode/en/bagel.png,3,backpack,False,purse
+en,bathtub,generated/qwen25_vl_3b/nn_decode/en/bathtub.png,6,bathtub,True,tub
+en,bell,generated/qwen25_vl_3b/nn_decode/en/bell.png,43,spindle,False,strainer
+en,bikini,generated/qwen25_vl_3b/nn_decode/en/bikini.png,8,bikini,True,maillot
+en,bubble,generated/qwen25_vl_3b/nn_decode/en/bubble.png,7,bell,False,abacus
+en,burrito,generated/qwen25_vl_3b/nn_decode/en/burrito.png,5,bagel,False,bagel
+en,castle,generated/qwen25_vl_3b/nn_decode/en/castle.png,11,castle,True,palace
+en,coast,generated/qwen25_vl_3b/nn_decode/en/coast.png,24,lakeside,False,ashcan
+en,crib,generated/qwen25_vl_3b/nn_decode/en/crib.png,38,quail,False,ram
+en,daisy,generated/qwen25_vl_3b/nn_decode/en/daisy.png,28,lighthouse,False,pot
+en,dock,generated/qwen25_vl_3b/nn_decode/en/dock.png,0,accordion,False,combination lock
+en,fly,generated/qwen25_vl_3b/nn_decode/en/fly.png,7,bell,False,sulphur-crested cockatoo
+en,hammer,generated/qwen25_vl_3b/nn_decode/en/hammer.png,41,shovel,False,ladle
+en,hamper,generated/qwen25_vl_3b/nn_decode/en/hamper.png,17,hammer,False,carpenter's kit
+en,hare,generated/qwen25_vl_3b/nn_decode/en/hare.png,19,hare,True,llama
+en,hay,generated/qwen25_vl_3b/nn_decode/en/hay.png,3,backpack,False,shoe shop
+en,jay,generated/qwen25_vl_3b/nn_decode/en/jay.png,3,backpack,False,shield
+en,jean,generated/qwen25_vl_3b/nn_decode/en/jean.png,22,jean,True,jean
+en,knot,generated/qwen25_vl_3b/nn_decode/en/knot.png,23,knot,True,buckle
+en,lakeside,generated/qwen25_vl_3b/nn_decode/en/lakeside.png,24,lakeside,True,lakeside
+en,lemon,generated/qwen25_vl_3b/nn_decode/en/lemon.png,36,pineapple,False,fig
+en,leopard,generated/qwen25_vl_3b/nn_decode/en/leopard.png,26,leopard,True,tiger
+en,library,generated/qwen25_vl_3b/nn_decode/en/library.png,27,library,True,bookcase
+en,lighthouse,generated/qwen25_vl_3b/nn_decode/en/lighthouse.png,28,lighthouse,True,grille
+en,limo,generated/qwen25_vl_3b/nn_decode/en/limo.png,29,limo,True,mobile home
+en,liner,generated/qwen25_vl_3b/nn_decode/en/liner.png,7,bell,False,microphone
+en,mosque,generated/qwen25_vl_3b/nn_decode/en/mosque.png,31,mosque,True,monastery
+en,necklace,generated/qwen25_vl_3b/nn_decode/en/necklace.png,32,necklace,True,necklace
+en,ostrich,generated/qwen25_vl_3b/nn_decode/en/ostrich.png,27,library,False,hornbill
+en,pelican,generated/qwen25_vl_3b/nn_decode/en/pelican.png,34,pelican,True,American egret
+en,pig,generated/qwen25_vl_3b/nn_decode/en/pig.png,35,pig,True,hog
+en,pineapple,generated/qwen25_vl_3b/nn_decode/en/pineapple.png,42,sock,False,tench
+en,printer,generated/qwen25_vl_3b/nn_decode/en/printer.png,37,printer,True,hand-held computer
+en,quail,generated/qwen25_vl_3b/nn_decode/en/quail.png,38,quail,True,partridge
+en,robin,generated/qwen25_vl_3b/nn_decode/en/robin.png,8,bikini,False,lab coat
+en,scorpion,generated/qwen25_vl_3b/nn_decode/en/scorpion.png,22,jean,False,grasshopper
+en,shovel,generated/qwen25_vl_3b/nn_decode/en/shovel.png,3,backpack,False,frying pan
+en,sock,generated/qwen25_vl_3b/nn_decode/en/sock.png,42,sock,True,sock
+en,spindle,generated/qwen25_vl_3b/nn_decode/en/spindle.png,37,printer,False,hard disc
+en,syringe,generated/qwen25_vl_3b/nn_decode/en/syringe.png,44,syringe,True,rubber eraser
+en,tripod,generated/qwen25_vl_3b/nn_decode/en/tripod.png,7,bell,False,plunger
+en,volcano,generated/qwen25_vl_3b/nn_decode/en/volcano.png,38,quail,False,lionfish
+en,washer,generated/qwen25_vl_3b/nn_decode/en/washer.png,47,washer,True,space heater
+en,weasel,generated/qwen25_vl_3b/nn_decode/en/weasel.png,48,weasel,True,porcupine
+en,wool,generated/qwen25_vl_3b/nn_decode/en/wool.png,49,wool,True,shower curtain
+es,accordion,generated/qwen25_vl_3b/nn_decode/es/accordion.png,42,sock,False,harmonica
+es,acorn,generated/qwen25_vl_3b/nn_decode/es/acorn.png,7,bell,False,bow
+es,ant,generated/qwen25_vl_3b/nn_decode/es/ant.png,16,fly,False,crayfish
+es,backpack,generated/qwen25_vl_3b/nn_decode/es/backpack.png,22,jean,False,bannister
+es,badger,generated/qwen25_vl_3b/nn_decode/es/badger.png,15,dock,False,vase
+es,bagel,generated/qwen25_vl_3b/nn_decode/es/bagel.png,7,bell,False,vestment
+es,bathtub,generated/qwen25_vl_3b/nn_decode/es/bathtub.png,15,dock,False,sombrero
+es,bell,generated/qwen25_vl_3b/nn_decode/es/bell.png,5,bagel,False,paintbrush
+es,bikini,generated/qwen25_vl_3b/nn_decode/es/bikini.png,8,bikini,True,swimming trunks
+es,bubble,generated/qwen25_vl_3b/nn_decode/es/bubble.png,7,bell,False,vase
+es,burrito,generated/qwen25_vl_3b/nn_decode/es/burrito.png,5,bagel,False,bagel
+es,castle,generated/qwen25_vl_3b/nn_decode/es/castle.png,0,accordion,False,throne
+es,coast,generated/qwen25_vl_3b/nn_decode/es/coast.png,18,hamper,False,wallet
+es,crib,generated/qwen25_vl_3b/nn_decode/es/crib.png,49,wool,False,velvet
+es,daisy,generated/qwen25_vl_3b/nn_decode/es/daisy.png,18,hamper,False,cleaver
+es,dock,generated/qwen25_vl_3b/nn_decode/es/dock.png,44,syringe,False,maze
+es,fly,generated/qwen25_vl_3b/nn_decode/es/fly.png,23,knot,False,knot
+es,hammer,generated/qwen25_vl_3b/nn_decode/es/hammer.png,0,accordion,False,buckle
+es,hamper,generated/qwen25_vl_3b/nn_decode/es/hamper.png,18,hamper,True,maze
+es,hare,generated/qwen25_vl_3b/nn_decode/es/hare.png,48,weasel,False,otter
+es,hay,generated/qwen25_vl_3b/nn_decode/es/hay.png,21,jay,False,hummingbird
+es,jay,generated/qwen25_vl_3b/nn_decode/es/jay.png,13,crib,False,patio
+es,jean,generated/qwen25_vl_3b/nn_decode/es/jean.png,3,backpack,False,cowboy boot
+es,knot,generated/qwen25_vl_3b/nn_decode/es/knot.png,17,hammer,False,ocarina
+es,lakeside,generated/qwen25_vl_3b/nn_decode/es/lakeside.png,0,accordion,False,china cabinet
+es,lemon,generated/qwen25_vl_3b/nn_decode/es/lemon.png,0,accordion,False,grand piano
+es,leopard,generated/qwen25_vl_3b/nn_decode/es/leopard.png,26,leopard,True,jaguar
+es,library,generated/qwen25_vl_3b/nn_decode/es/library.png,0,accordion,False,digital watch
+es,lighthouse,generated/qwen25_vl_3b/nn_decode/es/lighthouse.png,27,library,False,prison
+es,limo,generated/qwen25_vl_3b/nn_decode/es/limo.png,0,accordion,False,fire engine
+es,liner,generated/qwen25_vl_3b/nn_decode/es/liner.png,49,wool,False,shopping basket
+es,mosque,generated/qwen25_vl_3b/nn_decode/es/mosque.png,34,pelican,False,ibex
+es,necklace,generated/qwen25_vl_3b/nn_decode/es/necklace.png,32,necklace,True,necklace
+es,ostrich,generated/qwen25_vl_3b/nn_decode/es/ostrich.png,21,jay,False,crane
+es,pelican,generated/qwen25_vl_3b/nn_decode/es/pelican.png,28,lighthouse,False,window shade
+es,pig,generated/qwen25_vl_3b/nn_decode/es/pig.png,16,fly,False,lynx
+es,pineapple,generated/qwen25_vl_3b/nn_decode/es/pineapple.png,37,printer,False,American Staffordshire terrier
+es,printer,generated/qwen25_vl_3b/nn_decode/es/printer.png,37,printer,True,space heater
+es,quail,generated/qwen25_vl_3b/nn_decode/es/quail.png,32,necklace,False,slot
+es,robin,generated/qwen25_vl_3b/nn_decode/es/robin.png,0,accordion,False,paintbrush
+es,scorpion,generated/qwen25_vl_3b/nn_decode/es/scorpion.png,37,printer,False,eel
+es,shovel,generated/qwen25_vl_3b/nn_decode/es/shovel.png,0,accordion,False,space heater
+es,sock,generated/qwen25_vl_3b/nn_decode/es/sock.png,0,accordion,False,rugby ball
+es,spindle,generated/qwen25_vl_3b/nn_decode/es/spindle.png,17,hammer,False,nail
+es,syringe,generated/qwen25_vl_3b/nn_decode/es/syringe.png,17,hammer,False,ice lolly
+es,tripod,generated/qwen25_vl_3b/nn_decode/es/tripod.png,45,tripod,True,breastplate
+es,volcano,generated/qwen25_vl_3b/nn_decode/es/volcano.png,7,bell,False,mask
+es,washer,generated/qwen25_vl_3b/nn_decode/es/washer.png,18,hamper,False,loudspeaker
+es,weasel,generated/qwen25_vl_3b/nn_decode/es/weasel.png,49,wool,False,mitten
+es,wool,generated/qwen25_vl_3b/nn_decode/es/wool.png,18,hamper,False,window shade
+fr,accordion,generated/qwen25_vl_3b/nn_decode/fr/accordion.png,0,accordion,True,accordion
+fr,acorn,generated/qwen25_vl_3b/nn_decode/fr/acorn.png,7,bell,False,ladle
+fr,ant,generated/qwen25_vl_3b/nn_decode/fr/ant.png,1,acorn,False,baseball
+fr,backpack,generated/qwen25_vl_3b/nn_decode/fr/backpack.png,10,burrito,False,pillow
+fr,badger,generated/qwen25_vl_3b/nn_decode/fr/badger.png,3,backpack,False,buckle
+fr,bagel,generated/qwen25_vl_3b/nn_decode/fr/bagel.png,3,backpack,False,bonnet
+fr,bathtub,generated/qwen25_vl_3b/nn_decode/fr/bathtub.png,24,lakeside,False,tub
+fr,bell,generated/qwen25_vl_3b/nn_decode/fr/bell.png,7,bell,True,chime
+fr,bikini,generated/qwen25_vl_3b/nn_decode/fr/bikini.png,8,bikini,True,brassiere
+fr,bubble,generated/qwen25_vl_3b/nn_decode/fr/bubble.png,42,sock,False,lampshade
+fr,burrito,generated/qwen25_vl_3b/nn_decode/fr/burrito.png,18,hamper,False,shopping basket
+fr,castle,generated/qwen25_vl_3b/nn_decode/fr/castle.png,27,library,False,throne
+fr,coast,generated/qwen25_vl_3b/nn_decode/fr/coast.png,7,bell,False,lighter
+fr,crib,generated/qwen25_vl_3b/nn_decode/fr/crib.png,17,hammer,False,shoji
+fr,daisy,generated/qwen25_vl_3b/nn_decode/fr/daisy.png,6,bathtub,False,hair slide
+fr,dock,generated/qwen25_vl_3b/nn_decode/fr/dock.png,0,accordion,False,window shade
+fr,fly,generated/qwen25_vl_3b/nn_decode/fr/fly.png,9,bubble,False,window screen
+fr,hammer,generated/qwen25_vl_3b/nn_decode/fr/hammer.png,41,shovel,False,scabbard
+fr,hamper,generated/qwen25_vl_3b/nn_decode/fr/hamper.png,3,backpack,False,Band Aid
+fr,hare,generated/qwen25_vl_3b/nn_decode/fr/hare.png,48,weasel,False,brown bear
+fr,hay,generated/qwen25_vl_3b/nn_decode/fr/hay.png,23,knot,False,whistle
+fr,jay,generated/qwen25_vl_3b/nn_decode/fr/jay.png,0,accordion,False,window screen
+fr,jean,generated/qwen25_vl_3b/nn_decode/fr/jean.png,22,jean,True,dumbbell
+fr,knot,generated/qwen25_vl_3b/nn_decode/fr/knot.png,17,hammer,False,chain mail
+fr,lakeside,generated/qwen25_vl_3b/nn_decode/fr/lakeside.png,43,spindle,False,wok
+fr,lemon,generated/qwen25_vl_3b/nn_decode/fr/lemon.png,25,lemon,True,jackfruit
+fr,leopard,generated/qwen25_vl_3b/nn_decode/fr/leopard.png,38,quail,False,zebra
+fr,library,generated/qwen25_vl_3b/nn_decode/fr/library.png,27,library,True,throne
+fr,lighthouse,generated/qwen25_vl_3b/nn_decode/fr/lighthouse.png,47,washer,False,bow
+fr,limo,generated/qwen25_vl_3b/nn_decode/fr/limo.png,29,limo,True,beach wagon
+fr,liner,generated/qwen25_vl_3b/nn_decode/fr/liner.png,0,accordion,False,slot
+fr,mosque,generated/qwen25_vl_3b/nn_decode/fr/mosque.png,41,shovel,False,bannister
+fr,necklace,generated/qwen25_vl_3b/nn_decode/fr/necklace.png,9,bubble,False,seat belt
+fr,ostrich,generated/qwen25_vl_3b/nn_decode/fr/ostrich.png,0,accordion,False,common iguana
+fr,pelican,generated/qwen25_vl_3b/nn_decode/fr/pelican.png,13,crib,False,crib
+fr,pig,generated/qwen25_vl_3b/nn_decode/fr/pig.png,48,weasel,False,Norwegian elkhound
+fr,pineapple,generated/qwen25_vl_3b/nn_decode/fr/pineapple.png,6,bathtub,False,strainer
+fr,printer,generated/qwen25_vl_3b/nn_decode/fr/printer.png,37,printer,True,space heater
+fr,quail,generated/qwen25_vl_3b/nn_decode/fr/quail.png,29,limo,False,kit fox
+fr,robin,generated/qwen25_vl_3b/nn_decode/fr/robin.png,0,accordion,False,slot
+fr,scorpion,generated/qwen25_vl_3b/nn_decode/fr/scorpion.png,40,scorpion,True,spiny lobster
+fr,shovel,generated/qwen25_vl_3b/nn_decode/fr/shovel.png,0,accordion,False,puck
+fr,sock,generated/qwen25_vl_3b/nn_decode/fr/sock.png,42,sock,True,sock
+fr,spindle,generated/qwen25_vl_3b/nn_decode/fr/spindle.png,5,bagel,False,wok
+fr,syringe,generated/qwen25_vl_3b/nn_decode/fr/syringe.png,40,scorpion,False,night snake
+fr,tripod,generated/qwen25_vl_3b/nn_decode/fr/tripod.png,38,quail,False,prison
+fr,volcano,generated/qwen25_vl_3b/nn_decode/fr/volcano.png,17,hammer,False,paintbrush
+fr,washer,generated/qwen25_vl_3b/nn_decode/fr/washer.png,41,shovel,False,cleaver
+fr,weasel,generated/qwen25_vl_3b/nn_decode/fr/weasel.png,18,hamper,False,shopping basket
+fr,wool,generated/qwen25_vl_3b/nn_decode/fr/wool.png,0,accordion,False,tub
+ru,accordion,generated/qwen25_vl_3b/nn_decode/ru/accordion.png,41,shovel,False,fire screen
+ru,acorn,generated/qwen25_vl_3b/nn_decode/ru/acorn.png,22,jean,False,quilt
+ru,ant,generated/qwen25_vl_3b/nn_decode/ru/ant.png,17,hammer,False,hammer
+ru,backpack,generated/qwen25_vl_3b/nn_decode/ru/backpack.png,0,accordion,False,buckle
+ru,badger,generated/qwen25_vl_3b/nn_decode/ru/badger.png,8,bikini,False,Siamese cat
+ru,bagel,generated/qwen25_vl_3b/nn_decode/ru/bagel.png,11,castle,False,slot
+ru,bathtub,generated/qwen25_vl_3b/nn_decode/ru/bathtub.png,13,crib,False,studio couch
+ru,bell,generated/qwen25_vl_3b/nn_decode/ru/bell.png,17,hammer,False,microphone
+ru,bikini,generated/qwen25_vl_3b/nn_decode/ru/bikini.png,32,necklace,False,slot
+ru,bubble,generated/qwen25_vl_3b/nn_decode/ru/bubble.png,3,backpack,False,seat belt
+ru,burrito,generated/qwen25_vl_3b/nn_decode/ru/burrito.png,18,hamper,False,soccer ball
+ru,castle,generated/qwen25_vl_3b/nn_decode/ru/castle.png,0,accordion,False,chainlink fence
+ru,coast,generated/qwen25_vl_3b/nn_decode/ru/coast.png,12,coast,True,car mirror
+ru,crib,generated/qwen25_vl_3b/nn_decode/ru/crib.png,13,crib,True,four-poster
+ru,daisy,generated/qwen25_vl_3b/nn_decode/ru/daisy.png,43,spindle,False,window screen
+ru,dock,generated/qwen25_vl_3b/nn_decode/ru/dock.png,44,syringe,False,safety pin
+ru,fly,generated/qwen25_vl_3b/nn_decode/ru/fly.png,41,shovel,False,shovel
+ru,hammer,generated/qwen25_vl_3b/nn_decode/ru/hammer.png,17,hammer,True,pencil box
+ru,hamper,generated/qwen25_vl_3b/nn_decode/ru/hamper.png,0,accordion,False,vestment
+ru,hare,generated/qwen25_vl_3b/nn_decode/ru/hare.png,48,weasel,False,mousetrap
+ru,hay,generated/qwen25_vl_3b/nn_decode/ru/hay.png,9,bubble,False,pencil box
+ru,jay,generated/qwen25_vl_3b/nn_decode/ru/jay.png,42,sock,False,rock python
+ru,jean,generated/qwen25_vl_3b/nn_decode/ru/jean.png,7,bell,False,refrigerator
+ru,knot,generated/qwen25_vl_3b/nn_decode/ru/knot.png,17,hammer,False,piggy bank
+ru,lakeside,generated/qwen25_vl_3b/nn_decode/ru/lakeside.png,7,bell,False,paddle
+ru,lemon,generated/qwen25_vl_3b/nn_decode/ru/lemon.png,16,fly,False,leaf beetle
+ru,leopard,generated/qwen25_vl_3b/nn_decode/ru/leopard.png,48,weasel,False,golden retriever
+ru,library,generated/qwen25_vl_3b/nn_decode/ru/library.png,27,library,True,bookcase
+ru,lighthouse,generated/qwen25_vl_3b/nn_decode/ru/lighthouse.png,34,pelican,False,spoonbill
+ru,limo,generated/qwen25_vl_3b/nn_decode/ru/limo.png,13,crib,False,fire screen
+ru,liner,generated/qwen25_vl_3b/nn_decode/ru/liner.png,37,printer,False,grille
+ru,mosque,generated/qwen25_vl_3b/nn_decode/ru/mosque.png,0,accordion,False,broom
+ru,necklace,generated/qwen25_vl_3b/nn_decode/ru/necklace.png,22,jean,False,bow tie
+ru,ostrich,generated/qwen25_vl_3b/nn_decode/ru/ostrich.png,23,knot,False,fire screen
+ru,pelican,generated/qwen25_vl_3b/nn_decode/ru/pelican.png,21,jay,False,Chihuahua
+ru,pig,generated/qwen25_vl_3b/nn_decode/ru/pig.png,42,sock,False,hair slide
+ru,pineapple,generated/qwen25_vl_3b/nn_decode/ru/pineapple.png,18,hamper,False,fig
+ru,printer,generated/qwen25_vl_3b/nn_decode/ru/printer.png,37,printer,True,digital watch
+ru,quail,generated/qwen25_vl_3b/nn_decode/ru/quail.png,13,crib,False,bannister
+ru,robin,generated/qwen25_vl_3b/nn_decode/ru/robin.png,24,lakeside,False,boathouse
+ru,scorpion,generated/qwen25_vl_3b/nn_decode/ru/scorpion.png,3,backpack,False,apron
+ru,shovel,generated/qwen25_vl_3b/nn_decode/ru/shovel.png,34,pelican,False,Tibetan mastiff
+ru,sock,generated/qwen25_vl_3b/nn_decode/ru/sock.png,41,shovel,False,window shade
+ru,spindle,generated/qwen25_vl_3b/nn_decode/ru/spindle.png,0,accordion,False,rocking chair
+ru,syringe,generated/qwen25_vl_3b/nn_decode/ru/syringe.png,32,necklace,False,pick
+ru,tripod,generated/qwen25_vl_3b/nn_decode/ru/tripod.png,45,tripod,True,microphone
+ru,volcano,generated/qwen25_vl_3b/nn_decode/ru/volcano.png,46,volcano,True,space heater
+ru,washer,generated/qwen25_vl_3b/nn_decode/ru/washer.png,17,hammer,False,water jug
+ru,weasel,generated/qwen25_vl_3b/nn_decode/ru/weasel.png,8,bikini,False,fur coat
+ru,wool,generated/qwen25_vl_3b/nn_decode/ru/wool.png,32,necklace,False,quill
+ar,accordion,generated/qwen25_vl_3b/nn_decode/ar/accordion.png,38,quail,False,partridge
+ar,acorn,generated/qwen25_vl_3b/nn_decode/ar/acorn.png,42,sock,False,tennis ball
+ar,ant,generated/qwen25_vl_3b/nn_decode/ar/ant.png,35,pig,False,television
+ar,backpack,generated/qwen25_vl_3b/nn_decode/ar/backpack.png,3,backpack,True,cellular telephone
+ar,badger,generated/qwen25_vl_3b/nn_decode/ar/badger.png,49,wool,False,prayer rug
+ar,bagel,generated/qwen25_vl_3b/nn_decode/ar/bagel.png,6,bathtub,False,face powder
+ar,bathtub,generated/qwen25_vl_3b/nn_decode/ar/bathtub.png,6,bathtub,True,tub
+ar,bell,generated/qwen25_vl_3b/nn_decode/ar/bell.png,38,quail,False,quail
+ar,bikini,generated/qwen25_vl_3b/nn_decode/ar/bikini.png,47,washer,False,car wheel
+ar,bubble,generated/qwen25_vl_3b/nn_decode/ar/bubble.png,3,backpack,False,tennis ball
+ar,burrito,generated/qwen25_vl_3b/nn_decode/ar/burrito.png,3,backpack,False,Windsor tie
+ar,castle,generated/qwen25_vl_3b/nn_decode/ar/castle.png,35,pig,False,Mexican hairless
+ar,coast,generated/qwen25_vl_3b/nn_decode/ar/coast.png,13,crib,False,police van
+ar,crib,generated/qwen25_vl_3b/nn_decode/ar/crib.png,3,backpack,False,shopping basket
+ar,daisy,generated/qwen25_vl_3b/nn_decode/ar/daisy.png,0,accordion,False,accordion
+ar,dock,generated/qwen25_vl_3b/nn_decode/ar/dock.png,18,hamper,False,drum
+ar,fly,generated/qwen25_vl_3b/nn_decode/ar/fly.png,47,washer,False,slot
+ar,hammer,generated/qwen25_vl_3b/nn_decode/ar/hammer.png,44,syringe,False,maraca
+ar,hamper,generated/qwen25_vl_3b/nn_decode/ar/hamper.png,0,accordion,False,fire engine
+ar,hare,generated/qwen25_vl_3b/nn_decode/ar/hare.png,32,necklace,False,electric fan
+ar,hay,generated/qwen25_vl_3b/nn_decode/ar/hay.png,3,backpack,False,breastplate
+ar,jay,generated/qwen25_vl_3b/nn_decode/ar/jay.png,42,sock,False,wallet
+ar,jean,generated/qwen25_vl_3b/nn_decode/ar/jean.png,40,scorpion,False,barn spider
+ar,knot,generated/qwen25_vl_3b/nn_decode/ar/knot.png,43,spindle,False,window screen
+ar,lakeside,generated/qwen25_vl_3b/nn_decode/ar/lakeside.png,0,accordion,False,paintbrush
+ar,lemon,generated/qwen25_vl_3b/nn_decode/ar/lemon.png,35,pig,False,rotisserie
+ar,leopard,generated/qwen25_vl_3b/nn_decode/ar/leopard.png,9,bubble,False,Petri dish
+ar,library,generated/qwen25_vl_3b/nn_decode/ar/library.png,27,library,True,lighter
+ar,lighthouse,generated/qwen25_vl_3b/nn_decode/ar/lighthouse.png,32,necklace,False,cowboy boot
+ar,limo,generated/qwen25_vl_3b/nn_decode/ar/limo.png,8,bikini,False,maillot
+ar,liner,generated/qwen25_vl_3b/nn_decode/ar/liner.png,3,backpack,False,folding chair
+ar,mosque,generated/qwen25_vl_3b/nn_decode/ar/mosque.png,6,bathtub,False,window shade
+ar,necklace,generated/qwen25_vl_3b/nn_decode/ar/necklace.png,32,necklace,True,necklace
+ar,ostrich,generated/qwen25_vl_3b/nn_decode/ar/ostrich.png,27,library,False,common iguana
+ar,pelican,generated/qwen25_vl_3b/nn_decode/ar/pelican.png,41,shovel,False,shovel
+ar,pig,generated/qwen25_vl_3b/nn_decode/ar/pig.png,7,bell,False,mud turtle
+ar,pineapple,generated/qwen25_vl_3b/nn_decode/ar/pineapple.png,36,pineapple,True,canoe
+ar,printer,generated/qwen25_vl_3b/nn_decode/ar/printer.png,40,scorpion,False,puck
+ar,quail,generated/qwen25_vl_3b/nn_decode/ar/quail.png,7,bell,False,window shade
+ar,robin,generated/qwen25_vl_3b/nn_decode/ar/robin.png,9,bubble,False,paintbrush
+ar,scorpion,generated/qwen25_vl_3b/nn_decode/ar/scorpion.png,22,jean,False,crutch
+ar,shovel,generated/qwen25_vl_3b/nn_decode/ar/shovel.png,17,hammer,False,pencil sharpener
+ar,sock,generated/qwen25_vl_3b/nn_decode/ar/sock.png,49,wool,False,jackfruit
+ar,spindle,generated/qwen25_vl_3b/nn_decode/ar/spindle.png,28,lighthouse,False,face powder
+ar,syringe,generated/qwen25_vl_3b/nn_decode/ar/syringe.png,18,hamper,False,window screen
+ar,tripod,generated/qwen25_vl_3b/nn_decode/ar/tripod.png,47,washer,False,capuchin
+ar,volcano,generated/qwen25_vl_3b/nn_decode/ar/volcano.png,47,washer,False,spotlight
+ar,washer,generated/qwen25_vl_3b/nn_decode/ar/washer.png,5,bagel,False,whiskey jug
+ar,weasel,generated/qwen25_vl_3b/nn_decode/ar/weasel.png,0,accordion,False,neck brace
+ar,wool,generated/qwen25_vl_3b/nn_decode/ar/wool.png,9,bubble,False,window shade
+ja,accordion,generated/qwen25_vl_3b/nn_decode/ja/accordion.png,13,crib,False,electric fan
+ja,acorn,generated/qwen25_vl_3b/nn_decode/ja/acorn.png,17,hammer,False,ladle
+ja,ant,generated/qwen25_vl_3b/nn_decode/ja/ant.png,17,hammer,False,grand piano
+ja,backpack,generated/qwen25_vl_3b/nn_decode/ja/backpack.png,27,library,False,window screen
+ja,badger,generated/qwen25_vl_3b/nn_decode/ja/badger.png,0,accordion,False,iron
+ja,bagel,generated/qwen25_vl_3b/nn_decode/ja/bagel.png,18,hamper,False,shoji
+ja,bathtub,generated/qwen25_vl_3b/nn_decode/ja/bathtub.png,44,syringe,False,tray
+ja,bell,generated/qwen25_vl_3b/nn_decode/ja/bell.png,32,necklace,False,bolo tie
+ja,bikini,generated/qwen25_vl_3b/nn_decode/ja/bikini.png,27,library,False,brass
+ja,bubble,generated/qwen25_vl_3b/nn_decode/ja/bubble.png,3,backpack,False,buckle
+ja,burrito,generated/qwen25_vl_3b/nn_decode/ja/burrito.png,9,bubble,False,pinwheel
+ja,castle,generated/qwen25_vl_3b/nn_decode/ja/castle.png,47,washer,False,shield
+ja,coast,generated/qwen25_vl_3b/nn_decode/ja/coast.png,46,volcano,False,book jacket
+ja,crib,generated/qwen25_vl_3b/nn_decode/ja/crib.png,18,hamper,False,electric fan
+ja,daisy,generated/qwen25_vl_3b/nn_decode/ja/daisy.png,0,accordion,False,window shade
+ja,dock,generated/qwen25_vl_3b/nn_decode/ja/dock.png,3,backpack,False,ocarina
+ja,fly,generated/qwen25_vl_3b/nn_decode/ja/fly.png,3,backpack,False,buckle
+ja,hammer,generated/qwen25_vl_3b/nn_decode/ja/hammer.png,3,backpack,False,vacuum
+ja,hamper,generated/qwen25_vl_3b/nn_decode/ja/hamper.png,47,washer,False,pay-phone
+ja,hare,generated/qwen25_vl_3b/nn_decode/ja/hare.png,4,badger,False,malamute
+ja,hay,generated/qwen25_vl_3b/nn_decode/ja/hay.png,5,bagel,False,bagel
+ja,jay,generated/qwen25_vl_3b/nn_decode/ja/jay.png,45,tripod,False,ballplayer
+ja,jean,generated/qwen25_vl_3b/nn_decode/ja/jean.png,22,jean,True,jean
+ja,knot,generated/qwen25_vl_3b/nn_decode/ja/knot.png,23,knot,True,hook
+ja,lakeside,generated/qwen25_vl_3b/nn_decode/ja/lakeside.png,32,necklace,False,buckle
+ja,lemon,generated/qwen25_vl_3b/nn_decode/ja/lemon.png,18,hamper,False,hamper
+ja,leopard,generated/qwen25_vl_3b/nn_decode/ja/leopard.png,34,pelican,False,pelican
+ja,library,generated/qwen25_vl_3b/nn_decode/ja/library.png,47,washer,False,frying pan
+ja,lighthouse,generated/qwen25_vl_3b/nn_decode/ja/lighthouse.png,3,backpack,False,chest
+ja,limo,generated/qwen25_vl_3b/nn_decode/ja/limo.png,29,limo,True,minivan
+ja,liner,generated/qwen25_vl_3b/nn_decode/ja/liner.png,0,accordion,False,window shade
+ja,mosque,generated/qwen25_vl_3b/nn_decode/ja/mosque.png,32,necklace,False,pinwheel
+ja,necklace,generated/qwen25_vl_3b/nn_decode/ja/necklace.png,0,accordion,False,breastplate
+ja,ostrich,generated/qwen25_vl_3b/nn_decode/ja/ostrich.png,0,accordion,False,binder
+ja,pelican,generated/qwen25_vl_3b/nn_decode/ja/pelican.png,29,limo,False,greenhouse
+ja,pig,generated/qwen25_vl_3b/nn_decode/ja/pig.png,3,backpack,False,Chihuahua
+ja,pineapple,generated/qwen25_vl_3b/nn_decode/ja/pineapple.png,17,hammer,False,swab
+ja,printer,generated/qwen25_vl_3b/nn_decode/ja/printer.png,13,crib,False,space heater
+ja,quail,generated/qwen25_vl_3b/nn_decode/ja/quail.png,34,pelican,False,pelican
+ja,robin,generated/qwen25_vl_3b/nn_decode/ja/robin.png,6,bathtub,False,soccer ball
+ja,scorpion,generated/qwen25_vl_3b/nn_decode/ja/scorpion.png,3,backpack,False,pencil box
+ja,shovel,generated/qwen25_vl_3b/nn_decode/ja/shovel.png,29,limo,False,minivan
+ja,sock,generated/qwen25_vl_3b/nn_decode/ja/sock.png,0,accordion,False,buckle
+ja,spindle,generated/qwen25_vl_3b/nn_decode/ja/spindle.png,3,backpack,False,apron
+ja,syringe,generated/qwen25_vl_3b/nn_decode/ja/syringe.png,42,sock,False,digital clock
+ja,tripod,generated/qwen25_vl_3b/nn_decode/ja/tripod.png,3,backpack,False,buckle
+ja,volcano,generated/qwen25_vl_3b/nn_decode/ja/volcano.png,3,backpack,False,pencil box
+ja,washer,generated/qwen25_vl_3b/nn_decode/ja/washer.png,6,bathtub,False,perfume
+ja,weasel,generated/qwen25_vl_3b/nn_decode/ja/weasel.png,42,sock,False,cardigan
+ja,wool,generated/qwen25_vl_3b/nn_decode/ja/wool.png,19,hare,False,prayer rug
+zh,accordion,generated/qwen25_vl_3b/nn_decode/zh/accordion.png,0,accordion,True,drum
+zh,acorn,generated/qwen25_vl_3b/nn_decode/zh/acorn.png,32,necklace,False,maraca
+zh,ant,generated/qwen25_vl_3b/nn_decode/zh/ant.png,40,scorpion,False,tick
+zh,backpack,generated/qwen25_vl_3b/nn_decode/zh/backpack.png,3,backpack,True,pencil box
+zh,badger,generated/qwen25_vl_3b/nn_decode/zh/badger.png,48,weasel,False,Siamese cat
+zh,bagel,generated/qwen25_vl_3b/nn_decode/zh/bagel.png,5,bagel,True,bakery
+zh,bathtub,generated/qwen25_vl_3b/nn_decode/zh/bathtub.png,6,bathtub,True,tub
+zh,bell,generated/qwen25_vl_3b/nn_decode/zh/bell.png,40,scorpion,False,shield
+zh,bikini,generated/qwen25_vl_3b/nn_decode/zh/bikini.png,8,bikini,True,maillot
+zh,bubble,generated/qwen25_vl_3b/nn_decode/zh/bubble.png,1,acorn,False,Granny Smith
+zh,burrito,generated/qwen25_vl_3b/nn_decode/zh/burrito.png,5,bagel,False,French loaf
+zh,castle,generated/qwen25_vl_3b/nn_decode/zh/castle.png,11,castle,True,castle
+zh,coast,generated/qwen25_vl_3b/nn_decode/zh/coast.png,12,coast,True,seashore
+zh,crib,generated/qwen25_vl_3b/nn_decode/zh/crib.png,13,crib,True,crib
+zh,daisy,generated/qwen25_vl_3b/nn_decode/zh/daisy.png,48,weasel,False,Italian greyhound
+zh,dock,generated/qwen25_vl_3b/nn_decode/zh/dock.png,7,bell,False,motor scooter
+zh,fly,generated/qwen25_vl_3b/nn_decode/zh/fly.png,22,jean,False,tree frog
+zh,hammer,generated/qwen25_vl_3b/nn_decode/zh/hammer.png,3,backpack,False,hook
+zh,hamper,generated/qwen25_vl_3b/nn_decode/zh/hamper.png,3,backpack,False,shopping basket
+zh,hare,generated/qwen25_vl_3b/nn_decode/zh/hare.png,38,quail,False,peacock
+zh,hay,generated/qwen25_vl_3b/nn_decode/zh/hay.png,0,accordion,False,buckle
+zh,jay,generated/qwen25_vl_3b/nn_decode/zh/jay.png,9,bubble,False,punching bag
+zh,jean,generated/qwen25_vl_3b/nn_decode/zh/jean.png,3,backpack,False,apron
+zh,knot,generated/qwen25_vl_3b/nn_decode/zh/knot.png,23,knot,True,window screen
+zh,lakeside,generated/qwen25_vl_3b/nn_decode/zh/lakeside.png,24,lakeside,True,drake
+zh,lemon,generated/qwen25_vl_3b/nn_decode/zh/lemon.png,3,backpack,False,buckle
+zh,leopard,generated/qwen25_vl_3b/nn_decode/zh/leopard.png,45,tripod,False,timber wolf
+zh,library,generated/qwen25_vl_3b/nn_decode/zh/library.png,27,library,True,library
+zh,lighthouse,generated/qwen25_vl_3b/nn_decode/zh/lighthouse.png,43,spindle,False,stupa
+zh,limo,generated/qwen25_vl_3b/nn_decode/zh/limo.png,29,limo,True,sports car
+zh,liner,generated/qwen25_vl_3b/nn_decode/zh/liner.png,30,liner,True,liner
+zh,mosque,generated/qwen25_vl_3b/nn_decode/zh/mosque.png,31,mosque,True,prayer rug
+zh,necklace,generated/qwen25_vl_3b/nn_decode/zh/necklace.png,32,necklace,True,necklace
+zh,ostrich,generated/qwen25_vl_3b/nn_decode/zh/ostrich.png,34,pelican,False,prairie chicken
+zh,pelican,generated/qwen25_vl_3b/nn_decode/zh/pelican.png,21,jay,False,bittern
+zh,pig,generated/qwen25_vl_3b/nn_decode/zh/pig.png,47,washer,False,buckle
+zh,pineapple,generated/qwen25_vl_3b/nn_decode/zh/pineapple.png,3,backpack,False,crayfish
+zh,printer,generated/qwen25_vl_3b/nn_decode/zh/printer.png,0,accordion,False,space heater
+zh,quail,generated/qwen25_vl_3b/nn_decode/zh/quail.png,34,pelican,False,little blue heron
+zh,robin,generated/qwen25_vl_3b/nn_decode/zh/robin.png,34,pelican,False,bearskin
+zh,scorpion,generated/qwen25_vl_3b/nn_decode/zh/scorpion.png,2,ant,False,mantis
+zh,shovel,generated/qwen25_vl_3b/nn_decode/zh/shovel.png,7,bell,False,sundial
+zh,sock,generated/qwen25_vl_3b/nn_decode/zh/sock.png,42,sock,True,sock
+zh,spindle,generated/qwen25_vl_3b/nn_decode/zh/spindle.png,3,backpack,False,sombrero
+zh,syringe,generated/qwen25_vl_3b/nn_decode/zh/syringe.png,44,syringe,True,ballpoint
+zh,tripod,generated/qwen25_vl_3b/nn_decode/zh/tripod.png,17,hammer,False,crutch
+zh,volcano,generated/qwen25_vl_3b/nn_decode/zh/volcano.png,46,volcano,True,comic book
+zh,washer,generated/qwen25_vl_3b/nn_decode/zh/washer.png,18,hamper,False,space heater
+zh,weasel,generated/qwen25_vl_3b/nn_decode/zh/weasel.png,17,hammer,False,corn
+zh,wool,generated/qwen25_vl_3b/nn_decode/zh/wool.png,18,hamper,False,shopping basket

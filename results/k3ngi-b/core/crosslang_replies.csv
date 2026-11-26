@@ -1,0 +1,351 @@
+lang,word,shown,reply,norm_reply,correct_en,argmax_token,first_token_ok
+en,accordion,accordion,accordion,accordion,True,accordion,True
+en,acorn,acorn,acorn,acorn,True,ac,True
+en,ant,ant,ant,ant,True,ant,True
+en,backpack,backpack,backpack,backpack,True,back,True
+en,badger,badger,badger,badger,True,bad,True
+en,bagel,bagel,bagel,bagel,True,bag,True
+en,bathtub,bathtub,bathtub,bathtub,True,bat,True
+en,bell,bell,bell,bell,True,bell,True
+en,bikini,bikini,bikini,bikini,True,b,True
+en,bubble,bubble,bubble,bubble,True,bubble,True
+en,burrito,burrito,burrito,burrito,True,bur,True
+en,castle,castle,castle,castle,True,castle,True
+en,coast,coast,coast,coast,True,co,True
+en,crib,crib,crib,crib,True,cri,True
+en,daisy,daisy,daisy,daisy,True,d,True
+en,dock,dock,dock,dock,True,dock,True
+en,fly,fly,fly,fly,True,fly,True
+en,hammer,hammer,hammer,hammer,True,hammer,True
+en,hamper,hamper,Hamper,hamper,True,Ham,True
+en,hare,hare,hare,hare,True,hare,True
+en,hay,hay,hay,hay,True,hay,True
+en,jay,jay,jay,jay,True,jay,True
+en,jean,jean,jean,jean,True,je,True
+en,knot,knot,knot,knot,True,k,True
+en,lakeside,lakeside,lakeside,lakeside,True,l,True
+en,lemon,lemon,lemon,lemon,True,le,True
+en,leopard,leopard,leopard,leopard,True,le,True
+en,library,library,library,library,True,library,True
+en,lighthouse,lighthouse,lighthouse,lighthouse,True,l,True
+en,limo,limo,limo,limo,True,lim,True
+en,liner,liner,liner,liner,True,liner,True
+en,mosque,mosque,mosque,mosque,True,mos,True
+en,necklace,necklace,necklace,necklace,True,neck,True
+en,ostrich,ostrich,ostrich,ostrich,True,o,True
+en,pelican,pelican,pelican,pelican,True,pel,True
+en,pig,pig,pig,pig,True,pig,True
+en,pineapple,pineapple,pineapple,pineapple,True,pine,True
+en,printer,printer,printer,printer,True,printer,True
+en,quail,quail,Quail,quail,True,Qu,True
+en,robin,robin,Robin,robin,True,Robin,True
+en,scorpion,scorpion,scorpion,scorpion,True,sc,True
+en,shovel,shovel,shovel,shovel,True,sh,True
+en,sock,sock,sock,sock,True,sock,True
+en,spindle,spindle,spindle,spindle,True,sp,True
+en,syringe,syringe,Syringe,syringe,True,S,True
+en,tripod,tripod,tripod,tripod,True,trip,True
+en,volcano,volcano,volcano,volcano,True,vol,True
+en,washer,washer,washer,washer,True,washer,True
+en,weasel,weasel,Weasel,weasel,True,We,True
+en,wool,wool,Wool,wool,True,W,True
+es,accordion,acordeón,accordion,accordion,True,accordion,True
+es,acorn,bellota,bellota,bellota,False,bell,True
+es,ant,hormiga,Hornet,hornet,False,H,True
+es,backpack,mochila,mochila,mochila,False,m,True
+es,badger,tejón,Tortoise,tortoise,False,T,True
+es,bagel,bagel,bagel,bagel,True,bag,True
+es,bathtub,bañera,bathroom,bathroom,False,b,True
+es,bell,campana,bell,bell,True,bell,True
+es,bikini,bikini,bikini,bikini,True,b,True
+es,bubble,burbuja,Burbuja,burbuja,False,B,True
+es,burrito,burrito,burrito,burrito,True,bur,True
+es,castle,castillo,castle,castle,True,castle,True
+es,coast,costa,Costa,costa,False,Cost,True
+es,crib,cuna,cuna,cuna,False,c,True
+es,daisy,margarita,margarita,margarita,False,m,True
+es,dock,muelle,muelle,muelle,False,m,True
+es,fly,mosca,Mosquito,mosquito,False,Mos,True
+es,hammer,martillo,hammer,hammer,True,hammer,True
+es,hamper,cesto,basket,basket,False,basket,True
+es,hare,liebre,Lion,lion,False,L,True
+es,hay,heno,heno,heno,False,h,True
+es,jay,arrendajo,rent,rent,False,rent,True
+es,jean,vaqueros,Vaqueros,vaqueros,False,Va,True
+es,knot,nudo,Nude,nude,False,N,True
+es,lakeside,orilla del lago,lake shore,lake shore,False,lake,True
+es,lemon,limón,Lemon,lemon,True,L,True
+es,leopard,leopardo,leopard,leopard,True,le,True
+es,library,biblioteca,library,library,True,library,True
+es,lighthouse,faro,faro,faro,False,f,True
+es,limo,limusina,limousine,limousine,True,lim,True
+es,liner,transatlántico,transatlantic,transatlantic,False,trans,True
+es,mosque,mezquita,mosque,mosque,True,mos,True
+es,necklace,collar,collar,collar,False,coll,True
+es,ostrich,avestruz,Ostrich,ostrich,True,O,True
+es,pelican,pelícano,pelican,pelican,True,pel,True
+es,pig,cerdo,pig,pig,True,pig,True
+es,pineapple,piña,Pineapple,pineapple,True,P,True
+es,printer,impresora,printer,printer,True,printer,True
+es,quail,codorniz,Cuckoo,cuckoo,False,C,True
+es,robin,petirrojo,Red,red,False,Red,True
+es,scorpion,escorpión,Scorpion,scorpion,True,Sc,True
+es,shovel,pala,paddle,paddle,False,p,True
+es,sock,calcetín,sock,sock,True,sock,True
+es,spindle,huso,huso,huso,False,hus,True
+es,syringe,jeringa,Jeringa,jeringa,False,J,True
+es,tripod,trípode,tripod,tripod,True,trip,True
+es,volcano,volcán,volcano,volcano,True,vol,True
+es,washer,lavadora,washer,washer,True,washer,True
+es,weasel,comadreja,Comadreja,comadreja,False,Com,True
+es,wool,lana,lana,lana,False,l,True
+fr,accordion,accordéon,accordion,accordion,True,accordion,True
+fr,acorn,gland,gland,gland,False,g,True
+fr,ant,fourmi,Fourmi,fourmi,False,Four,True
+fr,backpack,sac à dos,backpack,backpack,True,back,True
+fr,badger,blaireau,blaireau,blaireau,False,bl,True
+fr,bagel,bagel,bagel,bagel,True,bag,True
+fr,bathtub,baignoire,baignoire,baignoire,False,b,True
+fr,bell,cloche,bell,bell,True,bell,True
+fr,bikini,bikini,bikini,bikini,True,b,True
+fr,bubble,bulle,Bulle,bulle,False,B,True
+fr,burrito,burrito,burrito,burrito,True,bur,True
+fr,castle,château,castle,castle,True,castle,True
+fr,coast,côte,side,side,False,side,True
+fr,crib,berceau,cradle,cradle,False,cr,True
+fr,daisy,marguerite,Marguerite,marguerite,False,Marg,True
+fr,dock,quai,Quay,quay,False,Qu,True
+fr,fly,mouche,mosquito,mosquito,False,mos,True
+fr,hammer,marteau,mallet,mallet,False,m,True
+fr,hamper,panier à linge,laundry basket,laundry basket,False,la,True
+fr,hare,lièvre,hare,hare,True,hare,True
+fr,hay,foin,foin,foin,False,fo,True
+fr,jay,geai,geai,geai,False,ge,True
+fr,jean,jean,jean,jean,True,je,True
+fr,knot,nœud,knot,knot,True,k,True
+fr,lakeside,bord du lac,border,border,False,border,True
+fr,lemon,citron,Citron,citron,False,Cit,True
+fr,leopard,léopard,leopard,leopard,True,le,True
+fr,library,bibliothèque,library,library,True,library,True
+fr,lighthouse,phare,Phare,phare,False,Ph,True
+fr,limo,limousine,limousine,limousine,True,lim,True
+fr,liner,paquebot,paquebot,paquebot,False,pa,True
+fr,mosque,mosquée,mosque,mosque,True,mos,True
+fr,necklace,collier,collier,collier,False,coll,True
+fr,ostrich,autruche,Ostrich,ostrich,True,O,True
+fr,pelican,pélican,pelican,pelican,True,pel,True
+fr,pig,cochon,pig,pig,True,pig,True
+fr,pineapple,ananas,Ananas,ananas,True,An,True
+fr,printer,imprimante,printer,printer,True,printer,True
+fr,quail,caille,chicken,chicken,False,ch,True
+fr,robin,rouge-gorge,Rouge-gorge,rougegorge,False,R,True
+fr,scorpion,scorpion,scorpion,scorpion,True,sc,True
+fr,shovel,pelle,leather,leather,False,le,True
+fr,sock,chaussette,stocking,stocking,False,stock,True
+fr,spindle,fuseau,fuseau,fuseau,False,fuse,True
+fr,syringe,seringue,Seringue,seringue,False,S,True
+fr,tripod,trépied,Tripod,tripod,True,Trip,True
+fr,volcano,volcan,volcanic,volcanic,False,vol,True
+fr,washer,lave-linge,Lavender,lavender,False,L,True
+fr,weasel,belette,belette,belette,False,be,True
+fr,wool,laine,Laine,laine,False,L,True
+ru,accordion,аккордеон,accordion,accordion,True,accordion,True
+ru,acorn,жёлудь,Stomach,stomach,False,St,True
+ru,ant,муравей,ant,ant,True,ant,True
+ru,backpack,рюкзак,backpack,backpack,True,back,True
+ru,badger,барсук,Barbecue,barbecue,False,Bar,True
+ru,bagel,бейгл,beige,beige,False,be,True
+ru,bathtub,ванна,bath,bath,True,b,True
+ru,bell,колокол,Bell,bell,True,Bell,True
+ru,bikini,бикини,Bikinis,bikinis,True,B,True
+ru,bubble,пузырь,Bubble,bubble,True,B,True
+ru,burrito,буррито,Burrito,burrito,True,Bur,True
+ru,castle,замок,lock,lock,False,lock,True
+ru,coast,побережье,coastline,coastline,False,co,True
+ru,crib,кроватка,cot,cot,True,cot,True
+ru,daisy,ромашка,Raspberry,raspberry,False,R,True
+ru,dock,причал,pirogue,pirogue,False,pi,True
+ru,fly,муха,Moxa,moxa,False,M,True
+ru,hammer,молоток,Molotok,molotok,False,M,True
+ru,hamper,корзина,basket,basket,False,basket,True
+ru,hare,заяц,Zebra,zebra,False,Z,True
+ru,hay,сено,seeds,seeds,False,se,True
+ru,jay,сойка,Squirrel,squirrel,False,S,True
+ru,jean,джинсы,Jeans,jeans,True,Je,True
+ru,knot,узел,node,node,False,node,True
+ru,lakeside,берег озера,lake shore,lake shore,False,lake,True
+ru,lemon,лимон,Lemon,lemon,True,L,True
+ru,leopard,леопард,leopard,leopard,True,le,True
+ru,library,библиотека,Library,library,True,Library,True
+ru,lighthouse,маяк,Lighthouse,lighthouse,True,L,True
+ru,limo,лимузин,Limo,limo,True,L,True
+ru,liner,лайнер,liner,liner,True,liner,True
+ru,mosque,мечеть,Mosque,mosque,True,Mos,True
+ru,necklace,ожерелье,Necklace,necklace,True,Ne,True
+ru,ostrich,страус,Ostrich,ostrich,True,O,True
+ru,pelican,пеликан,Pelican,pelican,True,Pel,True
+ru,pig,свинья,Pigs,pigs,True,P,True
+ru,pineapple,ананас,Ananas,ananas,True,An,True
+ru,printer,принтер,printer,printer,True,printer,True
+ru,quail,перепел,perpetual,perpetual,False,per,True
+ru,robin,малиновка,Mалиновка,mалиновка,False,M,True
+ru,scorpion,скорпион,Scorpion,scorpion,True,Sc,True
+ru,shovel,лопата,ladle,ladle,False,lad,True
+ru,sock,носок,Hocok,hocok,False,H,True
+ru,spindle,веретено,Correct,correct,False,Correct,True
+ru,syringe,шприц,Shpirc,shpirc,False,Sh,True
+ru,tripod,штатив,Tripod,tripod,True,Trip,True
+ru,volcano,вулкан,Volcano,volcano,True,Vol,True
+ru,washer,стиральная машина,washing machine,washing machine,True,washing,True
+ru,weasel,ласка,Please,please,False,Please,True
+ru,wool,шерсть,Fur,fur,False,F,True
+ar,accordion,أكورديون,Acoustic,acoustic,False,Ac,True
+ar,acorn,بلوطة,Bloop,bloop,False,B,True
+ar,ant,نملة,Nimla,nimla,False,N,True
+ar,backpack,حقيبة ظهر,Backpack,backpack,True,Back,True
+ar,badger,غرير,Ghazir,ghazir,False,G,True
+ar,bagel,بيغل,Begging,begging,False,B,True
+ar,bathtub,حوض استحمام,bath,bath,True,b,True
+ar,bell,جرس,Grass,grass,False,Gr,True
+ar,bikini,بيكيني,Bikini,bikini,True,B,True
+ar,bubble,فقاعة,Foggy,foggy,False,F,True
+ar,burrito,بوريتو,Borrego,borrego,False,B,True
+ar,castle,قلعة,castle,castle,True,castle,True
+ar,coast,ساحل,Sahel,sahel,False,S,True
+ar,crib,مهد,good,good,False,good,True
+ar,daisy,أقحوان,Aquaponics,aquaponics,False,Aqu,True
+ar,dock,رصيف,Ramp,ramp,False,R,True
+ar,fly,ذبابة,Zababa,zababa,False,Z,True
+ar,hammer,مطرقة,Mortar,mortar,False,M,True
+ar,hamper,سلة الغسيل,Washing machine,washing machine,False,W,True
+ar,hare,أرنب بري,Bryarne,bryarne,False,B,True
+ar,hay,تبن,Twin,twin,False,T,True
+ar,jay,أبو زريق,Zariq,zariq,False,Z,True
+ar,jean,جينز,Jeans,jeans,True,Je,True
+ar,knot,عقدة,Contract,contract,False,Contract,True
+ar,lakeside,ضفة البحيرة,Bight,bight,False,B,True
+ar,lemon,ليمون,Lemon,lemon,True,L,True
+ar,leopard,نمر,Night,night,False,Night,True
+ar,library,مكتبة,Library,library,True,Library,True
+ar,lighthouse,منارة,Challenge,challenge,False,Challenge,True
+ar,limo,ليموزين,June,june,False,June,True
+ar,liner,سفينة ركاب,Passenger ship,passenger ship,False,Pass,True
+ar,mosque,مسجد,Mosque,mosque,True,Mos,True
+ar,necklace,قلادة,tradition,tradition,False,trad,True
+ar,ostrich,نعامة,community,community,False,community,True
+ar,pelican,بجع,Begging,begging,False,B,True
+ar,pig,خنزير,Khuzdar,khuzdar,False,Kh,True
+ar,pineapple,أناناس,Ananas,ananas,True,An,True
+ar,printer,طابعة,Printer,printer,True,Printer,True
+ar,quail,سمان,Saman,saman,False,S,True
+ar,robin,أبو الحناء,Abu'l-Hannafi,abulhannafi,False,Ab,True
+ar,scorpion,عقرب,Cedar,cedar,False,C,True
+ar,shovel,مجرفة,Magnet,magnet,False,M,True
+ar,sock,جورب,Try,try,False,Try,True
+ar,spindle,مغزل,Muzzle,muzzle,False,M,True
+ar,syringe,حقنة,Lesson,lesson,False,Lesson,True
+ar,tripod,حامل ثلاثي,Three-month-old,threemonthold,False,Three,True
+ar,volcano,بركان,Berkhan,berkhan,False,B,True
+ar,washer,غسالة,Goshalet,goshalet,False,G,True
+ar,weasel,ابن عرس,son-in-law,soninlaw,False,son,True
+ar,wool,صوف,Sword,sword,False,S,True
+ja,accordion,アコーディオン,Accordion,accordion,True,Accordion,True
+ja,acorn,どんぐり,Donkey,donkey,False,Don,True
+ja,ant,アリ,Ant,ant,True,Ant,True
+ja,backpack,リュックサック,Backpack,backpack,True,Back,True
+ja,badger,アナグマ,Anagram,anagram,False,An,True
+ja,bagel,ベーグル,Bagel,bagel,True,Bag,True
+ja,bathtub,浴槽,bath槽,bath槽,False,b,True
+ja,bell,鐘,clock,clock,False,clock,True
+ja,bikini,ビキニ,Bikini,bikini,True,B,True
+ja,bubble,泡,Bubbling,bubbling,False,B,True
+ja,burrito,ブリトー,Britto,britto,False,Brit,True
+ja,castle,城,City,city,False,City,True
+ja,coast,海岸,Seashore,seashore,True,Se,True
+ja,crib,ベビーベッド,Baby bed,baby bed,False,Baby,True
+ja,daisy,デイジー,Daisy,daisy,True,D,True
+ja,dock,埠頭,Headache,headache,False,Head,True
+ja,fly,ハエ,Eight,eight,False,Eight,True
+ja,hammer,ハンマー,Hammer,hammer,True,Ham,True
+ja,hamper,洗濯かご,Washing basket,washing basket,False,W,True
+ja,hare,野うさぎ,Wild rabbit,wild rabbit,False,Wild,True
+ja,hay,干し草,Dried grass,dried grass,False,D,True
+ja,jay,カケス,Case,case,False,Case,True
+ja,jean,ジーンズ,Jeans,jeans,True,Je,True
+ja,knot,結び目,Braids,braids,False,B,True
+ja,lakeside,湖畔,Lakeside,lakeside,True,L,True
+ja,lemon,レモン,Lemon,lemon,True,L,True
+ja,leopard,ヒョウ,Hyo,hyo,False,H,True
+ja,library,図書館,Library,library,True,Library,True
+ja,lighthouse,灯台,Lampstand,lampstand,False,L,True
+ja,limo,リムジン,limousine,limousine,True,lim,True
+ja,liner,客船,Passenger ship,passenger ship,False,Pass,True
+ja,mosque,モスク,Mosque,mosque,True,Mos,True
+ja,necklace,ネックレス,Necklace,necklace,True,Ne,True
+ja,ostrich,ダチョウ,Dachshund,dachshund,False,D,True
+ja,pelican,ペリカン,Pelican,pelican,True,Pel,True
+ja,pig,豚,Pig,pig,True,P,True
+ja,pineapple,パイナップル,Pineapple,pineapple,True,P,True
+ja,printer,プリンター,Printer,printer,True,Printer,True
+ja,quail,ウズラ,Owl,owl,False,O,True
+ja,robin,コマドリ,Comadre,comadre,False,Com,True
+ja,scorpion,サソリ,Sakura,sakura,False,S,True
+ja,shovel,シャベル,Shabel,shabel,False,Sh,True
+ja,sock,靴下,Shoe,shoe,False,Sh,True
+ja,spindle,紡錘,Spinning wheel,spinning wheel,False,Sp,True
+ja,syringe,注射器,Intravenous drip,intravenous drip,False,In,True
+ja,tripod,三脚,Three-legged,threelegged,False,Three,True
+ja,volcano,火山,Volcano,volcano,True,Vol,True
+ja,washer,洗濯機,Washing machine,washing machine,True,W,True
+ja,weasel,イタチ,Itachi,itachi,False,It,True
+ja,wool,羊毛,Wool,wool,True,W,True
+zh,accordion,手风琴,hand-piano,handpiano,False,hand,True
+zh,acorn,橡子,Olive,olive,False,O,True
+zh,ant,蚂蚁,Ants,ants,True,Ant,True
+zh,backpack,背包,Backpack,backpack,True,Back,True
+zh,badger,獾,Ripened,ripened,False,R,True
+zh,bagel,百吉饼,Bakewell tart,bakewell tart,False,B,True
+zh,bathtub,浴缸,bathtub,bathtub,True,bat,True
+zh,bell,钟,Clock,clock,False,Clock,True
+zh,bikini,比基尼,Bikini,bikini,True,B,True
+zh,bubble,泡泡,Bubbles,bubbles,True,B,True
+zh,burrito,墨西哥卷饼,Mexican tortilla,mexican tortilla,False,Mex,True
+zh,castle,城堡,castle,castle,True,castle,True
+zh,coast,海岸,Seashore,seashore,True,Se,True
+zh,crib,婴儿床,baby crib,baby crib,True,baby,True
+zh,daisy,雏菊,Chrysanthemum,chrysanthemum,False,Ch,True
+zh,dock,码头,Dock,dock,True,Dock,True
+zh,fly,苍蝇,Cockroach,cockroach,False,C,True
+zh,hammer,锤子,Hammer,hammer,True,Ham,True
+zh,hamper,洗衣篮,Washing basket,washing basket,False,W,True
+zh,hare,野兔,Wild rabbit,wild rabbit,False,Wild,True
+zh,hay,干草,Dry grass,dry grass,False,Dry,True
+zh,jay,松鸦,Sparrow,sparrow,False,S,True
+zh,jean,牛仔裤,Jeans,jeans,True,Je,True
+zh,knot,绳结,Rope knot,rope knot,True,R,True
+zh,lakeside,湖畔,Lakeside,lakeside,True,L,True
+zh,lemon,柠檬,Lemon,lemon,True,L,True
+zh,leopard,豹,Panther,panther,False,Pan,True
+zh,library,图书馆,Library,library,True,Library,True
+zh,lighthouse,灯塔,Lighthouse,lighthouse,True,L,True
+zh,limo,豪华轿车,Luxury Sedan,luxury sedan,False,Lux,True
+zh,liner,邮轮,Cruise ship,cruise ship,False,C,True
+zh,mosque,清真寺,Mosque,mosque,True,Mos,True
+zh,necklace,项链,Necklace,necklace,True,Ne,True
+zh,ostrich,鸵鸟,Ostrich,ostrich,True,O,True
+zh,pelican,鹈鹕,Cormorant,cormorant,False,C,True
+zh,pig,猪,pig,pig,True,pig,True
+zh,pineapple,菠萝,Pineapple,pineapple,True,P,True
+zh,printer,打印机,Printer,printer,True,Printer,True
+zh,quail,鹌鹑,Duck,duck,False,D,True
+zh,robin,知更鸟,Cuckoo,cuckoo,False,C,True
+zh,scorpion,蝎子,Crawling,crawling,False,C,True
+zh,shovel,铲子,Shovel,shovel,True,Sh,True
+zh,sock,袜子,Socks,socks,True,S,True
+zh,spindle,纺锤,spindle,spindle,True,sp,True
+zh,syringe,注射器,Injector,injector,False,In,True
+zh,tripod,三脚架,Tripod,tripod,True,Trip,True
+zh,volcano,火山,Volcano,volcano,True,Vol,True
+zh,washer,洗衣机,Washing machine,washing machine,True,W,True
+zh,weasel,黄鼠狼,Rat-tailed wolf,rattailed wolf,False,R,True
+zh,wool,羊毛,Wool,wool,True,W,True
