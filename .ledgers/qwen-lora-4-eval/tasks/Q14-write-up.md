@@ -26,7 +26,7 @@ all result CSVs.
 ## Non-negotiables
 - Every number in the new text comes from a CSV row; run the `verify-findings` skill and fix every miss.
 - A difference is called a gain only if its 95% interval excludes 0; otherwise "no clear change".
-- State the limits: one model, 3 seeds, machine-translated training names (spot check result), 50 test
+- State the limits: one model, 3 seeds, machine-translated training names (not checked by native speakers, ADR-QL19), 50 test
   concepts, rendered single words, outside benchmark caveats from the ADR.
 - No marketing words. Same style as sections 7–10.
 

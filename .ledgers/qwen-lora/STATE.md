@@ -47,7 +47,7 @@ gate. 4-eval's Q11 can start any time; Q10 after Q02 and Q07; the rest after Q09
 |---|---|---|---|---|
 | 1 | `.ledgers/qwen-lora-1-gate/` | Q01, Q02, Q15 | crosslang-cosine C11 (Q15) | 3-training Q09 (gate), 4-eval Q10 (Q02), Q16 (Q15) |
 | 2 | `.ledgers/qwen-lora-2-data/` | Q03, Q04, Q05, Q06 | — | 3-training Q07 (Q06) |
-| 3 | `.ledgers/qwen-lora-3-training/` | Q07, Q08, Q09 | 2-data Q06; 1-gate Q15; native spot check | 4-eval Q10 (Q07), Q12, Q13 (Q09) |
+| 3 | `.ledgers/qwen-lora-3-training/` | Q07, Q08, Q09 | 2-data Q06; 1-gate Q15 | 4-eval Q10 (Q07), Q12, Q13 (Q09) |
 | 4 | `.ledgers/qwen-lora-4-eval/` | Q10, Q11, Q12, Q13, Q16, Q14 | 1-gate Q02, Q15; 3-training Q07, Q09; crosslang-cosine C11 (Q16) | — |
 
 ## All tasks (status mirror — each sub-ledger's STATE.md is the source of truth)
@@ -85,10 +85,9 @@ Q02 + crosslang C11 (Kenji) → Q15 (gate) and Q03 + Q04 → Q05 → Q06 → Q07
 
 ## Open blockers / decisions for the user
 
-- **Uffe, on the Mac:** Q03 builder run (writes `data/finetune/split.tsv`), Q04 live smoke (key in `.env`).
-  Both unblock Q05.
-- **Native-speaker spot check** of `data/finetune/spot_check.tsv` (30 rows each: es, ru, ar) after Q05.
-  Unblocks 3-training Q09's final seeds (the sweep may start before).
+- **Q03 builder run and Q04 live smoke:** HPClaude does both on DTU HPC (`.ledgers/MESSAGES.md` M001);
+  Uffe's key is in `.env` there. Both unblock Q05.
+- None. (The native-speaker spot check was dropped 2026-11-26, ADR-QL19.)
 
 Resolved 2026-11-25 (ADR-QL17): Uffe has his own access to the course LLM gateway (key in his `.env`) and
 to DTU HPC; the SatIR client source is in `.ledgers/qwen-lora-2-data/reference/satir-llm/`.

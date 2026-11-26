@@ -30,8 +30,6 @@ test concepts — the sweep never looks at the 50 test concepts or at fr/ja/en/z
   classes, mean of es, ru, ar). Never use any test-concept score to pick anything.
 - Pick rule fixed now: highest `dev_mean`; ties → the lower learning rate. Write the pick as a new ADR
   (`ADR-QL{NN} — <date> — Learning rates`, next free number; Q11 may have taken one first) before launching seeds 1 and 2.
-- Final runs (seeds 0–2) only after the native spot check is back (STATE.md blocker). If a reviewer marks
-  more than 3 of 30 names wrong in a language, stop: fix `names.tsv` (Q05 rerun), rebuild Q06, record it.
 - Every job's log stays on HPC; copy back only adapters and the CSV rows.
 
 ## Context (anchors)
@@ -51,7 +49,7 @@ test concepts — the sweep never looks at the 50 test concepts or at fr/ja/en/z
 - [ ] Submit 6 sweep jobs: target ∈ {lm, vision} x lr ∈ {5e-5, 1e-4, 2e-4}, seed 0.
 - [ ] Copy run folders' `config.json`, `train_log.csv`, `dev_metric.json` back; build `ft_sweep.csv`.
 - [ ] Apply the pick rule; append the "Learning rates" ADR with the table.
-- [ ] Check the spot-check blocker is resolved; then submit seeds 1 and 2 per target (seed 0 at the
+- [ ] Submit seeds 1 and 2 per target (seed 0 at the
       chosen lr already exists from the sweep — reuse it, do not retrain).
 - [ ] Copy back the 6 adapters to `results/<user>/adapters/`; build `ft_runs.csv`.
 - [ ] Plot the six loss curves for a sanity look (not committed); record anything odd in Notes.

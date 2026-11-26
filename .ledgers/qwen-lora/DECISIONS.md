@@ -326,3 +326,14 @@ pretrained=<path> --tasks mtvqa,mmstar --batch_size 1`. Use one harness for all 
   the source) and record them; (b) check the MMStar licence on its dataset card (`Lin-Chen/MMStar`);
   (c) confirm the MTVQA test-set size per language from the TSV; (d) set VLMEvalKit's MCQ answer
   matching to exact matching so no paid API judge is used, and record the flag.
+
+## ADR-QL19 — 2026-11-26 — No native-speaker spot check
+
+**Context:** ADR-QL06 had native speakers review 30 machine-translated training names per language
+(es, ru, ar) before Q09's final runs, which made people a blocker for seeds 1 and 2.
+
+**Decision:** Uffe (2026-11-26): drop the spot check, "it does not matter". Q05 writes no
+`spot_check.tsv`; Q09's final runs wait only for the gate (Q15) and the sweep.
+
+**Consequences:** Supersedes the spot-check parts of ADR-QL06 and ADR-QL17 (their text stays as history).
+The write-up (Q14) states that training names are machine translations not checked by native speakers.
