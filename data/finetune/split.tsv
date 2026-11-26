@@ -1,0 +1,757 @@
+imagenet_index	class_name	english	role
+0	tench, Tinca tinca	tench	train
+2	great white shark, white shark, man-eater, man-eating shark, Carcharodon carcharias	great white shark	dev
+3	tiger shark, Galeocerdo cuvieri	tiger shark	train
+4	hammerhead, hammerhead shark	hammerhead	train
+5	electric ray, crampfish, numbfish, torpedo	electric ray	dev
+6	stingray	stingray	train
+7	cock	cock	dev
+10	brambling, Fringilla montifringilla	brambling	train
+11	goldfinch, Carduelis carduelis	goldfinch	train
+12	house finch, linnet, Carpodacus mexicanus	house finch	train
+13	junco, snowbird	junco	train
+14	indigo bunting, indigo finch, indigo bird, Passerina cyanea	indigo bunting	dev
+16	bulbul	bulbul	train
+18	magpie	magpie	train
+19	chickadee	chickadee	train
+20	water ouzel, dipper	water ouzel	train
+21	kite	kite	dev
+24	great grey owl, great gray owl, Strix nebulosa	great grey owl	train
+25	European fire salamander, Salamandra salamandra	European fire salamander	train
+26	common newt, Triturus vulgaris	common newt	train
+27	eft	eft	train
+28	spotted salamander, Ambystoma maculatum	spotted salamander	dev
+29	axolotl, mud puppy, Ambystoma mexicanum	axolotl	train
+30	bullfrog, Rana catesbeiana	bullfrog	train
+31	tree frog, tree-frog	tree frog	dev
+33	loggerhead, loggerhead turtle, Caretta caretta	loggerhead	train
+34	leatherback turtle, leatherback, leathery turtle, Dermochelys coriacea	leatherback turtle	train
+35	mud turtle	mud turtle	train
+36	terrapin	terrapin	train
+38	banded gecko	banded gecko	dev
+39	common iguana, iguana, Iguana iguana	common iguana	train
+41	whiptail, whiptail lizard	whiptail	train
+42	agama	agama	train
+43	frilled lizard, Chlamydosaurus kingi	frilled lizard	train
+44	alligator lizard	alligator lizard	train
+45	Gila monster, Heloderma suspectum	Gila monster	train
+46	green lizard, Lacerta viridis	green lizard	train
+47	African chameleon, Chamaeleo chamaeleon	African chameleon	train
+48	Komodo dragon, Komodo lizard, dragon lizard, giant lizard, Varanus komodoensis	Komodo dragon	train
+49	African crocodile, Nile crocodile, Crocodylus niloticus	African crocodile	train
+51	triceratops	triceratops	train
+52	thunder snake, worm snake, Carphophis amoenus	thunder snake	train
+53	ringneck snake, ring-necked snake, ring snake	ringneck snake	train
+54	hognose snake, puff adder, sand viper	hognose snake	train
+55	green snake, grass snake	green snake	train
+56	king snake, kingsnake	king snake	train
+57	garter snake, grass snake	garter snake	train
+58	water snake	water snake	train
+59	vine snake	vine snake	train
+60	night snake, Hypsiglena torquata	night snake	train
+61	boa constrictor, Constrictor constrictor	boa constrictor	train
+62	rock python, rock snake, Python sebae	rock python	train
+63	Indian cobra, Naja naja	Indian cobra	train
+64	green mamba	green mamba	dev
+66	horned viper, cerastes, sand viper, horned asp, Cerastes cornutus	horned viper	train
+67	diamondback, diamondback rattlesnake, Crotalus adamanteus	diamondback	train
+68	sidewinder, horned rattlesnake, Crotalus cerastes	sidewinder	train
+69	trilobite	trilobite	train
+70	harvestman, daddy longlegs, Phalangium opilio	harvestman	train
+72	black and gold garden spider, Argiope aurantia	black and gold garden spider	dev
+73	barn spider, Araneus cavaticus	barn spider	train
+74	garden spider, Aranea diademata	garden spider	train
+75	black widow, Latrodectus mactans	black widow	train
+76	tarantula	tarantula	train
+77	wolf spider, hunting spider	wolf spider	train
+79	centipede	centipede	dev
+80	black grouse	black grouse	train
+81	ptarmigan	ptarmigan	train
+82	ruffed grouse, partridge, Bonasa umbellus	ruffed grouse	train
+83	prairie chicken, prairie grouse, prairie fowl	prairie chicken	train
+86	partridge	partridge	train
+87	African grey, African gray, Psittacus erithacus	African grey	train
+88	macaw	macaw	train
+89	sulphur-crested cockatoo, Kakatoe galerita, Cacatua galerita	sulphur-crested cockatoo	train
+90	lorikeet	lorikeet	train
+91	coucal	coucal	train
+92	bee eater	bee eater	train
+93	hornbill	hornbill	train
+94	hummingbird	hummingbird	train
+95	jacamar	jacamar	train
+96	toucan	toucan	train
+98	red-breasted merganser, Mergus serrator	red-breasted merganser	train
+100	black swan, Cygnus atratus	black swan	train
+101	tusker	tusker	train
+102	echidna, spiny anteater, anteater	echidna	train
+103	platypus, duckbill, duckbilled platypus, duck-billed platypus, Ornithorhynchus anatinus	platypus	train
+104	wallaby, brush kangaroo	wallaby	train
+106	wombat	wombat	train
+109	brain coral	brain coral	train
+110	flatworm, platyhelminth	flatworm	train
+111	nematode, nematode worm, roundworm	nematode	train
+112	conch	conch	train
+117	chambered nautilus, pearly nautilus, nautilus	chambered nautilus	train
+118	Dungeness crab, Cancer magister	Dungeness crab	dev
+119	rock crab, Cancer irroratus	rock crab	train
+120	fiddler crab	fiddler crab	train
+121	king crab, Alaska crab, Alaskan king crab, Alaska king crab, Paralithodes camtschatica	king crab	train
+124	crayfish, crawfish, crawdad, crawdaddy	crayfish	train
+125	hermit crab	hermit crab	train
+126	isopod	isopod	train
+127	white stork, Ciconia ciconia	white stork	train
+128	black stork, Ciconia nigra	black stork	train
+129	spoonbill	spoonbill	train
+133	bittern	bittern	train
+134	crane	crane	train
+135	limpkin, Aramus pictus	limpkin	train
+136	European gallinule, Porphyrio porphyrio	European gallinule	train
+138	bustard	bustard	train
+139	ruddy turnstone, Arenaria interpres	ruddy turnstone	train
+140	red-backed sandpiper, dunlin, Erolia alpina	red-backed sandpiper	train
+141	redshank, Tringa totanus	redshank	train
+142	dowitcher	dowitcher	train
+143	oystercatcher, oyster catcher	oystercatcher	train
+145	king penguin, Aptenodytes patagonica	king penguin	train
+146	albatross, mollymawk	albatross	train
+147	grey whale, gray whale, devilfish, Eschrichtius gibbosus, Eschrichtius robustus	grey whale	train
+149	dugong, Dugong dugon	dugong	train
+152	Japanese spaniel	Japanese spaniel	train
+154	Pekinese, Pekingese, Peke	Pekinese	train
+155	Shih-Tzu	Shih-Tzu	train
+156	Blenheim spaniel	Blenheim spaniel	train
+157	papillon	papillon	train
+158	toy terrier	toy terrier	train
+159	Rhodesian ridgeback	Rhodesian ridgeback	train
+160	Afghan hound, Afghan	Afghan hound	train
+161	basset, basset hound	basset	dev
+163	bloodhound, sleuthhound	bloodhound	train
+164	bluetick	bluetick	train
+165	black-and-tan coonhound	black-and-tan coonhound	train
+166	Walker hound, Walker foxhound	Walker hound	dev
+167	English foxhound	English foxhound	train
+168	redbone	redbone	train
+169	borzoi, Russian wolfhound	borzoi	train
+170	Irish wolfhound	Irish wolfhound	train
+171	Italian greyhound	Italian greyhound	train
+172	whippet	whippet	train
+173	Ibizan hound, Ibizan Podenco	Ibizan hound	train
+174	Norwegian elkhound, elkhound	Norwegian elkhound	train
+175	otterhound, otter hound	otterhound	train
+176	Saluki, gazelle hound	Saluki	train
+177	Scottish deerhound, deerhound	Scottish deerhound	train
+178	Weimaraner	Weimaraner	train
+179	Staffordshire bullterrier, Staffordshire bull terrier	Staffordshire bullterrier	train
+181	Bedlington terrier	Bedlington terrier	train
+182	Border terrier	Border terrier	train
+184	Irish terrier	Irish terrier	train
+185	Norfolk terrier	Norfolk terrier	train
+186	Norwich terrier	Norwich terrier	train
+187	Yorkshire terrier	Yorkshire terrier	train
+188	wire-haired fox terrier	wire-haired fox terrier	train
+189	Lakeland terrier	Lakeland terrier	train
+190	Sealyham terrier, Sealyham	Sealyham terrier	train
+191	Airedale, Airedale terrier	Airedale	train
+192	cairn, cairn terrier	cairn	train
+193	Australian terrier	Australian terrier	train
+194	Dandie Dinmont, Dandie Dinmont terrier	Dandie Dinmont	train
+195	Boston bull, Boston terrier	Boston bull	train
+196	miniature schnauzer	miniature schnauzer	train
+197	giant schnauzer	giant schnauzer	train
+198	standard schnauzer	standard schnauzer	train
+199	Scotch terrier, Scottish terrier, Scottie	Scotch terrier	train
+200	Tibetan terrier, chrysanthemum dog	Tibetan terrier	train
+201	silky terrier, Sydney silky	silky terrier	train
+202	soft-coated wheaten terrier	soft-coated wheaten terrier	train
+203	West Highland white terrier	West Highland white terrier	train
+204	Lhasa, Lhasa apso	Lhasa	train
+205	flat-coated retriever	flat-coated retriever	train
+206	curly-coated retriever	curly-coated retriever	train
+207	golden retriever	golden retriever	train
+208	Labrador retriever	Labrador retriever	train
+209	Chesapeake Bay retriever	Chesapeake Bay retriever	train
+210	German short-haired pointer	German short-haired pointer	train
+211	vizsla, Hungarian pointer	vizsla	train
+212	English setter	English setter	train
+213	Irish setter, red setter	Irish setter	train
+214	Gordon setter	Gordon setter	train
+215	Brittany spaniel	Brittany spaniel	train
+216	clumber, clumber spaniel	clumber	train
+217	English springer, English springer spaniel	English springer	train
+218	Welsh springer spaniel	Welsh springer spaniel	train
+219	cocker spaniel, English cocker spaniel, cocker	cocker spaniel	train
+220	Sussex spaniel	Sussex spaniel	train
+221	Irish water spaniel	Irish water spaniel	train
+222	kuvasz	kuvasz	train
+223	schipperke	schipperke	train
+224	groenendael	groenendael	train
+225	malinois	malinois	train
+226	briard	briard	train
+227	kelpie	kelpie	train
+228	komondor	komondor	train
+229	Old English sheepdog, bobtail	Old English sheepdog	train
+230	Shetland sheepdog, Shetland sheep dog, Shetland	Shetland sheepdog	dev
+231	collie	collie	train
+232	Border collie	Border collie	train
+233	Bouvier des Flandres, Bouviers des Flandres	Bouvier des Flandres	dev
+234	Rottweiler	Rottweiler	train
+235	German shepherd, German shepherd dog, German police dog, alsatian	German shepherd	train
+236	Doberman, Doberman pinscher	Doberman	train
+237	miniature pinscher	miniature pinscher	train
+238	Greater Swiss Mountain dog	Greater Swiss Mountain dog	train
+239	Bernese mountain dog	Bernese mountain dog	train
+240	Appenzeller	Appenzeller	dev
+241	EntleBucher	EntleBucher	train
+242	boxer	boxer	train
+243	bull mastiff	bull mastiff	train
+244	Tibetan mastiff	Tibetan mastiff	train
+245	French bulldog	French bulldog	train
+246	Great Dane	Great Dane	train
+247	Saint Bernard, St Bernard	Saint Bernard	train
+249	malamute, malemute, Alaskan malamute	malamute	train
+250	Siberian husky	Siberian husky	train
+251	dalmatian, coach dog, carriage dog	dalmatian	train
+252	affenpinscher, monkey pinscher, monkey dog	affenpinscher	train
+253	basenji	basenji	train
+255	Leonberg	Leonberg	train
+256	Newfoundland, Newfoundland dog	Newfoundland	train
+257	Great Pyrenees	Great Pyrenees	train
+258	Samoyed, Samoyede	Samoyed	train
+259	Pomeranian	Pomeranian	dev
+260	chow, chow chow	chow	train
+261	keeshond	keeshond	train
+262	Brabancon griffon	Brabancon griffon	train
+263	Pembroke, Pembroke Welsh corgi	Pembroke	dev
+264	Cardigan, Cardigan Welsh corgi	Cardigan	train
+265	toy poodle	toy poodle	train
+266	miniature poodle	miniature poodle	train
+267	standard poodle	standard poodle	train
+268	Mexican hairless	Mexican hairless	train
+269	timber wolf, grey wolf, gray wolf, Canis lupus	timber wolf	train
+270	white wolf, Arctic wolf, Canis lupus tundrarum	white wolf	train
+271	red wolf, maned wolf, Canis rufus, Canis niger	red wolf	train
+273	dingo, warrigal, warragal, Canis dingo	dingo	train
+274	dhole, Cuon alpinus	dhole	train
+275	African hunting dog, hyena dog, Cape hunting dog, Lycaon pictus	African hunting dog	train
+276	hyena, hyaena	hyena	train
+277	red fox, Vulpes vulpes	red fox	train
+278	kit fox, Vulpes macrotis	kit fox	train
+279	Arctic fox, white fox, Alopex lagopus	Arctic fox	train
+280	grey fox, gray fox, Urocyon cinereoargenteus	grey fox	train
+281	tabby, tabby cat	tabby	train
+282	tiger cat	tiger cat	train
+283	Persian cat	Persian cat	train
+284	Siamese cat, Siamese	Siamese cat	train
+285	Egyptian cat	Egyptian cat	train
+294	brown bear, bruin, Ursus arctos	brown bear	train
+296	ice bear, polar bear, Ursus Maritimus, Thalarctos maritimus	ice bear	train
+297	sloth bear, Melursus ursinus, Ursus ursinus	sloth bear	train
+298	mongoose	mongoose	train
+299	meerkat, mierkat	meerkat	train
+300	tiger beetle	tiger beetle	train
+301	ladybug, ladybeetle, lady beetle, ladybird, ladybird beetle	ladybug	train
+302	ground beetle, carabid beetle	ground beetle	train
+303	long-horned beetle, longicorn, longicorn beetle	long-horned beetle	train
+304	leaf beetle, chrysomelid	leaf beetle	train
+305	dung beetle	dung beetle	train
+306	rhinoceros beetle	rhinoceros beetle	train
+307	weevil	weevil	train
+311	grasshopper, hopper	grasshopper	train
+313	walking stick, walkingstick, stick insect	walking stick	train
+316	cicada, cicala	cicada	train
+317	leafhopper	leafhopper	train
+320	damselfly	damselfly	train
+321	admiral	admiral	train
+322	ringlet, ringlet butterfly	ringlet	train
+323	monarch, monarch butterfly, milkweed butterfly, Danaus plexippus	monarch	train
+324	cabbage butterfly	cabbage butterfly	train
+325	sulphur butterfly, sulfur butterfly	sulphur butterfly	train
+326	lycaenid, lycaenid butterfly	lycaenid	train
+330	wood rabbit, cottontail, cottontail rabbit	wood rabbit	train
+332	Angora, Angora rabbit	Angora	train
+334	porcupine, hedgehog	porcupine	train
+335	fox squirrel, eastern fox squirrel, Sciurus niger	fox squirrel	train
+336	marmot	marmot	train
+339	sorrel	sorrel	train
+343	warthog	warthog	train
+345	ox	ox	train
+346	water buffalo, water ox, Asiatic buffalo, Bubalus bubalis	water buffalo	train
+349	bighorn, bighorn sheep, cimarron, Rocky Mountain bighorn, Rocky Mountain sheep, Ovis canadensis	bighorn	train
+350	ibex, Capra ibex	ibex	train
+351	hartebeest	hartebeest	train
+353	gazelle	gazelle	train
+355	llama	llama	train
+358	polecat, fitch, foulmart, foumart, Mustela putorius	polecat	train
+363	armadillo	armadillo	train
+364	three-toed sloth, ai, Bradypus tridactylus	three-toed sloth	train
+365	orangutan, orang, orangutang, Pongo pygmaeus	orangutan	train
+367	chimpanzee, chimp, Pan troglodytes	chimpanzee	train
+368	gibbon, Hylobates lar	gibbon	train
+369	siamang, Hylobates syndactylus, Symphalangus syndactylus	siamang	dev
+370	guenon, guenon monkey	guenon	train
+371	patas, hussar monkey, Erythrocebus patas	patas	train
+372	baboon	baboon	train
+373	macaque	macaque	train
+374	langur	langur	train
+375	colobus, colobus monkey	colobus	train
+376	proboscis monkey, Nasalis larvatus	proboscis monkey	train
+377	marmoset	marmoset	train
+378	capuchin, ringtail, Cebus capucinus	capuchin	train
+379	howler monkey, howler	howler monkey	train
+380	titi, titi monkey	titi	train
+381	spider monkey, Ateles geoffroyi	spider monkey	train
+382	squirrel monkey, Saimiri sciureus	squirrel monkey	dev
+383	Madagascar cat, ring-tailed lemur, Lemur catta	Madagascar cat	train
+384	indri, indris, Indri indri, Indri brevicaudatus	indri	train
+385	Indian elephant, Elephas maximus	Indian elephant	train
+386	African elephant, Loxodonta africana	African elephant	train
+387	lesser panda, red panda, panda, bear cat, cat bear, Ailurus fulgens	lesser panda	train
+388	giant panda, panda, panda bear, coon bear, Ailuropoda melanoleuca	giant panda	train
+389	barracouta, snoek	barracouta	train
+392	rock beauty, Holocanthus tricolor	rock beauty	train
+393	anemone fish	anemone fish	train
+395	gar, garfish, garpike, billfish, Lepisosteus osseus	gar	train
+396	lionfish	lionfish	train
+397	puffer, pufferfish, blowfish, globefish	puffer	train
+398	abacus	abacus	train
+399	abaya	abaya	dev
+400	academic gown, academic robe, judge's robe	academic gown	train
+402	acoustic guitar	acoustic guitar	train
+403	aircraft carrier, carrier, flattop, attack aircraft carrier	aircraft carrier	train
+404	airliner	airliner	train
+405	airship, dirigible	airship	train
+406	altar	altar	train
+407	ambulance	ambulance	train
+408	amphibian, amphibious vehicle	amphibian	train
+409	analog clock	analog clock	train
+410	apiary, bee house	apiary	train
+412	ashcan, trash can, garbage can, wastebin, ash bin, ash-bin, ashbin, dustbin, trash barrel, trash bin	ashcan	train
+413	assault rifle, assault gun	assault rifle	train
+415	bakery, bakeshop, bakehouse	bakery	train
+416	balance beam, beam	balance beam	train
+417	balloon	balloon	train
+418	ballpoint, ballpoint pen, ballpen, Biro	ballpoint	train
+419	Band Aid	Band Aid	train
+421	bannister, banister, balustrade, balusters, handrail	bannister	train
+422	barbell	barbell	train
+423	barber chair	barber chair	train
+424	barbershop	barbershop	train
+426	barometer	barometer	train
+427	barrel, cask	barrel	train
+429	baseball	baseball	train
+430	basketball	basketball	train
+431	bassinet	bassinet	train
+432	bassoon	bassoon	train
+436	beach wagon, station wagon, wagon, estate car, beach waggon, station waggon, waggon	beach wagon	train
+438	beaker	beaker	train
+439	bearskin, busby, shako	bearskin	train
+440	beer bottle	beer bottle	train
+441	beer glass	beer glass	train
+443	bib	bib	train
+446	binder, ring-binder	binder	train
+448	birdhouse	birdhouse	train
+449	boathouse	boathouse	train
+450	bobsled, bobsleigh, bob	bobsled	train
+451	bolo tie, bolo, bola tie, bola	bolo tie	train
+453	bookcase	bookcase	train
+454	bookshop, bookstore, bookstall	bookshop	train
+455	bottlecap	bottlecap	train
+456	bow	bow	train
+457	bow tie, bow-tie, bowtie	bow tie	dev
+458	brass, memorial tablet, plaque	brass	train
+460	breakwater, groin, groyne, mole, bulwark, seawall, jetty	breakwater	train
+461	breastplate, aegis, egis	breastplate	train
+465	bulletproof vest	bulletproof vest	dev
+466	bullet train, bullet	bullet train	train
+467	butcher shop, meat market	butcher shop	train
+472	canoe	canoe	train
+473	can opener, tin opener	can opener	train
+474	cardigan	cardigan	train
+475	car mirror	car mirror	train
+477	carpenter's kit, tool kit	carpenter's kit	train
+478	carton	carton	train
+479	car wheel	car wheel	train
+481	cassette	cassette	train
+482	cassette player	cassette player	train
+484	catamaran	catamaran	train
+485	CD player	CD player	train
+487	cellular telephone, cellular phone, cellphone, cell, mobile phone	cellular telephone	train
+488	chain	chain	train
+489	chainlink fence	chainlink fence	train
+490	chain mail, ring mail, mail, chain armor, chain armour, ring armor, ring armour	chain mail	train
+492	chest	chest	train
+493	chiffonier, commode	chiffonier	train
+495	china cabinet, china closet	china cabinet	train
+496	Christmas stocking	Christmas stocking	train
+498	cinema, movie theater, movie theatre, movie house, picture palace	cinema	train
+500	cliff dwelling	cliff dwelling	train
+501	cloak	cloak	train
+502	clog, geta, patten, sabot	clog	train
+503	cocktail shaker	cocktail shaker	train
+504	coffee mug	coffee mug	train
+505	coffeepot	coffeepot	train
+506	coil, spiral, volute, whorl, helix	coil	train
+507	combination lock	combination lock	train
+508	computer keyboard, keypad	computer keyboard	dev
+509	confectionery, confectionary, candy store	confectionery	train
+510	container ship, containership, container vessel	container ship	dev
+511	convertible	convertible	train
+512	corkscrew, bottle screw	corkscrew	train
+514	cowboy boot	cowboy boot	train
+515	cowboy hat, ten-gallon hat	cowboy hat	train
+517	crane2	crane2	train
+518	crash helmet	crash helmet	dev
+519	crate	crate	train
+521	Crock Pot	Crock Pot	train
+522	croquet ball	croquet ball	train
+523	crutch	crutch	dev
+524	cuirass	cuirass	dev
+527	desktop computer	desktop computer	train
+528	dial telephone, dial phone	dial telephone	train
+530	digital clock	digital clock	train
+531	digital watch	digital watch	train
+532	dining table, board	dining table	train
+533	dishrag, dishcloth	dishrag	train
+535	disk brake, disc brake	disk brake	train
+537	dogsled, dog sled, dog sleigh	dogsled	train
+539	doormat, welcome mat	doormat	train
+540	drilling platform, offshore rig	drilling platform	train
+542	drumstick	drumstick	train
+543	dumbbell	dumbbell	train
+544	Dutch oven	Dutch oven	train
+545	electric fan, blower	electric fan	train
+546	electric guitar	electric guitar	train
+547	electric locomotive	electric locomotive	train
+548	entertainment center	entertainment center	train
+549	envelope	envelope	train
+550	espresso maker	espresso maker	train
+551	face powder	face powder	train
+552	feather boa, boa	feather boa	train
+553	file, file cabinet, filing cabinet	file	train
+554	fireboat	fireboat	train
+555	fire engine, fire truck	fire engine	train
+556	fire screen, fireguard	fire screen	train
+557	flagpole, flagstaff	flagpole	train
+559	folding chair	folding chair	train
+560	football helmet	football helmet	train
+561	forklift	forklift	train
+563	fountain pen	fountain pen	dev
+564	four-poster	four-poster	train
+565	freight car	freight car	train
+566	French horn, horn	French horn	train
+568	fur coat	fur coat	train
+569	garbage truck, dustcart	garbage truck	train
+570	gasmask, respirator, gas helmet	gasmask	train
+571	gas pump, gasoline pump, petrol pump, island dispenser	gas pump	train
+572	goblet	goblet	train
+573	go-kart	go-kart	train
+574	golf ball	golf ball	train
+575	golfcart, golf cart	golfcart	train
+576	gondola	gondola	train
+582	grocery store, grocery, food market, market	grocery store	train
+584	hair slide	hair slide	dev
+585	hair spray	hair spray	train
+586	half track	half track	train
+589	hand blower, blow dryer, blow drier, hair dryer, hair drier	hand blower	train
+590	hand-held computer, hand-held microcomputer	hand-held computer	train
+591	handkerchief, hankie, hanky, hankey	handkerchief	train
+592	hard disc, hard disk, fixed disk	hard disc	train
+593	harmonica, mouth organ, harp, mouth harp	harmonica	dev
+594	harp	harp	train
+595	harvester, reaper	harvester	train
+598	home theater, home theatre	home theater	train
+599	honeycomb	honeycomb	train
+601	hoopskirt, crinoline	hoopskirt	train
+602	horizontal bar, high bar	horizontal bar	train
+603	horse cart, horse-cart	horse cart	train
+604	hourglass	hourglass	dev
+605	iPod	iPod	train
+606	iron, smoothing iron	iron	train
+607	jack-o'-lantern	jack-o'-lantern	train
+610	jersey, T-shirt, tee shirt	jersey	train
+611	jigsaw puzzle	jigsaw puzzle	train
+612	jinrikisha, ricksha, rickshaw	jinrikisha	train
+613	joystick	joystick	train
+614	kimono	kimono	train
+615	knee pad	knee pad	train
+617	lab coat, laboratory coat	lab coat	train
+618	ladle	ladle	train
+619	lampshade, lamp shade	lampshade	train
+622	lens cap, lens cover	lens cap	train
+623	letter opener, paper knife, paperknife	letter opener	train
+629	lipstick, lip rouge	lipstick	train
+630	Loafer	Loafer	train
+631	lotion	lotion	train
+633	loupe, jeweler's loupe	loupe	train
+634	lumbermill, sawmill	lumbermill	train
+635	magnetic compass	magnetic compass	train
+636	mailbag, postbag	mailbag	train
+638	maillot	maillot	dev
+639	maillot, tank suit	maillot	train
+640	manhole cover	manhole cover	dev
+641	maraca	maraca	train
+642	marimba, xylophone	marimba	train
+644	matchstick	matchstick	train
+645	maypole	maypole	train
+647	measuring cup	measuring cup	train
+648	medicine chest, medicine cabinet	medicine chest	train
+649	megalith, megalithic structure	megalith	train
+652	military uniform	military uniform	train
+653	milk can	milk can	train
+654	minibus	minibus	train
+655	miniskirt, mini	miniskirt	train
+656	minivan	minivan	train
+657	missile	missile	train
+658	mitten	mitten	train
+659	mixing bowl	mixing bowl	dev
+660	mobile home, manufactured home	mobile home	train
+661	Model T	Model T	train
+662	modem	modem	train
+664	monitor	monitor	train
+665	moped	moped	train
+666	mortar	mortar	train
+667	mortarboard	mortarboard	train
+669	mosquito net	mosquito net	train
+670	motor scooter, scooter	motor scooter	train
+671	mountain bike, all-terrain bike, off-roader	mountain bike	train
+672	mountain tent	mountain tent	train
+673	mouse, computer mouse	mouse	train
+674	mousetrap	mousetrap	train
+675	moving van	moving van	train
+678	neck brace	neck brace	train
+680	nipple	nipple	train
+681	notebook, notebook computer	notebook	train
+682	obelisk	obelisk	train
+683	oboe, hautboy, hautbois	oboe	train
+684	ocarina, sweet potato	ocarina	train
+685	odometer, hodometer, mileometer, milometer	odometer	train
+686	oil filter	oil filter	dev
+687	organ, pipe organ	organ	train
+688	oscilloscope, scope, cathode-ray oscilloscope, CRO	oscilloscope	train
+689	overskirt	overskirt	train
+690	oxcart	oxcart	train
+691	oxygen mask	oxygen mask	train
+692	packet	packet	train
+693	paddle, boat paddle	paddle	train
+694	paddlewheel, paddle wheel	paddlewheel	train
+695	padlock	padlock	train
+696	paintbrush	paintbrush	train
+697	pajama, pyjama, pj's, jammies	pajama	dev
+699	panpipe, pandean pipe, syrinx	panpipe	train
+700	paper towel	paper towel	train
+702	parallel bars, bars	parallel bars	train
+703	park bench	park bench	train
+704	parking meter	parking meter	train
+705	passenger car, coach, carriage	passenger car	train
+707	pay-phone, pay-station	pay-phone	train
+708	pedestal, plinth, footstall	pedestal	train
+710	pencil sharpener	pencil sharpener	train
+711	perfume, essence	perfume	train
+712	Petri dish	Petri dish	train
+713	photocopier	photocopier	train
+714	pick, plectrum, plectron	pick	train
+715	pickelhaube	pickelhaube	train
+716	picket fence, paling	picket fence	train
+718	pier	pier	train
+719	piggy bank, penny bank	piggy bank	train
+720	pill bottle	pill bottle	train
+721	pillow	pillow	train
+722	ping-pong ball	ping-pong ball	train
+723	pinwheel	pinwheel	train
+724	pirate, pirate ship	pirate	train
+726	plane, carpenter's plane, woodworking plane	plane	train
+727	planetarium	planetarium	train
+728	plastic bag	plastic bag	dev
+729	plate rack	plate rack	train
+731	plunger, plumber's helper	plunger	train
+732	Polaroid camera, Polaroid Land camera	Polaroid camera	train
+734	police van, police wagon, paddy wagon, patrol wagon, wagon, black Maria	police van	train
+735	poncho	poncho	train
+736	pool table, billiard table, snooker table	pool table	train
+737	pop bottle, soda bottle	pop bottle	train
+738	pot, flowerpot	pot	train
+739	potter's wheel	potter's wheel	train
+740	power drill	power drill	train
+741	prayer rug, prayer mat	prayer rug	train
+745	projector	projector	train
+746	puck, hockey puck	puck	train
+747	punching bag, punch bag, punching ball, punchball	punching bag	train
+748	purse	purse	train
+750	quilt, comforter, comfort, puff	quilt	train
+751	racer, race car, racing car	racer	train
+752	racket, racquet	racket	train
+753	radiator	radiator	train
+754	radio, wireless	radio	dev
+755	radio telescope, radio reflector	radio telescope	train
+756	rain barrel	rain barrel	train
+757	recreational vehicle, RV, R.V.	recreational vehicle	train
+759	reflex camera	reflex camera	train
+760	refrigerator, icebox	refrigerator	train
+761	remote control, remote	remote control	train
+765	rocking chair, rocker	rocking chair	train
+766	rotisserie	rotisserie	train
+767	rubber eraser, rubber, pencil eraser	rubber eraser	train
+768	rugby ball	rugby ball	train
+769	rule, ruler	rule	dev
+770	running shoe	running shoe	train
+771	safe	safe	train
+772	safety pin	safety pin	train
+773	saltshaker, salt shaker	saltshaker	train
+774	sandal	sandal	train
+775	sarong	sarong	train
+777	scabbard	scabbard	train
+779	school bus	school bus	dev
+781	scoreboard	scoreboard	train
+783	screw	screw	train
+784	screwdriver	screwdriver	train
+785	seat belt, seatbelt	seat belt	train
+787	shield, buckler	shield	train
+788	shoe shop, shoe-shop, shoe store	shoe shop	train
+789	shoji	shoji	train
+790	shopping basket	shopping basket	train
+791	shopping cart	shopping cart	train
+793	shower cap	shower cap	train
+794	shower curtain	shower curtain	train
+795	ski	ski	train
+796	ski mask	ski mask	train
+797	sleeping bag	sleeping bag	train
+798	slide rule, slipstick	slide rule	train
+799	sliding door	sliding door	train
+800	slot, one-armed bandit	slot	train
+801	snorkel	snorkel	train
+802	snowmobile	snowmobile	train
+803	snowplow, snowplough	snowplow	train
+804	soap dispenser	soap dispenser	train
+805	soccer ball	soccer ball	dev
+807	solar dish, solar collector, solar furnace	solar dish	train
+808	sombrero	sombrero	train
+809	soup bowl	soup bowl	train
+810	space bar	space bar	dev
+811	space heater	space heater	train
+812	space shuttle	space shuttle	train
+813	spatula	spatula	train
+814	speedboat	speedboat	train
+815	spider web, spider's web	spider web	train
+817	sports car, sport car	sports car	train
+818	spotlight, spot	spotlight	train
+820	steam locomotive	steam locomotive	train
+821	steel arch bridge	steel arch bridge	train
+822	steel drum	steel drum	train
+823	stethoscope	stethoscope	dev
+824	stole	stole	train
+825	stone wall	stone wall	train
+826	stopwatch, stop watch	stopwatch	train
+827	stove	stove	train
+828	strainer	strainer	train
+829	streetcar, tram, tramcar, trolley, trolley car	streetcar	train
+831	studio couch, day bed	studio couch	train
+832	stupa, tope	stupa	train
+835	sundial	sundial	train
+836	sunglass	sunglass	train
+837	sunglasses, dark glasses, shades	sunglasses	train
+838	sunscreen, sunblock, sun blocker	sunscreen	train
+839	suspension bridge	suspension bridge	train
+840	swab, swob, mop	swab	train
+844	switch, electric switch, electrical switch	switch	train
+846	table lamp	table lamp	train
+848	tape player	tape player	dev
+849	teapot	teapot	train
+852	tennis ball	tennis ball	train
+853	thatch, thatched roof	thatch	train
+854	theater curtain, theatre curtain	theater curtain	train
+855	thimble	thimble	train
+858	tile roof	tile roof	train
+860	tobacco shop, tobacconist shop, tobacconist	tobacco shop	train
+861	toilet seat	toilet seat	train
+863	totem pole	totem pole	train
+864	tow truck, tow car, wrecker	tow truck	train
+865	toyshop	toyshop	train
+868	tray	tray	train
+869	trench coat	trench coat	train
+870	tricycle, trike, velocipede	tricycle	train
+871	trimaran	trimaran	train
+873	triumphal arch	triumphal arch	train
+874	trolleybus, trolley coach, trackless trolley	trolleybus	train
+875	trombone	trombone	train
+877	turnstile	turnstile	train
+878	typewriter keyboard	typewriter keyboard	train
+880	unicycle, monocycle	unicycle	train
+884	vault	vault	train
+887	vestment	vestment	dev
+888	viaduct	viaduct	train
+890	volleyball	volleyball	train
+891	waffle iron	waffle iron	train
+892	wall clock	wall clock	train
+895	warplane, military plane	warplane	train
+896	washbasin, handbasin, washbowl, lavabo, wash-hand basin	washbasin	train
+898	water bottle	water bottle	train
+899	water jug	water jug	train
+900	water tower	water tower	train
+901	whiskey jug	whiskey jug	train
+902	whistle	whistle	train
+904	window screen	window screen	train
+905	window shade	window shade	train
+906	Windsor tie	Windsor tie	train
+907	wine bottle	wine bottle	train
+908	wing	wing	train
+909	wok	wok	train
+910	wooden spoon	wooden spoon	train
+912	worm fence, snake fence, snake-rail fence, Virginia fence	worm fence	train
+914	yawl	yawl	train
+915	yurt	yurt	dev
+916	web site, website, internet site, site	web site	train
+917	comic book	comic book	train
+918	crossword puzzle, crossword	crossword puzzle	train
+919	street sign	street sign	train
+921	book jacket, dust cover, dust jacket, dust wrapper	book jacket	train
+922	menu	menu	train
+923	plate	plate	train
+924	guacamole	guacamole	train
+925	consomme	consomme	train
+926	hot pot, hotpot	hot pot	train
+927	trifle	trifle	train
+928	ice cream, icecream	ice cream	train
+929	ice lolly, lolly, lollipop, popsicle	ice lolly	train
+930	French loaf	French loaf	train
+932	pretzel	pretzel	train
+933	cheeseburger	cheeseburger	train
+934	hotdog, hot dog, red hot	hotdog	train
+935	mashed potato	mashed potato	train
+936	head cabbage	head cabbage	dev
+938	cauliflower	cauliflower	train
+939	zucchini, courgette	zucchini	train
+940	spaghetti squash	spaghetti squash	train
+942	butternut squash	butternut squash	train
+944	artichoke, globe artichoke	artichoke	train
+946	cardoon	cardoon	train
+948	Granny Smith	Granny Smith	train
+955	jackfruit, jak, jack	jackfruit	train
+956	custard apple	custard apple	train
+957	pomegranate	pomegranate	train
+959	carbonara	carbonara	train
+960	chocolate sauce, chocolate syrup	chocolate sauce	train
+962	meat loaf, meatloaf	meat loaf	train
+964	potpie	potpie	train
+966	red wine	red wine	train
+969	eggnog	eggnog	train
+970	alp	alp	train
+973	coral reef	coral reef	train
+974	geyser	geyser	train
+976	promontory, headland, head, foreland	promontory	train
+977	sandbar, sand bar	sandbar	train
+981	ballplayer, baseball player	ballplayer	train
+982	groom, bridegroom	groom	train
+983	scuba diver	scuba diver	train
+984	rapeseed	rapeseed	train
+986	yellow lady's slipper, yellow lady-slipper, Cypripedium calceolus, Cypripedium parviflorum	yellow lady's slipper	train
+989	hip, rose hip, rosehip	hip	train
+990	buckeye, horse chestnut, conker	buckeye	train
+991	coral fungus	coral fungus	train
+992	agaric	agaric	train
+993	gyromitra	gyromitra	train
+994	stinkhorn, carrion fungus	stinkhorn	train
+995	earthstar	earthstar	train
+996	hen-of-the-woods, hen of the woods, Polyporus frondosus, Grifola frondosa	hen-of-the-woods	train
+997	bolete	bolete	train
+998	ear, spike, capitulum	ear	train
+999	toilet tissue, toilet paper, bathroom tissue	toilet tissue	dev

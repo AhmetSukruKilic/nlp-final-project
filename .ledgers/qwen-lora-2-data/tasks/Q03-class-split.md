@@ -1,5 +1,5 @@
 # Q03 — Leakage-proof class split
-REPO: this · Depends: — · Status: in_progress
+REPO: this · Depends: — · Status: done
 Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
@@ -54,8 +54,8 @@ as dev classes for the learning-rate sweep, following ADR-QL05. Q05 adds the per
       (3) "tiger shark" survives when no test word matches; (4) short words ("of") never cause a drop;
       (5) `split` is deterministic and returns exactly `n_dev` dev rows; (6) negative case — removing the
       overlap rule lets "tiger shark" through (proves the rule is what drops it).
-- [ ] Run the builder; print pool size, dropped-by-overlap count with 10 examples, train and dev counts.
-- [ ] Run it twice and compare with `cmp`.
+- [x] Run the builder; print pool size, dropped-by-overlap count with 10 examples, train and dev counts.
+- [x] Run it twice and compare with `cmp`.
 - [x] Hygiene: check `git status --porcelain`: no `.env`, `cache/`, weights, adapters or `*.npz` staged (the `verify-data-hygiene` skill was removed on 2026-11-25, PR #6).
 
 ## Definition of done
@@ -100,3 +100,11 @@ Expected: tests pass, `cmp` silent, `split ok: ~750 train, 50 dev`.
   to expect: pool 800, dropped by overlap 44 (for example "bald eagle, American eagle" on "american",
   "sea snake" on "sea", "box turtle" on "box"), length rule changes 0 classes, train 706, dev 50. The real
   run decides the final numbers.
+
+2026-11-26 (HPClaude on DTU HPC, real parquet):
+- **Done.** Verification run verbatim: 88 tests passed, `cmp` silent, `split ok: 706 train, 50 dev`.
+- Counts: 1000 ImageNet classes, 200 paper classes removed, 102 test words, pool 800, dropped by overlap
+  44 (examples as in the dry run: "bald eagle" on "american", "sea snake" on "sea", "box turtle" on "box",
+  "tailed frog" on "bell"), length rule changes 0 classes, train 706, dev 50. Same as the tfjs dry run.
+- Fix: the parquet's label list has 1001 entries; the last one is a placeholder `"none"` at index 1000.
+  `imagenet_names()` now drops exactly that trailing placeholder and still raises on anything else.

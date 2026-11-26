@@ -31,6 +31,8 @@ def imagenet_names() -> list[str]:
                            local_dir=DOWNLOAD_DIR / "imagenet_val")
     meta = json.loads(pq.ParquetFile(path).schema_arrow.metadata[b"huggingface"])
     names = meta["info"]["features"]["label"]["names"]
+    if len(names) == 1001 and names[-1] == "none":  # this parquet adds a placeholder label at index 1000
+        names = names[:1000]
     if len(names) != 1000:
         raise ValueError(f"expected 1000 ImageNet classes, got {len(names)}")
     return names

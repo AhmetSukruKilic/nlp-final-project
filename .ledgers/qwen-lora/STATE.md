@@ -57,7 +57,7 @@ gate. 4-eval's Q11 can start any time; Q10 after Q02 and Q07; the rest after Q09
 | Q01 | SPEC Part F and the out-of-scope change | 1-gate | done | — |
 | Q02 | Part V and V+3 on seven languages, base baselines | 1-gate | in_progress (HPC setup done; GPU job queued 2026-11-25, see 1-gate STATE "Q02 run status") | — |
 | Q15 | Stage diagnostic on the base model (cosine gate) | 1-gate | todo | Q02, C11 (crosslang-cosine) |
-| Q03 | Leakage-proof class split | 2-data | in_progress (code done; run on Mac pending) | — |
+| Q03 | Leakage-proof class split | 2-data | done | — |
 | Q04 | Port the SatIR LLM client | 2-data | blocked (live smoke only, Uffe's key) | — |
 | Q05 | Training names in es, ru, ar | 2-data | todo | Q03, Q04 |
 | Q06 | Dataset builder | 2-data | todo | Q03, Q05 |
