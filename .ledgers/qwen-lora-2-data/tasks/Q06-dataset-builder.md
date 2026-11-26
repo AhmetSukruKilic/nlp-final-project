@@ -1,5 +1,5 @@
 # Q06 — Dataset builder
-REPO: this · Depends: Q03, Q05 · Status: todo
+REPO: this · Depends: Q03, Q05 · Status: in_progress
 Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
@@ -92,3 +92,20 @@ git check-ignore -q data/finetune/examples_train.jsonl && echo "jsonl ignored"
 Expected: tests pass, stats printed, `train ... examples ok`, `dev ... examples ok`, `jsonl ignored`.
 
 ## Notes
+2026-11-26 (HPClaude on DTU HPC):
+- Code done: `src/ft_dataset.py` (`build_examples`, `PhotoStore`, `load_image`, `prompt`, `encode`, `collate`),
+  `scripts/build_ft_dataset.py` (`--names`/`--out` for smoke builds only, `--preview N`),
+  `tests/test_ft_dataset.py` (8 tests; the 3 processor tests run when the Qwen processor is cached:
+  prompt prefix = Part V template, 64 image tokens, labels decode to exactly `answer + <|im_end|>`, padding
+  labelled -100). The word question is a constant checked against `run_behaviour.ASK` by a test (importing
+  the script at module level would pull in the model code).
+- Arabic fonts added to `scripts/setup.sh` (Noto Naskh Arabic = serif, Noto Sans Arabic Bold = bold, Aref
+  Ruqaa = hand) and downloaded; Pillow has raqm, so Arabic joins right to left.
+- Photos per class and language: `np.random.default_rng([SEED, imagenet_index, lang_position])`, so a class's
+  draw does not depend on the other classes.
+- Smoke build from MUSE-only names (scratch, not committed): 6,464 train / 448 dev examples, 207 / 14 classes;
+  the word-image sheet is legible in Latin, Cyrillic and Arabic, all 4 styles.
+- **Seen on that sheet: MUSE picks the wrong sense for one-word names** ("safe" → безопасно (adverb) instead
+  of сейф; "ski" → تزلج (skiing); "file" → ملف (computer file)), because MUSE gets the bare word without the
+  ImageNet synonyms. Question to Uffe before Q05's real run: LLM for every name (MUSE only as a cross-check)?
+- Real build waits for Q05's `names.tsv`.

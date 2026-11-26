@@ -25,6 +25,10 @@ fetch https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts
 fetch https://raw.githubusercontent.com/notofonts/noto-cjk/main/Sans/SubsetOTF/SC/NotoSansSC-Bold.otf data/fonts/NotoSansSC-Bold.otf
 fetch "https://raw.githubusercontent.com/google/fonts/main/ofl/caveat/Caveat%5Bwght%5D.ttf" data/fonts/Caveat.ttf
 fetch https://raw.githubusercontent.com/google/fonts/main/ofl/mashanzheng/MaShanZheng-Regular.ttf data/fonts/MaShanZheng-Regular.ttf
+# Arabic in the four V+4 styles for the fine-tune word images (Q06): serif, bold, handwriting-like.
+fetch https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoNaskhArabic/hinted/ttf/NotoNaskhArabic-Regular.ttf data/fonts/NotoNaskhArabic-Regular.ttf
+fetch https://raw.githubusercontent.com/notofonts/notofonts.github.io/main/fonts/NotoSansArabic/hinted/ttf/NotoSansArabic-Bold.ttf data/fonts/NotoSansArabic-Bold.ttf
+fetch https://raw.githubusercontent.com/google/fonts/main/ofl/arefruqaa/ArefRuqaa-Regular.ttf data/fonts/ArefRuqaa-Regular.ttf
 
 .venv/bin/python -m scripts.fetch_photos
 .venv/bin/python -m pytest -q tests

@@ -40,3 +40,6 @@ hpc/logs/*
 # LLM gateway key and response cache (Q04, ADR-QL12): never committed
 .env
 cache/
+
+# fine-tune examples point at parquet rows; rebuilt by scripts.build_ft_dataset (Q06)
+data/finetune/*.jsonl
