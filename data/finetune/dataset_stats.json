@@ -1,0 +1,30 @@
+{
+ "seed": 0,
+ "names_file": "data/finetune/names.tsv",
+ "train": {
+  "examples": 33824,
+  "classes": 706,
+  "by_lang_kind": {
+   "ar/photo": 5624,
+   "ar/word": 5624,
+   "es/photo": 5640,
+   "es/word": 5640,
+   "ru/photo": 5648,
+   "ru/word": 5648
+  },
+  "sha256": "c032a9e456f1d4bdb717216c111de986f95f945fe6189e141dc2207ff646d099"
+ },
+ "dev": {
+  "examples": 2400,
+  "classes": 50,
+  "by_lang_kind": {
+   "ar/photo": 400,
+   "ar/word": 400,
+   "es/photo": 400,
+   "es/word": 400,
+   "ru/photo": 400,
+   "ru/word": 400
+  },
+  "sha256": "7c9f91bf419dd8019e4db0f6f09046fe0fa1ab7b7892ea9e6e5f64d961c6a0f3"
+ }
+}

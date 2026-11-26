@@ -1,5 +1,5 @@
 # Q06 — Dataset builder
-REPO: this · Depends: Q03, Q05 · Status: in_progress
+REPO: this · Depends: Q03, Q05 · Status: done
 Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
@@ -57,16 +57,16 @@ them, don't edit), the test photos in `data/photos/`.
 - `data/finetune/dataset_stats.json` — create
 
 ## Steps
-- [ ] Add the three Arabic font downloads to `scripts/setup.sh`; run only those `fetch` lines; check each
+- [x] Add the three Arabic font downloads to `scripts/setup.sh`; run only those `fetch` lines; check each
       renders every Arabic name in `names.tsv` (no tofu: compare glyph count with `font.getmask` width > 0).
-- [ ] Write `src/ft_dataset.py` and `scripts/build_ft_dataset.py`.
-- [ ] Tests (tiny, no model download: use the Qwen processor only if cached, else skip with a reason):
+- [x] Write `src/ft_dataset.py` and `scripts/build_ft_dataset.py`.
+- [x] Tests (tiny, no model download: use the Qwen processor only if cached, else skip with a reason):
       (1) labels are -100 on every prompt and image token and equal the answer ids on the answer;
       (2) prompt prefix equals the chat template output; (3) no test-concept index in any example;
       (4) no fr/ja/zh/en example; (5) build is deterministic; (6) negative case — a dev class never in train.
-- [ ] Build; print counts per split, language and direction; write `dataset_stats.json`.
-- [ ] `--preview 24`; open the word-image sheet with Read (Latin, Cyrillic, Arabic, all four styles legible).
-- [ ] Hygiene: check `git status --porcelain`: no `.env`, `cache/`, weights, adapters or `*.npz` staged (the `verify-data-hygiene` skill was removed on 2026-11-25, PR #6).
+- [x] Build; print counts per split, language and direction; write `dataset_stats.json`.
+- [x] `--preview 24`; open the word-image sheet with Read (Latin, Cyrillic, Arabic, all four styles legible).
+- [x] Hygiene: check `git status --porcelain`: no `.env`, `cache/`, weights, adapters or `*.npz` staged (the `verify-data-hygiene` skill was removed on 2026-11-25, PR #6).
 
 ## Definition of done
 - About 750 x 48 train and 50 x 48 dev examples (exact counts in `dataset_stats.json`).
@@ -109,3 +109,15 @@ Expected: tests pass, stats printed, `train ... examples ok`, `dev ... examples 
   of сейф; "ski" → تزلج (skiing); "file" → ملف (computer file)), because MUSE gets the bare word without the
   ImageNet synonyms. Question to Uffe before Q05's real run: LLM for every name (MUSE only as a cross-check)?
 - Real build waits for Q05's `names.tsv`.
+2026-11-26 (Ahmet's Mac, real build from Q05's LLM `names.tsv`, commit 9468840):
+- Fonts: the three Arabic downloads were missing on this Mac; fetched with setup.sh's own `fetch` lines.
+- Build: train 33,824 examples / 706 classes (ar 5,624 + 5,624, es 5,640 + 5,640, ru 5,648 + 5,648, photo + word);
+  dev 2,400 / 50 classes (400 per language and kind). Fewer than 706 × 48 because leak-dropped and empty cells
+  give no example. sha256 train c032a9e4…, dev 7c9f91bf… (`dataset_stats.json`).
+- Word styles balanced: sans/serif/bold/hand × lang/fixed size, 2,114 each.
+- `--preview 24` sheet (`results/ahmetsukrukilic/core/ft_examples_words.png`) shows sans only (first 24); a
+  separate check rendered each style for es/ru/ar: all legible, Arabic joined right to left. Seen: in the hand
+  style long ru/ar words touch the right edge (Arabic ه slightly clipped in "هاتف محمول"). Not changed.
+- Verification passed: 124 tests; stats printed; "train 33824 examples ok", "dev 2400 examples ok",
+  "jsonl ignored". The jsonl files are gitignored: the HPC rebuilds them with `python -m scripts.build_ft_dataset`
+  from the committed `names.tsv` (same seed, same sha256 expected).
