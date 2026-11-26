@@ -74,7 +74,70 @@ def crosslang() -> dict | None:
     cols = ["path", "step", "order", "group", "top1", "ci_low_mean", "ci_high_mean", "same", "chance_same"]
     rows = json.loads(df[cols].to_json(orient="records", double_precision=15))
     fig = "data:image/png;base64," + base64.b64encode((core / "crosslang_flow.png").read_bytes()).decode()
-    return {"source": str(core.relative_to(ROOT)), "rows": rows, "figure": fig}
+    return {"source": str(core.relative_to(ROOT)), "rows": rows, "figure": fig, "qwen": qwen_pictures(core)}
+
+
+SHEET_ROWS = 8  # concepts shown from each contact sheet (rows of 50); the full sheets are in results/
+SHEET_WIDTH = 900
+
+
+def sheet_crop(path, rows: int = SHEET_ROWS) -> str:
+    """Top `rows` concept rows of a 50-row contact sheet (generate.contact_sheet) as an inline JPEG."""
+    im = Image.open(path).convert("RGB")
+    head = 26  # header row with the column names
+    row_h = (im.height - head) / 50
+    im = im.crop((0, 0, im.width, round(head + rows * row_h)))
+    im = im.resize((SHEET_WIDTH, round(im.height * SHEET_WIDTH / im.width)), Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=80)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+
+
+def qwen_pictures(core) -> dict | None:
+    """C12 (pictures drawn from Qwen's layer-36 vector) beside C08 (drawn from DINOv3-H): per stage and pair
+    group the mean rank-1 share and the mean of the rows' intervals; label agreement against chance; labels
+    right per condition; crops of both contact sheets. None when C12's files are missing."""
+    from src.crosslang import CLEAN_PAIRS
+
+    names = ["crosslang_qwen_pictures.csv", "crosslang_qwen_label_agreement.csv", "crosslang_qwen_picture_labels.csv",
+             "crosslang_pictures.csv", "crosslang_label_agreement.csv", "crosslang_picture_labels.csv",
+             "crosslang_qwen_pictures.jpg", "crosslang_pictures_dinov3_h.jpg"]
+    if not all((core / n).exists() for n in names):
+        return None
+    latin = {("en", "es"), ("en", "fr"), ("es", "fr")}
+    clean = {tuple(sorted(p)) for p in CLEAN_PAIRS}
+    groups = {"clean": lambda a, b: tuple(sorted((a, b))) in clean,
+              "latin": lambda a, b: tuple(sorted((a, b))) in latin, "all": lambda a, b: True}
+
+    def means(df):
+        out = {}
+        for g, keep in groups.items():
+            d = df[[keep(a, b) for a, b in zip(df.lang_a, df.lang_b)]]
+            out[g] = {"top1": d.top1.mean(), "lo": d.ci_low.mean(), "hi": d.ci_high.mean()}
+        return out
+
+    def agree(df):
+        out = {}
+        for g, keep in groups.items():
+            d = df[[keep(a, b) for a, b in zip(df.lang_a, df.lang_b)]]
+            out[g] = {"same": d.same.mean(), "chance": d.chance_same.mean()}
+        return out
+
+    paths = {}
+    for key, csv, stages in (("qwen", "crosslang_qwen_pictures.csv", ("LM", "bridge", "picture")),
+                             ("dino", "crosslang_pictures.csv", ("dino", "bridge", "picture"))):
+        df = pd.read_csv(core / csv)
+        df = df[df.lang_b != "photo"]
+        paths[key] = [{"stage": s, **{"groups": means(df[df.stage == s])}} for s in stages]
+    labels = {k: pd.read_csv(core / f).groupby("cond").correct.mean().round(4).to_dict()
+              for k, f in (("qwen", "crosslang_qwen_picture_labels.csv"), ("dino", "crosslang_picture_labels.csv"))}
+    return {"paths": paths,
+            "agree": {"qwen": agree(pd.read_csv(core / "crosslang_qwen_label_agreement.csv")),
+                      "dino": agree(pd.read_csv(core / "crosslang_label_agreement.csv"))},
+            "labels": labels,
+            "sheets": {"qwen": sheet_crop(core / "crosslang_qwen_pictures.jpg"),
+                       "dino": sheet_crop(core / "crosslang_pictures_dinov3_h.jpg")},
+            "rows": SHEET_ROWS}
 
 
 def main() -> None:

@@ -43,6 +43,15 @@ button:focus-visible, canvas:focus-visible, tr:focus-visible { outline: 2px soli
 .crossfig { display: block; width: 100%; height: auto; border-radius: 6px; background: #fff; margin-bottom: 14px }
 .crossnote { color: var(--muted); font-size: 13px; margin-top: 10px; max-width: 72ch }
 
+.qflow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 14px; font-size: 13px }
+.qflow span, .qflow b { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; font-weight: 500 }
+.qflow b { border-color: var(--accent); background: var(--accent-soft) }
+.qflow i { color: var(--muted); font-style: normal }
+.qsplit { display: flex; flex-direction: column; gap: 6px; margin-left: 4px }
+.qsplit div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
+.qsheets { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 14px }
+.qsheets figure { margin: 0 } .qsheets img { width: 100%; height: auto; border-radius: 6px; display: block; background: #fff }
+.qsheets figcaption { font-size: 12.5px; color: var(--muted); margin-bottom: 6px }
 /* scoreboard */
 .score { overflow-x: auto }
 .score table { border-collapse: separate; border-spacing: 8px; width: 100%; min-width: 620px; margin: -8px }
@@ -218,6 +227,18 @@ table.mini { border-collapse: collapse; width: 100%; font-size: 13px }
     <img id="crossFig" class="crossfig" alt="Mean rank-1 share per step along the text path (Qwen2.5-VL-3B) and the picture path (DINOv3-H, bridge, Stable unCLIP), for all, clean and Latin pairs, with chance and the reference models">
     <div class="split"><table class="mini" id="crossTab"></table></div>
     <p class="crossnote">Brackets: the mean of the pairs' 95% intervals, which shows where one pair's interval lies on average; it is not an interval for the mean. One seed per drawn picture, one question prompt, translations unreviewed.</p>
+    <div id="qwenBox" hidden>
+      <div class="vsub"><h2>Drawing from Qwen's vector instead of DINOv3's</h2><p>The picture path above starts from DINOv3-H, whose vectors barely agree across scripts. Here the same picture generator is given Qwen's own vector: the layer-36 hidden state at the last token, the vector Qwen's output head turns into text. A ridge map fitted on 4,750 photos of the 950 ImageNet classes we never test carries it into the decoder's CLIP space; nothing else is trained. One vector, two decoders.</p></div>
+      <div class="qflow" aria-label="Pipeline: word image, vision tower, language-model layers, layer-36 vector, then either Qwen's output head to text or the bridge and unCLIP to a picture">
+        <span>word image</span><i>&rarr;</i><span>vision tower</span><i>&rarr;</i><span>LM layers 1&ndash;36</span><i>&rarr;</i><b>layer-36 vector (2048-d)</b>
+        <div class="qsplit"><div><i>&rarr;</i><span>Qwen's output head</span><i>&rarr;</i><span>reply (text)</span></div><div><i>&rarr;</i><span>bridge (ridge)</span><i>&rarr;</i><span>Stable unCLIP</span><i>&rarr;</i><span>picture</span></div></div>
+      </div>
+      <div class="split"><table class="mini" id="qwenTab"></table></div>
+      <div class="split"><table class="mini" id="qwenLab"></table></div>
+      <div class="qsheets"><figure><figcaption>Drawn from DINOv3-H (first <span class="qrows"></span> of 50 concepts)</figcaption><img id="sheetDino" alt="Pictures drawn from DINOv3-H vectors: columns photo, en, es, fr, ru, ar, ja, zh"></figure>
+        <figure><figcaption>Drawn from Qwen layer 36 (same concepts)</figcaption><img id="sheetQwen" alt="Pictures drawn from Qwen layer-36 vectors: columns photo, en, es, fr, ru, ar, ja, zh"></figure></div>
+      <p class="crossnote">Green frame: the classifier names the right concept among the 50. Mandarin words now draw the object (labelled right 0.36, against 0.02 from DINOv3); Japanese stays mostly texture. The bridge keeps Qwen's agreement but drawing loses most of it, while Qwen's own text output keeps it (same reply for 0.33 of clean-pair concepts, chance 0.007). Not separated here: unCLIP itself, the linear bridge, and the gap between word-image and photo vectors inside Qwen. One seed per picture.</p>
+    </div>
   </section>
 
   <section class="panel">
@@ -444,6 +465,33 @@ function drawVlm() {
 const CROSS_STEPS = { S0: "S0, patch embedding", S1: "S1, vision encoder", S2: "S2, merger", LM_best: "Language model, best layer", LM_L36: "Language model, layer 36", state_L36: "Layer 36, after the question", prob: "Next-token distribution", reply: "Same reply",
   dino: "DINOv3-H", bridge: "Bridge (what unCLIP is given)", picture: "Drawn picture, re-encoded", label: "Same ConvNeXt label", untrained_vitb_final: "Untrained ViT-B", clip_b16_final: "CLIP-B/16" };
 const CROSS_PATHS = { text: "Text path (Qwen2.5-VL-3B)", picture: "Picture path (DINOv3-H, unCLIP)", reference: "Reference" };
+function drawQwen(Q) {
+  if (!Q) return;
+  $("qwenBox").hidden = false; $("sheetDino").src = Q.sheets.dino; $("sheetQwen").src = Q.sheets.qwen;
+  document.querySelectorAll(".qrows").forEach(e => e.textContent = Q.rows);
+  const rnd = (v, d) => (Math.round(v * 10 ** d + 1e-9) / 10 ** d).toFixed(d), groups = ["clean", "latin", "all"];
+  const gname = { clean: "Clean pairs", latin: "Latin pairs", all: "All 21 pairs" };
+  const sname = { dino: "DINOv3-H vector", LM: "Qwen layer-36 vector", bridge: "after the bridge", picture: "drawn picture, re-encoded" };
+  const t = $("qwenTab"), h = el("tr"); ["Source", "Step"].concat(groups.map(g => gname[g])).forEach(x => h.append(el("th", "", x)));
+  const th = el("thead"); th.append(h); const tb = el("tbody");
+  for (const [k, label] of [["dino", "DINOv3-H (C08)"], ["qwen", "Qwen (C12)"]]) {
+    for (const r of Q.paths[k]) { const tr = el("tr"); tr.append(el("td", "", label), el("td", "", sname[r.stage] || r.stage));
+      for (const g of groups) { const x = r.groups[g]; tr.append(el("td", "num", rnd(x.top1, 2) + " [" + rnd(x.lo, 2) + "\u2013" + rnd(x.hi, 2) + "]")); }
+      tr.style.cursor = "default"; tb.append(tr); }
+    const tr = el("tr"); tr.append(el("td", "", label), el("td", "", "same classifier label"));
+    for (const g of groups) { const x = Q.agree[k][g]; tr.append(el("td", "num", rnd(x.same, 2) + " (chance " + rnd(x.chance, 3) + ")")); }
+    tr.style.cursor = "default"; tb.append(tr); }
+  t.append(th, tb);
+  const conds = ["photo", "en", "es", "fr", "ru", "ar", "ja", "zh"], L = $("qwenLab"), h2 = el("tr");
+  h2.append(el("th", "", "Classifier names the right concept"));
+  for (const c of conds) h2.append(el("th", "", c === "photo" ? "photo" : D.langs[c].name));
+  const th2 = el("thead"); th2.append(h2); const tb2 = el("tbody");
+  for (const [k, label] of [["dino", "drawn from DINOv3-H"], ["qwen", "drawn from Qwen"]]) {
+    const tr = el("tr"); tr.append(el("td", "", label)); for (const c of conds) tr.append(el("td", "num", rnd(Q.labels[k][c], 2)));
+    tr.style.cursor = "default"; tb2.append(tr); }
+  L.append(th2, tb2);
+}
+
 function drawCross() {
   const X = D.crosslang; if (!X) return;
   $("crossPanel").hidden = false; $("crossSrc").textContent = X.source + "/crosslang_flow.csv"; $("crossFig").src = X.figure;
@@ -459,6 +507,7 @@ function drawCross() {
         tr.append(el("td", "num", !r ? "" : r.top1 != null ? f2(r.top1) + " [" + f2(r.ci_low_mean) + "\u2013" + f2(r.ci_high_mean) + "]" : f2(r.same) + " (chance " + rnd(r.chance_same, 3) + ")")); }
       tr.style.cursor = "default"; tb.append(tr); } }
   t.append(th, tb);
+  drawQwen(X.qwen);
 }
 
 function render() { drawScore(); drawGrid(); drawInspector(); drawTable(); }

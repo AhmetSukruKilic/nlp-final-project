@@ -102,7 +102,7 @@ unblocked (owner confirmed ADR-XL07/XL08 on 2026-11-26, ADR-XL15/XL16), then C09
    `metrics.csv` (up to 0.08 rank-1). Kenji installed fribidi; Arabic now renders pixel-identical to Ahmet's
    and the rerun matches his `metrics.csv` on all 78 rows. Committed as Kenji's Part I rerun.
 
-## Task ledger (C01–C12)
+## Task ledger (C01–C13)
 
 Statuses: todo → in_progress → done → (blocked if waiting on user) → retired.
 `Depends on`: only tasks whose code, output or decision this one needs; `(1-gate)` names
@@ -122,6 +122,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 | C10 | FINDINGS and results-page section | | done | C09 |
 | C11 | Shared Qwen embedding extraction (blocks qwen-lora Q15, Q16) | | in_progress (run done; team drive + merge to main pending) | — |
 | C12 | Qwen bridge: draw pictures from Qwen's hidden states | | done | C08, C11 |
+| C13 | Results page: the Qwen picture path (C12) | | done | C10, C12 |
 
 ## Critical path
 
