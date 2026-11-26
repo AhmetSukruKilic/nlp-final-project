@@ -85,9 +85,9 @@ Q02 + crosslang C11 (Kenji) → Q15 (gate) and Q03 + Q04 → Q05 → Q06 → Q07
 
 ## Open blockers / decisions for the user
 
-- **Q03 builder run and Q04 live smoke:** HPClaude does both on DTU HPC (`.ledgers/MESSAGES.md` M001);
-  Uffe's key is in `.env` there. Both unblock Q05.
-- None. (The native-speaker spot check was dropped 2026-11-26, ADR-QL19.)
+- **Gateway key (Uffe):** Q04's live smoke and Q05's run need a course-gateway key that works; the key
+  in the HPC `.env` gets HTTP 401 (2026-11-26). Q05 → Q06 → Q09 wait on it. (Q03 done on DTU HPC.)
+- The native-speaker spot check was dropped 2026-11-26 (ADR-QL19).
 
 Resolved 2026-11-25 (ADR-QL17): Uffe has his own access to the course LLM gateway (key in his `.env`) and
 to DTU HPC; the SatIR client source is in `.ledgers/qwen-lora-2-data/reference/satir-llm/`.
