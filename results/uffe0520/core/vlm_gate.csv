@@ -1,0 +1,4 @@
+lang,verdict,s1_top1,s2_top1,s3_best_top1,s3_best_layer,s4_english,en_s3_best_top1
+es,train-A,0.1000,0.1800,0.4800,36,0.4400,0.9000
+ru,train-B,0.0600,0.1000,0.5000,32,0.5400,0.9000
+ar,train-B,0.0000,0.0600,0.2000,36,0.2000,0.9000

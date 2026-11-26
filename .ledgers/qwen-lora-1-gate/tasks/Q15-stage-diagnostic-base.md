@@ -1,5 +1,5 @@
 # Q15 — Stage diagnostic on the base model
-REPO: this · Depends: Q02, C11 (crosslang-cosine) · Status: todo
+REPO: this · Depends: Q02, C11 (crosslang-cosine) · Status: done
 Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
@@ -70,18 +70,18 @@ adapters.
 - `results/<user>/core/vlm_stages.png` — create
 
 ## Steps
-- [ ] Get C11's npz (team drive + sha256 check, or regenerate); print its keys.
-- [ ] Write `src/vlm_stages.py` (scoring and gate only).
-- [ ] Tests (synthetic arrays, no model): (1) `stage_rows` on synthetic data where
+- [x] Get C11's npz (team drive + sha256 check, or regenerate); print its keys.
+- [x] Write `src/vlm_stages.py` (scoring and gate only).
+- [x] Tests (synthetic arrays, no model): (1) `stage_rows` on synthetic data where
       only stage S2 carries the concept gives top1 ≈ 1 at S2 and near chance at S0; (2) `cos_match -
       cos_other == gap` on random data; (3) `gate_verdict` returns each of the five verdicts on five
       hand-made row sets, one per row of ADR-QL14's table.
-- [ ] `--smoke`, then the full run (reads the npz; seconds, no Qwen job).
-- [ ] Add S3 rows (layers 0–36, from C11's npz) and S4 rows (from Q02's behaviour summary); write the CSV and the figure (x: S0, S1,
+- [x] `--smoke`, then the full run (reads the npz; seconds, no Qwen job).
+- [x] Add S3 rows (layers 0–36, from C11's npz) and S4 rows (from Q02's behaviour summary); write the CSV and the figure (x: S0, S1,
       S2, S3 at layers 0/12/24/36 plus best, S4; one line per language; two panels: meaning, agreement).
-- [ ] Open the figure with Read; run `verify-experiment`.
-- [ ] Write `vlm_gate.csv` with `gate_verdict`; open it and check each verdict against the figure.
-- [ ] In `## Notes`, write one line per language: the stage where its rank-1 first falls below English,
+- [x] Open the figure with Read; run `verify-experiment`.
+- [x] Write `vlm_gate.csv` with `gate_verdict`; open it and check each verdict against the figure.
+- [x] In `## Notes`, write one line per language: the stage where its rank-1 first falls below English,
       the cosine pattern there (right pairs low, or wrong pairs high), and the verdict. End with the runs
       the gate allows Q09 to launch. This is what `.ledgers/qwen-lora-3-training/` Q09 reads.
 
@@ -115,3 +115,31 @@ EOF
 Expected: tests pass; the run finishes; a 7 x 3 table of rank-1 shares for S0, S1, S2; the gate table.
 
 ## Notes
+
+2026-11-26 (HPClaude on DTU HPC, for Uffe):
+- **C11's npz regenerated on CUDA**, not taken from the team drive. Kenji's `scripts/run_qwen_states.py`
+  ran unchanged from a detached worktree of `origin/crosslang-cosine` (f2a541b), LSF job 30385343 on an
+  NVIDIA L40S, 167 s. sha256 `aefa3b3101fd0a0ca1a297db4c4a21df7cc106ec6c9c41149c3d6301007699de` (Kenji's MPS
+  file is `88f01951…`; bytes differ across devices). Reason: Q15's check needs S3 to equal `vlm_layers.csv`
+  to 1e-9, and Q02's `vlm_layers.csv` is the CUDA run (22 MPS/CUDA near-tie rows differ). C11's own
+  Verification against Q02's CUDA `vlm_layers.csv`: Part V reproduced for all 7 languages. Meta copied to
+  `results/uffe0520/core/qwen_states_meta.json`.
+- S4 is built from Q02's per-reply table `vlm_behaviour.csv` (`correct_en`, route pixels, ask english), with
+  a bootstrap interval; the summary CSV has no interval and no `correct_en` column.
+- `vlm_stages.csv` is written at full precision: at 4 decimals the "gap = cos_match − cos_other to 1e-6"
+  check fails on rounding alone.
+- Gate rule in code (`src/vlm_stages.gate_verdict`), ADR-QL14's table in order (drop first); a case the table
+  does not cover returns `rethink`. S3 = best `pixels_photo` last-token layer (ties → lowest layer).
+- Verification run verbatim: 105 tests passed; S0–S2 table and gate printed.
+
+Per language (pair `pixels_photo`, rank-1 [95% CI]; English: S1 0.12 [0.04, 0.22], S2 0.56 [0.42, 0.70],
+S3 L36 0.90 [0.82, 0.98], S4 1.00):
+- **es → train-A.** S1 0.10 [0.02, 0.20], S2 0.18 [0.08, 0.30] (above chance), S3 best L36 0.48
+  [0.34, 0.62], below English's 0.82 from S2 on. At S2 the right pairs are low (cos_match 0.05 vs English
+  0.14), wrong pairs at 0. The vision side carries some meaning; the LM does not finish the job.
+- **ru → train-B (borderline).** S1 0.06 [0.00, 0.14], S2 0.10 [0.02, 0.18]: the S2 interval touches chance
+  exactly, so "near chance" holds; one more hit at S2 would make it train-A. S3 best L32 0.50 [0.36, 0.64],
+  below English. Falls below English at S2 (right pairs low: cos_match 0.03).
+- **ar → train-B.** S1 0.00, S2 0.06 [0.00, 0.12], S3 best L36 0.20 [0.10, 0.32], S4 0.20. Below English from
+  S2 on; at S2 right pairs low (cos_match 0.015).
+- **Runs the gate allows Q09 to launch: both run A (LM LoRA, for es) and run B (vision LoRA, for ru, ar).**
