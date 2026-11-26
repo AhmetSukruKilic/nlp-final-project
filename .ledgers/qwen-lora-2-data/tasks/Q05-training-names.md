@@ -1,5 +1,5 @@
 # Q05 — Training names in es, ru, ar
-REPO: this · Depends: Q03, Q04 · Status: todo
+REPO: this · Depends: Q03, Q04 · Status: blocked
 Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
@@ -85,3 +85,14 @@ EOF
 Expected: tests pass, `cmp` silent (second run served from cache), three lines with counts.
 
 ## Notes
+2026-11-26 (HPClaude on DTU HPC):
+- Code and tests done: `src/ft_names.py`, `scripts/build_ft_names.py`, `tests/test_ft_names.py` (7 tests:
+  MUSE hit, multi-word to LLM, identity pairs skipped, MUSE file parsing, leak rule exact vs near match,
+  batches of 20 with all synonyms in the prompt, schema rejects a missing index or an empty name).
+- MUSE files present (en-es 112,580 lines, en-ru 53,186, en-ar 33,663), in `.downloads/muse/`.
+  One-word English names MUSE covers: es 172, ru 159, ar 101 of 756; the rest (584, 597, 655) go to the LLM.
+- Deviation, on purpose: MUSE's first target is skipped when it equals the English word. en-ar starts with
+  identity pairs ("the the"), which would put an English word in an Arabic cell.
+- **Blocked:** the key in the HPC `.env` (variable renamed from `LLM_API_KEY` to `NLP_LLM_API_KEY`, value
+  untouched, never printed) gets `HTTP 401 Invalid token` from the gateway on `GET /models`. Needs a key
+  that works; then run `--limit 20`, read the names, then the full run.
