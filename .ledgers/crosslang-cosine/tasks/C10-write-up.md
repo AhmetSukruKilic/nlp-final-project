@@ -1,5 +1,5 @@
 # C10 — FINDINGS and results-page section
-REPO: this · Depends: C09 · Status: todo
+REPO: this · Depends: C09 · Status: done
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -50,14 +50,14 @@ stays together, and where it comes apart, with the controls (untrained ViT-B, lo
 - `site/index.html` — regenerated
 
 ## Steps
-- [ ] Check the shared-file rule; pick the section number.
-- [ ] Write the FINDINGS section: question (owner's words), method in four lines pointing to SPEC X,
+- [x] Check the shared-file rule; pick the section number.
+- [x] Write the FINDINGS section: question (owner's words), method in four lines pointing to SPEC X,
       the flow table for the clean and Latin groups, reply and label agreement vs chance, controls, limits.
-- [ ] If `.ledgers/word-vectors/` W07 is done, one sentence comparing the 50-concept es/fr/ru → en rank-1
+- [x] If `.ledgers/word-vectors/` W07 is done, one sentence comparing the 50-concept es/fr/ru → en rank-1
       (C03, chance 1/50) with `translation.csv` B1 `p_at_1` on 3,000 words (chance 1/7,783), above-chance terms.
-- [ ] Add `crosslang()` to `build_site.py` and the panel to the template.
-- [ ] `.venv/bin/python -m scripts.build_site`; open `site/index.html` and read the new panel's text.
-- [ ] Run the `verify-findings` skill.
+- [x] Add `crosslang()` to `build_site.py` and the panel to the template.
+- [x] `.venv/bin/python -m scripts.build_site`; open `site/index.html` and read the new panel's text.
+- [x] Run the `verify-findings` skill.
 
 ## Definition of done
 - FINDINGS has the section; the site builds and contains the panel; every number traces to a CSV.
@@ -72,3 +72,26 @@ stays together, and where it comes apart, with the controls (untrained ViT-B, lo
 Expected: tests pass; the site path and size; a count of at least 1; the heading line; at most 1 removed line.
 
 ## Notes
+- 2026-11-26, Ahmet's Mac. Shared-file check: qwen-lora Q02 is `in_progress` (its run is on the DTU HPC; it
+  may only regenerate `site/index.html` and touch `build_site.py`/`template.html` "only if" 7 languages break
+  them); Q14, V08, W10, Z03, Z09 all `todo`. `FINDINGS.md`, `build_site.py`, `template.html` identical on
+  `origin/main` and this branch. Section number: 11 (sections 1–10 existed).
+- FINDINGS `### 11.`: question, method, flow table (clean, Latin; mean of row intervals in brackets, stated
+  as such), reply/label agreement vs chance, controls (untrained ViT-B, CLIP-B/16, look-alike split for en-fr
+  and ja-zh), limits; one line added to "What this does not show"; section 11 commands added to Reproduce.
+  `git diff` of FINDINGS: 0 removed lines.
+- W07 step skipped: `.ledgers/word-vectors/` W07 is `todo`, no `translation.csv`.
+- `build_site.crosslang()` reads `crosslang_flow.csv`/`.png` from `CORE_DIR`, else from the first other
+  `results/<user>/core/` that has them (the runs are under `results/k3ngi-b/`, while the rest of the page is
+  built from the default user's folder, which holds the Part V files); the page names the folder. A plain
+  rebuild with no flag keeps the panel. Site data diff against HEAD: only the `crosslang` key is new. The
+  rebuild also picks up Q02's already-committed template colours for fr/ar/ja (3 CSS lines).
+- Rounding: half-up on the CSV value in both FINDINGS and the page (JS first used `toFixed`, which printed
+  0.145 as 0.14; fixed, and the page gets unrounded values).
+- Checked in headless Chrome: panel shows, figure loads, table matches FINDINGS. `node --check` on the
+  page script passes.
+- verify-findings: PASS after three fixes (both directions given for two look-alike numbers; "about half"
+  made explicit as rank-1 0.52 vs replies 0.33; the "near the floor" claim given its intervals). All 46
+  numbers in the section traced to `crosslang_flow.csv`, `crosslang_reply_agreement.csv`,
+  `crosslang_label_agreement.csv`, `crosslang_*_lookalike.csv`, `crosslang_picture_labels.csv`.
+- Verification command passed (81 tests; `crossPanel` count 2; heading at FINDINGS:366; 0 removed lines).

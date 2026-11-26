@@ -1,0 +1,401 @@
+cond,word,picture,label50,decoded_as,correct,imagenet_top1
+photo,accordion,generated/dinov3_h/nn_decode/photo/accordion.png,0,accordion,True,cello
+photo,acorn,generated/dinov3_h/nn_decode/photo/acorn.png,16,fly,False,leafhopper
+photo,ant,generated/dinov3_h/nn_decode/photo/ant.png,2,ant,True,ground beetle
+photo,backpack,generated/dinov3_h/nn_decode/photo/backpack.png,3,backpack,True,backpack
+photo,badger,generated/dinov3_h/nn_decode/photo/badger.png,48,weasel,False,Arctic fox
+photo,bagel,generated/dinov3_h/nn_decode/photo/bagel.png,5,bagel,True,bagel
+photo,bathtub,generated/dinov3_h/nn_decode/photo/bathtub.png,6,bathtub,True,tub
+photo,bell,generated/dinov3_h/nn_decode/photo/bell.png,7,bell,True,torch
+photo,bikini,generated/dinov3_h/nn_decode/photo/bikini.png,8,bikini,True,bikini
+photo,bubble,generated/dinov3_h/nn_decode/photo/bubble.png,9,bubble,True,pinwheel
+photo,burrito,generated/dinov3_h/nn_decode/photo/burrito.png,5,bagel,False,hotdog
+photo,castle,generated/dinov3_h/nn_decode/photo/castle.png,11,castle,True,castle
+photo,coast,generated/dinov3_h/nn_decode/photo/coast.png,12,coast,True,seashore
+photo,crib,generated/dinov3_h/nn_decode/photo/crib.png,13,crib,True,crib
+photo,daisy,generated/dinov3_h/nn_decode/photo/daisy.png,14,daisy,True,daisy
+photo,dock,generated/dinov3_h/nn_decode/photo/dock.png,15,dock,True,dock
+photo,fly,generated/dinov3_h/nn_decode/photo/fly.png,16,fly,True,bee
+photo,hammer,generated/dinov3_h/nn_decode/photo/hammer.png,17,hammer,True,hammer
+photo,hamper,generated/dinov3_h/nn_decode/photo/hamper.png,18,hamper,True,slot
+photo,hare,generated/dinov3_h/nn_decode/photo/hare.png,34,pelican,False,zebra
+photo,hay,generated/dinov3_h/nn_decode/photo/hay.png,28,lighthouse,False,barn
+photo,jay,generated/dinov3_h/nn_decode/photo/jay.png,21,jay,True,jay
+photo,jean,generated/dinov3_h/nn_decode/photo/jean.png,22,jean,True,jean
+photo,knot,generated/dinov3_h/nn_decode/photo/knot.png,23,knot,True,knot
+photo,lakeside,generated/dinov3_h/nn_decode/photo/lakeside.png,24,lakeside,True,canoe
+photo,lemon,generated/dinov3_h/nn_decode/photo/lemon.png,25,lemon,True,orange
+photo,leopard,generated/dinov3_h/nn_decode/photo/leopard.png,26,leopard,True,leopard
+photo,library,generated/dinov3_h/nn_decode/photo/library.png,27,library,True,bookshop
+photo,lighthouse,generated/dinov3_h/nn_decode/photo/lighthouse.png,28,lighthouse,True,submarine
+photo,limo,generated/dinov3_h/nn_decode/photo/limo.png,29,limo,True,cab
+photo,liner,generated/dinov3_h/nn_decode/photo/liner.png,30,liner,True,liner
+photo,mosque,generated/dinov3_h/nn_decode/photo/mosque.png,28,lighthouse,False,water tower
+photo,necklace,generated/dinov3_h/nn_decode/photo/necklace.png,32,necklace,True,necklace
+photo,ostrich,generated/dinov3_h/nn_decode/photo/ostrich.png,34,pelican,False,pelican
+photo,pelican,generated/dinov3_h/nn_decode/photo/pelican.png,34,pelican,True,American egret
+photo,pig,generated/dinov3_h/nn_decode/photo/pig.png,35,pig,True,hog
+photo,pineapple,generated/dinov3_h/nn_decode/photo/pineapple.png,36,pineapple,True,pot
+photo,printer,generated/dinov3_h/nn_decode/photo/printer.png,37,printer,True,space heater
+photo,quail,generated/dinov3_h/nn_decode/photo/quail.png,39,robin,False,junco
+photo,robin,generated/dinov3_h/nn_decode/photo/robin.png,38,quail,False,brambling
+photo,scorpion,generated/dinov3_h/nn_decode/photo/scorpion.png,16,fly,False,long-horned beetle
+photo,shovel,generated/dinov3_h/nn_decode/photo/shovel.png,41,shovel,True,ski
+photo,sock,generated/dinov3_h/nn_decode/photo/sock.png,42,sock,True,sock
+photo,spindle,generated/dinov3_h/nn_decode/photo/spindle.png,43,spindle,True,spindle
+photo,syringe,generated/dinov3_h/nn_decode/photo/syringe.png,44,syringe,True,screwdriver
+photo,tripod,generated/dinov3_h/nn_decode/photo/tripod.png,45,tripod,True,tripod
+photo,volcano,generated/dinov3_h/nn_decode/photo/volcano.png,9,bubble,False,armadillo
+photo,washer,generated/dinov3_h/nn_decode/photo/washer.png,47,washer,True,washer
+photo,weasel,generated/dinov3_h/nn_decode/photo/weasel.png,48,weasel,True,weasel
+photo,wool,generated/dinov3_h/nn_decode/photo/wool.png,49,wool,True,mitten
+en,accordion,generated/dinov3_h/nn_decode/en/accordion.png,0,accordion,True,accordion
+en,acorn,generated/dinov3_h/nn_decode/en/acorn.png,39,robin,False,shield
+en,ant,generated/dinov3_h/nn_decode/en/ant.png,32,necklace,False,lorikeet
+en,backpack,generated/dinov3_h/nn_decode/en/backpack.png,3,backpack,True,sleeping bag
+en,badger,generated/dinov3_h/nn_decode/en/badger.png,17,hammer,False,fountain pen
+en,bagel,generated/dinov3_h/nn_decode/en/bagel.png,5,bagel,True,pizza
+en,bathtub,generated/dinov3_h/nn_decode/en/bathtub.png,6,bathtub,True,tub
+en,bell,generated/dinov3_h/nn_decode/en/bell.png,7,bell,True,ladle
+en,bikini,generated/dinov3_h/nn_decode/en/bikini.png,8,bikini,True,bikini
+en,bubble,generated/dinov3_h/nn_decode/en/bubble.png,42,sock,False,red wine
+en,burrito,generated/dinov3_h/nn_decode/en/burrito.png,5,bagel,False,cheeseburger
+en,castle,generated/dinov3_h/nn_decode/en/castle.png,18,hamper,False,throne
+en,coast,generated/dinov3_h/nn_decode/en/coast.png,16,fly,False,padlock
+en,crib,generated/dinov3_h/nn_decode/en/crib.png,3,backpack,False,oil filter
+en,daisy,generated/dinov3_h/nn_decode/en/daisy.png,45,tripod,False,window screen
+en,dock,generated/dinov3_h/nn_decode/en/dock.png,47,washer,False,refrigerator
+en,fly,generated/dinov3_h/nn_decode/en/fly.png,41,shovel,False,shoji
+en,hammer,generated/dinov3_h/nn_decode/en/hammer.png,17,hammer,True,hammer
+en,hamper,generated/dinov3_h/nn_decode/en/hamper.png,18,hamper,True,hamper
+en,hare,generated/dinov3_h/nn_decode/en/hare.png,37,printer,False,mountain tent
+en,hay,generated/dinov3_h/nn_decode/en/hay.png,42,sock,False,espresso
+en,jay,generated/dinov3_h/nn_decode/en/jay.png,42,sock,False,drake
+en,jean,generated/dinov3_h/nn_decode/en/jean.png,22,jean,True,jean
+en,knot,generated/dinov3_h/nn_decode/en/knot.png,3,backpack,False,throne
+en,lakeside,generated/dinov3_h/nn_decode/en/lakeside.png,24,lakeside,True,canoe
+en,lemon,generated/dinov3_h/nn_decode/en/lemon.png,25,lemon,True,bell pepper
+en,leopard,generated/dinov3_h/nn_decode/en/leopard.png,34,pelican,False,tiger
+en,library,generated/dinov3_h/nn_decode/en/library.png,27,library,True,bookcase
+en,lighthouse,generated/dinov3_h/nn_decode/en/lighthouse.png,28,lighthouse,True,church
+en,limo,generated/dinov3_h/nn_decode/en/limo.png,43,spindle,False,buckle
+en,liner,generated/dinov3_h/nn_decode/en/liner.png,7,bell,False,fountain pen
+en,mosque,generated/dinov3_h/nn_decode/en/mosque.png,48,weasel,False,strainer
+en,necklace,generated/dinov3_h/nn_decode/en/necklace.png,32,necklace,True,necklace
+en,ostrich,generated/dinov3_h/nn_decode/en/ostrich.png,34,pelican,False,gazelle
+en,pelican,generated/dinov3_h/nn_decode/en/pelican.png,0,accordion,False,yawl
+en,pig,generated/dinov3_h/nn_decode/en/pig.png,35,pig,True,hamster
+en,pineapple,generated/dinov3_h/nn_decode/en/pineapple.png,36,pineapple,True,orange
+en,printer,generated/dinov3_h/nn_decode/en/printer.png,37,printer,True,printer
+en,quail,generated/dinov3_h/nn_decode/en/quail.png,13,crib,False,shoji
+en,robin,generated/dinov3_h/nn_decode/en/robin.png,13,crib,False,paper towel
+en,scorpion,generated/dinov3_h/nn_decode/en/scorpion.png,40,scorpion,True,rock crab
+en,shovel,generated/dinov3_h/nn_decode/en/shovel.png,17,hammer,False,hammer
+en,sock,generated/dinov3_h/nn_decode/en/sock.png,42,sock,True,sock
+en,spindle,generated/dinov3_h/nn_decode/en/spindle.png,41,shovel,False,reel
+en,syringe,generated/dinov3_h/nn_decode/en/syringe.png,10,burrito,False,packet
+en,tripod,generated/dinov3_h/nn_decode/en/tripod.png,0,accordion,False,analog clock
+en,volcano,generated/dinov3_h/nn_decode/en/volcano.png,32,necklace,False,bobsled
+en,washer,generated/dinov3_h/nn_decode/en/washer.png,47,washer,True,soap dispenser
+en,weasel,generated/dinov3_h/nn_decode/en/weasel.png,44,syringe,False,rotisserie
+en,wool,generated/dinov3_h/nn_decode/en/wool.png,33,ostrich,False,llama
+es,accordion,generated/dinov3_h/nn_decode/es/accordion.png,0,accordion,True,accordion
+es,acorn,generated/dinov3_h/nn_decode/es/acorn.png,3,backpack,False,buckle
+es,ant,generated/dinov3_h/nn_decode/es/ant.png,40,scorpion,False,scorpion
+es,backpack,generated/dinov3_h/nn_decode/es/backpack.png,16,fly,False,bee
+es,badger,generated/dinov3_h/nn_decode/es/badger.png,13,crib,False,cardigan
+es,bagel,generated/dinov3_h/nn_decode/es/bagel.png,5,bagel,True,bakery
+es,bathtub,generated/dinov3_h/nn_decode/es/bathtub.png,6,bathtub,True,tub
+es,bell,generated/dinov3_h/nn_decode/es/bell.png,3,backpack,False,oil filter
+es,bikini,generated/dinov3_h/nn_decode/es/bikini.png,8,bikini,True,brassiere
+es,bubble,generated/dinov3_h/nn_decode/es/bubble.png,0,accordion,False,mobile home
+es,burrito,generated/dinov3_h/nn_decode/es/burrito.png,5,bagel,False,bagel
+es,castle,generated/dinov3_h/nn_decode/es/castle.png,47,washer,False,television
+es,coast,generated/dinov3_h/nn_decode/es/coast.png,28,lighthouse,False,birdhouse
+es,crib,generated/dinov3_h/nn_decode/es/crib.png,48,weasel,False,hen-of-the-woods
+es,daisy,generated/dinov3_h/nn_decode/es/daisy.png,9,bubble,False,strainer
+es,dock,generated/dinov3_h/nn_decode/es/dock.png,8,bikini,False,tub
+es,fly,generated/dinov3_h/nn_decode/es/fly.png,48,weasel,False,window screen
+es,hammer,generated/dinov3_h/nn_decode/es/hammer.png,17,hammer,True,paintbrush
+es,hamper,generated/dinov3_h/nn_decode/es/hamper.png,41,shovel,False,black stork
+es,hare,generated/dinov3_h/nn_decode/es/hare.png,0,accordion,False,mailbox
+es,hay,generated/dinov3_h/nn_decode/es/hay.png,0,accordion,False,maze
+es,jay,generated/dinov3_h/nn_decode/es/jay.png,29,limo,False,car mirror
+es,jean,generated/dinov3_h/nn_decode/es/jean.png,41,shovel,False,bow
+es,knot,generated/dinov3_h/nn_decode/es/knot.png,0,accordion,False,chest
+es,lakeside,generated/dinov3_h/nn_decode/es/lakeside.png,3,backpack,False,crash helmet
+es,lemon,generated/dinov3_h/nn_decode/es/lemon.png,25,lemon,True,lemon
+es,leopard,generated/dinov3_h/nn_decode/es/leopard.png,26,leopard,True,cougar
+es,library,generated/dinov3_h/nn_decode/es/library.png,27,library,True,bookshop
+es,lighthouse,generated/dinov3_h/nn_decode/es/lighthouse.png,7,bell,False,window shade
+es,limo,generated/dinov3_h/nn_decode/es/limo.png,9,bubble,False,mantis
+es,liner,generated/dinov3_h/nn_decode/es/liner.png,37,printer,False,notebook
+es,mosque,generated/dinov3_h/nn_decode/es/mosque.png,25,lemon,False,eggnog
+es,necklace,generated/dinov3_h/nn_decode/es/necklace.png,49,wool,False,Norfolk terrier
+es,ostrich,generated/dinov3_h/nn_decode/es/ostrich.png,21,jay,False,bulbul
+es,pelican,generated/dinov3_h/nn_decode/es/pelican.png,34,pelican,True,trimaran
+es,pig,generated/dinov3_h/nn_decode/es/pig.png,18,hamper,False,meat loaf
+es,pineapple,generated/dinov3_h/nn_decode/es/pineapple.png,36,pineapple,True,strawberry
+es,printer,generated/dinov3_h/nn_decode/es/printer.png,37,printer,True,cassette player
+es,quail,generated/dinov3_h/nn_decode/es/quail.png,7,bell,False,worm fence
+es,robin,generated/dinov3_h/nn_decode/es/robin.png,34,pelican,False,toucan
+es,scorpion,generated/dinov3_h/nn_decode/es/scorpion.png,40,scorpion,True,bottlecap
+es,shovel,generated/dinov3_h/nn_decode/es/shovel.png,27,library,False,microphone
+es,sock,generated/dinov3_h/nn_decode/es/sock.png,43,spindle,False,sandal
+es,spindle,generated/dinov3_h/nn_decode/es/spindle.png,32,necklace,False,wallet
+es,syringe,generated/dinov3_h/nn_decode/es/syringe.png,16,fly,False,green mamba
+es,tripod,generated/dinov3_h/nn_decode/es/tripod.png,45,tripod,True,ballpoint
+es,volcano,generated/dinov3_h/nn_decode/es/volcano.png,7,bell,False,football helmet
+es,washer,generated/dinov3_h/nn_decode/es/washer.png,47,washer,True,binoculars
+es,weasel,generated/dinov3_h/nn_decode/es/weasel.png,36,pineapple,False,pineapple
+es,wool,generated/dinov3_h/nn_decode/es/wool.png,3,backpack,False,prison
+fr,accordion,generated/dinov3_h/nn_decode/fr/accordion.png,0,accordion,True,abacus
+fr,acorn,generated/dinov3_h/nn_decode/fr/acorn.png,27,library,False,mailbox
+fr,ant,generated/dinov3_h/nn_decode/fr/ant.png,19,hare,False,Siberian husky
+fr,backpack,generated/dinov3_h/nn_decode/fr/backpack.png,0,accordion,False,shopping cart
+fr,badger,generated/dinov3_h/nn_decode/fr/badger.png,0,accordion,False,accordion
+fr,bagel,generated/dinov3_h/nn_decode/fr/bagel.png,5,bagel,True,pizza
+fr,bathtub,generated/dinov3_h/nn_decode/fr/bathtub.png,18,hamper,False,doormat
+fr,bell,generated/dinov3_h/nn_decode/fr/bell.png,23,knot,False,bolo tie
+fr,bikini,generated/dinov3_h/nn_decode/fr/bikini.png,8,bikini,True,miniskirt
+fr,bubble,generated/dinov3_h/nn_decode/fr/bubble.png,48,weasel,False,howler monkey
+fr,burrito,generated/dinov3_h/nn_decode/fr/burrito.png,10,burrito,True,Chihuahua
+fr,castle,generated/dinov3_h/nn_decode/fr/castle.png,0,accordion,False,doormat
+fr,coast,generated/dinov3_h/nn_decode/fr/coast.png,18,hamper,False,paintbrush
+fr,crib,generated/dinov3_h/nn_decode/fr/crib.png,36,pineapple,False,European gallinule
+fr,daisy,generated/dinov3_h/nn_decode/fr/daisy.png,17,hammer,False,croquet ball
+fr,dock,generated/dinov3_h/nn_decode/fr/dock.png,0,accordion,False,fire screen
+fr,fly,generated/dinov3_h/nn_decode/fr/fly.png,44,syringe,False,Band Aid
+fr,hammer,generated/dinov3_h/nn_decode/fr/hammer.png,6,bathtub,False,Model T
+fr,hamper,generated/dinov3_h/nn_decode/fr/hamper.png,3,backpack,False,racket
+fr,hare,generated/dinov3_h/nn_decode/fr/hare.png,44,syringe,False,shower curtain
+fr,hay,generated/dinov3_h/nn_decode/fr/hay.png,44,syringe,False,tray
+fr,jay,generated/dinov3_h/nn_decode/fr/jay.png,48,weasel,False,Pomeranian
+fr,jean,generated/dinov3_h/nn_decode/fr/jean.png,22,jean,True,jean
+fr,knot,generated/dinov3_h/nn_decode/fr/knot.png,49,wool,False,mushroom
+fr,lakeside,generated/dinov3_h/nn_decode/fr/lakeside.png,32,necklace,False,bullfrog
+fr,lemon,generated/dinov3_h/nn_decode/fr/lemon.png,9,bubble,False,buckeye
+fr,leopard,generated/dinov3_h/nn_decode/fr/leopard.png,15,dock,False,timber wolf
+fr,library,generated/dinov3_h/nn_decode/fr/library.png,27,library,True,bookcase
+fr,lighthouse,generated/dinov3_h/nn_decode/fr/lighthouse.png,0,accordion,False,slot
+fr,limo,generated/dinov3_h/nn_decode/fr/limo.png,16,fly,False,dragonfly
+fr,liner,generated/dinov3_h/nn_decode/fr/liner.png,45,tripod,False,reflex camera
+fr,mosque,generated/dinov3_h/nn_decode/fr/mosque.png,2,ant,False,quill
+fr,necklace,generated/dinov3_h/nn_decode/fr/necklace.png,49,wool,False,Pomeranian
+fr,ostrich,generated/dinov3_h/nn_decode/fr/ostrich.png,32,necklace,False,buckle
+fr,pelican,generated/dinov3_h/nn_decode/fr/pelican.png,34,pelican,True,trimaran
+fr,pig,generated/dinov3_h/nn_decode/fr/pig.png,35,pig,True,tennis ball
+fr,pineapple,generated/dinov3_h/nn_decode/fr/pineapple.png,25,lemon,False,fig
+fr,printer,generated/dinov3_h/nn_decode/fr/printer.png,37,printer,True,desktop computer
+fr,quail,generated/dinov3_h/nn_decode/fr/quail.png,0,accordion,False,window shade
+fr,robin,generated/dinov3_h/nn_decode/fr/robin.png,0,accordion,False,refrigerator
+fr,scorpion,generated/dinov3_h/nn_decode/fr/scorpion.png,32,necklace,False,dragonfly
+fr,shovel,generated/dinov3_h/nn_decode/fr/shovel.png,49,wool,False,teddy
+fr,sock,generated/dinov3_h/nn_decode/fr/sock.png,3,backpack,False,pencil box
+fr,spindle,generated/dinov3_h/nn_decode/fr/spindle.png,9,bubble,False,beaver
+fr,syringe,generated/dinov3_h/nn_decode/fr/syringe.png,34,pelican,False,buckle
+fr,tripod,generated/dinov3_h/nn_decode/fr/tripod.png,49,wool,False,scabbard
+fr,volcano,generated/dinov3_h/nn_decode/fr/volcano.png,28,lighthouse,False,church
+fr,washer,generated/dinov3_h/nn_decode/fr/washer.png,3,backpack,False,wallet
+fr,weasel,generated/dinov3_h/nn_decode/fr/weasel.png,18,hamper,False,hamper
+fr,wool,generated/dinov3_h/nn_decode/fr/wool.png,45,tripod,False,television
+ru,accordion,generated/dinov3_h/nn_decode/ru/accordion.png,27,library,False,radio
+ru,acorn,generated/dinov3_h/nn_decode/ru/acorn.png,48,weasel,False,Pomeranian
+ru,ant,generated/dinov3_h/nn_decode/ru/ant.png,34,pelican,False,quill
+ru,backpack,generated/dinov3_h/nn_decode/ru/backpack.png,9,bubble,False,quill
+ru,badger,generated/dinov3_h/nn_decode/ru/badger.png,21,jay,False,jay
+ru,bagel,generated/dinov3_h/nn_decode/ru/bagel.png,8,bikini,False,window shade
+ru,bathtub,generated/dinov3_h/nn_decode/ru/bathtub.png,6,bathtub,True,tub
+ru,bell,generated/dinov3_h/nn_decode/ru/bell.png,41,shovel,False,shield
+ru,bikini,generated/dinov3_h/nn_decode/ru/bikini.png,8,bikini,True,pool table
+ru,bubble,generated/dinov3_h/nn_decode/ru/bubble.png,41,shovel,False,broom
+ru,burrito,generated/dinov3_h/nn_decode/ru/burrito.png,10,burrito,True,cheeseburger
+ru,castle,generated/dinov3_h/nn_decode/ru/castle.png,8,bikini,False,chain mail
+ru,coast,generated/dinov3_h/nn_decode/ru/coast.png,25,lemon,False,night snake
+ru,crib,generated/dinov3_h/nn_decode/ru/crib.png,13,crib,True,llama
+ru,daisy,generated/dinov3_h/nn_decode/ru/daisy.png,45,tripod,False,Model T
+ru,dock,generated/dinov3_h/nn_decode/ru/dock.png,22,jean,False,Persian cat
+ru,fly,generated/dinov3_h/nn_decode/ru/fly.png,21,jay,False,hummingbird
+ru,hammer,generated/dinov3_h/nn_decode/ru/hammer.png,23,knot,False,brain coral
+ru,hamper,generated/dinov3_h/nn_decode/ru/hamper.png,2,ant,False,night snake
+ru,hare,generated/dinov3_h/nn_decode/ru/hare.png,34,pelican,False,quill
+ru,hay,generated/dinov3_h/nn_decode/ru/hay.png,2,ant,False,spoonbill
+ru,jay,generated/dinov3_h/nn_decode/ru/jay.png,27,library,False,crane
+ru,jean,generated/dinov3_h/nn_decode/ru/jean.png,16,fly,False,brain coral
+ru,knot,generated/dinov3_h/nn_decode/ru/knot.png,9,bubble,False,torch
+ru,lakeside,generated/dinov3_h/nn_decode/ru/lakeside.png,22,jean,False,strainer
+ru,lemon,generated/dinov3_h/nn_decode/ru/lemon.png,5,bagel,False,strawberry
+ru,leopard,generated/dinov3_h/nn_decode/ru/leopard.png,26,leopard,True,lynx
+ru,library,generated/dinov3_h/nn_decode/ru/library.png,27,library,True,library
+ru,lighthouse,generated/dinov3_h/nn_decode/ru/lighthouse.png,43,spindle,False,pencil box
+ru,limo,generated/dinov3_h/nn_decode/ru/limo.png,18,hamper,False,car mirror
+ru,liner,generated/dinov3_h/nn_decode/ru/liner.png,41,shovel,False,paintbrush
+ru,mosque,generated/dinov3_h/nn_decode/ru/mosque.png,7,bell,False,strainer
+ru,necklace,generated/dinov3_h/nn_decode/ru/necklace.png,3,backpack,False,crash helmet
+ru,ostrich,generated/dinov3_h/nn_decode/ru/ostrich.png,17,hammer,False,buckle
+ru,pelican,generated/dinov3_h/nn_decode/ru/pelican.png,29,limo,False,trimaran
+ru,pig,generated/dinov3_h/nn_decode/ru/pig.png,35,pig,True,Chihuahua
+ru,pineapple,generated/dinov3_h/nn_decode/ru/pineapple.png,9,bubble,False,stole
+ru,printer,generated/dinov3_h/nn_decode/ru/printer.png,37,printer,True,space heater
+ru,quail,generated/dinov3_h/nn_decode/ru/quail.png,10,burrito,False,pencil box
+ru,robin,generated/dinov3_h/nn_decode/ru/robin.png,18,hamper,False,chest
+ru,scorpion,generated/dinov3_h/nn_decode/ru/scorpion.png,17,hammer,False,triceratops
+ru,shovel,generated/dinov3_h/nn_decode/ru/shovel.png,43,spindle,False,tray
+ru,sock,generated/dinov3_h/nn_decode/ru/sock.png,49,wool,False,chain mail
+ru,spindle,generated/dinov3_h/nn_decode/ru/spindle.png,17,hammer,False,bannister
+ru,syringe,generated/dinov3_h/nn_decode/ru/syringe.png,16,fly,False,chow
+ru,tripod,generated/dinov3_h/nn_decode/ru/tripod.png,0,accordion,False,accordion
+ru,volcano,generated/dinov3_h/nn_decode/ru/volcano.png,9,bubble,False,trailer truck
+ru,washer,generated/dinov3_h/nn_decode/ru/washer.png,45,tripod,False,space heater
+ru,weasel,generated/dinov3_h/nn_decode/ru/weasel.png,29,limo,False,sports car
+ru,wool,generated/dinov3_h/nn_decode/ru/wool.png,47,washer,False,cinema
+ar,accordion,generated/dinov3_h/nn_decode/ar/accordion.png,47,washer,False,seat belt
+ar,acorn,generated/dinov3_h/nn_decode/ar/acorn.png,18,hamper,False,bassinet
+ar,ant,generated/dinov3_h/nn_decode/ar/ant.png,18,hamper,False,hamper
+ar,backpack,generated/dinov3_h/nn_decode/ar/backpack.png,5,bagel,False,French loaf
+ar,badger,generated/dinov3_h/nn_decode/ar/badger.png,42,sock,False,handkerchief
+ar,bagel,generated/dinov3_h/nn_decode/ar/bagel.png,42,sock,False,doormat
+ar,bathtub,generated/dinov3_h/nn_decode/ar/bathtub.png,18,hamper,False,Angora
+ar,bell,generated/dinov3_h/nn_decode/ar/bell.png,7,bell,True,vase
+ar,bikini,generated/dinov3_h/nn_decode/ar/bikini.png,8,bikini,True,laptop
+ar,bubble,generated/dinov3_h/nn_decode/ar/bubble.png,7,bell,False,wooden spoon
+ar,burrito,generated/dinov3_h/nn_decode/ar/burrito.png,0,accordion,False,dishwasher
+ar,castle,generated/dinov3_h/nn_decode/ar/castle.png,7,bell,False,strainer
+ar,coast,generated/dinov3_h/nn_decode/ar/coast.png,17,hammer,False,barber chair
+ar,crib,generated/dinov3_h/nn_decode/ar/crib.png,32,necklace,False,buckle
+ar,daisy,generated/dinov3_h/nn_decode/ar/daisy.png,3,backpack,False,buckle
+ar,dock,generated/dinov3_h/nn_decode/ar/dock.png,32,necklace,False,pomegranate
+ar,fly,generated/dinov3_h/nn_decode/ar/fly.png,32,necklace,False,window screen
+ar,hammer,generated/dinov3_h/nn_decode/ar/hammer.png,47,washer,False,patio
+ar,hamper,generated/dinov3_h/nn_decode/ar/hamper.png,8,bikini,False,refrigerator
+ar,hare,generated/dinov3_h/nn_decode/ar/hare.png,8,bikini,False,neck brace
+ar,hay,generated/dinov3_h/nn_decode/ar/hay.png,38,quail,False,loupe
+ar,jay,generated/dinov3_h/nn_decode/ar/jay.png,3,backpack,False,purse
+ar,jean,generated/dinov3_h/nn_decode/ar/jean.png,39,robin,False,house finch
+ar,knot,generated/dinov3_h/nn_decode/ar/knot.png,3,backpack,False,Christmas stocking
+ar,lakeside,generated/dinov3_h/nn_decode/ar/lakeside.png,35,pig,False,scale
+ar,lemon,generated/dinov3_h/nn_decode/ar/lemon.png,48,weasel,False,Tibetan mastiff
+ar,leopard,generated/dinov3_h/nn_decode/ar/leopard.png,39,robin,False,pot
+ar,library,generated/dinov3_h/nn_decode/ar/library.png,37,printer,False,file
+ar,lighthouse,generated/dinov3_h/nn_decode/ar/lighthouse.png,7,bell,False,window screen
+ar,limo,generated/dinov3_h/nn_decode/ar/limo.png,37,printer,False,trailer truck
+ar,liner,generated/dinov3_h/nn_decode/ar/liner.png,17,hammer,False,letter opener
+ar,mosque,generated/dinov3_h/nn_decode/ar/mosque.png,43,spindle,False,goldfish
+ar,necklace,generated/dinov3_h/nn_decode/ar/necklace.png,17,hammer,False,strainer
+ar,ostrich,generated/dinov3_h/nn_decode/ar/ostrich.png,27,library,False,bookcase
+ar,pelican,generated/dinov3_h/nn_decode/ar/pelican.png,21,jay,False,safety pin
+ar,pig,generated/dinov3_h/nn_decode/ar/pig.png,39,robin,False,indigo bunting
+ar,pineapple,generated/dinov3_h/nn_decode/ar/pineapple.png,10,burrito,False,television
+ar,printer,generated/dinov3_h/nn_decode/ar/printer.png,47,washer,False,stove
+ar,quail,generated/dinov3_h/nn_decode/ar/quail.png,48,weasel,False,peacock
+ar,robin,generated/dinov3_h/nn_decode/ar/robin.png,8,bikini,False,seat belt
+ar,scorpion,generated/dinov3_h/nn_decode/ar/scorpion.png,32,necklace,False,cowboy boot
+ar,shovel,generated/dinov3_h/nn_decode/ar/shovel.png,32,necklace,False,sombrero
+ar,sock,generated/dinov3_h/nn_decode/ar/sock.png,7,bell,False,brassiere
+ar,spindle,generated/dinov3_h/nn_decode/ar/spindle.png,45,tripod,False,horse cart
+ar,syringe,generated/dinov3_h/nn_decode/ar/syringe.png,7,bell,False,window shade
+ar,tripod,generated/dinov3_h/nn_decode/ar/tripod.png,6,bathtub,False,carpenter's kit
+ar,volcano,generated/dinov3_h/nn_decode/ar/volcano.png,7,bell,False,prison
+ar,washer,generated/dinov3_h/nn_decode/ar/washer.png,42,sock,False,teddy
+ar,weasel,generated/dinov3_h/nn_decode/ar/weasel.png,45,tripod,False,projector
+ar,wool,generated/dinov3_h/nn_decode/ar/wool.png,0,accordion,False,jigsaw puzzle
+ja,accordion,generated/dinov3_h/nn_decode/ja/accordion.png,47,washer,False,packet
+ja,acorn,generated/dinov3_h/nn_decode/ja/acorn.png,5,bagel,False,tree frog
+ja,ant,generated/dinov3_h/nn_decode/ja/ant.png,42,sock,False,hip
+ja,backpack,generated/dinov3_h/nn_decode/ja/backpack.png,47,washer,False,punching bag
+ja,badger,generated/dinov3_h/nn_decode/ja/badger.png,35,pig,False,Italian greyhound
+ja,bagel,generated/dinov3_h/nn_decode/ja/bagel.png,3,backpack,False,Italian greyhound
+ja,bathtub,generated/dinov3_h/nn_decode/ja/bathtub.png,3,backpack,False,buckle
+ja,bell,generated/dinov3_h/nn_decode/ja/bell.png,0,accordion,False,doormat
+ja,bikini,generated/dinov3_h/nn_decode/ja/bikini.png,38,quail,False,toucan
+ja,bubble,generated/dinov3_h/nn_decode/ja/bubble.png,3,backpack,False,waffle iron
+ja,burrito,generated/dinov3_h/nn_decode/ja/burrito.png,13,crib,False,sports car
+ja,castle,generated/dinov3_h/nn_decode/ja/castle.png,7,bell,False,crate
+ja,coast,generated/dinov3_h/nn_decode/ja/coast.png,49,wool,False,folding chair
+ja,crib,generated/dinov3_h/nn_decode/ja/crib.png,47,washer,False,pencil box
+ja,daisy,generated/dinov3_h/nn_decode/ja/daisy.png,47,washer,False,toyshop
+ja,dock,generated/dinov3_h/nn_decode/ja/dock.png,45,tripod,False,carton
+ja,fly,generated/dinov3_h/nn_decode/ja/fly.png,3,backpack,False,wallet
+ja,hammer,generated/dinov3_h/nn_decode/ja/hammer.png,35,pig,False,brown bear
+ja,hamper,generated/dinov3_h/nn_decode/ja/hamper.png,27,library,False,cup
+ja,hare,generated/dinov3_h/nn_decode/ja/hare.png,32,necklace,False,tree frog
+ja,hay,generated/dinov3_h/nn_decode/ja/hay.png,32,necklace,False,pencil box
+ja,jay,generated/dinov3_h/nn_decode/ja/jay.png,24,lakeside,False,chow
+ja,jean,generated/dinov3_h/nn_decode/ja/jean.png,10,burrito,False,basenji
+ja,knot,generated/dinov3_h/nn_decode/ja/knot.png,13,crib,False,loupe
+ja,lakeside,generated/dinov3_h/nn_decode/ja/lakeside.png,27,library,False,carpenter's kit
+ja,lemon,generated/dinov3_h/nn_decode/ja/lemon.png,35,pig,False,Labrador retriever
+ja,leopard,generated/dinov3_h/nn_decode/ja/leopard.png,42,sock,False,Christmas stocking
+ja,library,generated/dinov3_h/nn_decode/ja/library.png,7,bell,False,oil filter
+ja,lighthouse,generated/dinov3_h/nn_decode/ja/lighthouse.png,3,backpack,False,gondola
+ja,limo,generated/dinov3_h/nn_decode/ja/limo.png,13,crib,False,bow tie
+ja,liner,generated/dinov3_h/nn_decode/ja/liner.png,3,backpack,False,carpenter's kit
+ja,mosque,generated/dinov3_h/nn_decode/ja/mosque.png,18,hamper,False,golden retriever
+ja,necklace,generated/dinov3_h/nn_decode/ja/necklace.png,29,limo,False,racer
+ja,ostrich,generated/dinov3_h/nn_decode/ja/ostrich.png,44,syringe,False,muzzle
+ja,pelican,generated/dinov3_h/nn_decode/ja/pelican.png,42,sock,False,Labrador retriever
+ja,pig,generated/dinov3_h/nn_decode/ja/pig.png,18,hamper,False,prison
+ja,pineapple,generated/dinov3_h/nn_decode/ja/pineapple.png,44,syringe,False,boxer
+ja,printer,generated/dinov3_h/nn_decode/ja/printer.png,44,syringe,False,hand blower
+ja,quail,generated/dinov3_h/nn_decode/ja/quail.png,42,sock,False,Great Pyrenees
+ja,robin,generated/dinov3_h/nn_decode/ja/robin.png,44,syringe,False,Chihuahua
+ja,scorpion,generated/dinov3_h/nn_decode/ja/scorpion.png,6,bathtub,False,studio couch
+ja,shovel,generated/dinov3_h/nn_decode/ja/shovel.png,6,bathtub,False,toyshop
+ja,sock,generated/dinov3_h/nn_decode/ja/sock.png,27,library,False,bookshop
+ja,spindle,generated/dinov3_h/nn_decode/ja/spindle.png,27,library,False,prison
+ja,syringe,generated/dinov3_h/nn_decode/ja/syringe.png,0,accordion,False,cuirass
+ja,tripod,generated/dinov3_h/nn_decode/ja/tripod.png,45,tripod,True,prison
+ja,volcano,generated/dinov3_h/nn_decode/ja/volcano.png,43,spindle,False,motor scooter
+ja,washer,generated/dinov3_h/nn_decode/ja/washer.png,3,backpack,False,buckle
+ja,weasel,generated/dinov3_h/nn_decode/ja/weasel.png,37,printer,False,golden retriever
+ja,wool,generated/dinov3_h/nn_decode/ja/wool.png,3,backpack,False,racket
+zh,accordion,generated/dinov3_h/nn_decode/zh/accordion.png,6,bathtub,False,carousel
+zh,acorn,generated/dinov3_h/nn_decode/zh/acorn.png,23,knot,False,swing
+zh,ant,generated/dinov3_h/nn_decode/zh/ant.png,5,bagel,False,electric ray
+zh,backpack,generated/dinov3_h/nn_decode/zh/backpack.png,23,knot,False,totem pole
+zh,badger,generated/dinov3_h/nn_decode/zh/badger.png,7,bell,False,chest
+zh,bagel,generated/dinov3_h/nn_decode/zh/bagel.png,6,bathtub,False,toaster
+zh,bathtub,generated/dinov3_h/nn_decode/zh/bathtub.png,18,hamper,False,shopping basket
+zh,bell,generated/dinov3_h/nn_decode/zh/bell.png,17,hammer,False,carpenter's kit
+zh,bikini,generated/dinov3_h/nn_decode/zh/bikini.png,9,bubble,False,coho
+zh,bubble,generated/dinov3_h/nn_decode/zh/bubble.png,9,bubble,True,macaw
+zh,burrito,generated/dinov3_h/nn_decode/zh/burrito.png,6,bathtub,False,laptop
+zh,castle,generated/dinov3_h/nn_decode/zh/castle.png,7,bell,False,chime
+zh,coast,generated/dinov3_h/nn_decode/zh/coast.png,18,hamper,False,folding chair
+zh,crib,generated/dinov3_h/nn_decode/zh/crib.png,6,bathtub,False,banana
+zh,daisy,generated/dinov3_h/nn_decode/zh/daisy.png,13,crib,False,shopping basket
+zh,dock,generated/dinov3_h/nn_decode/zh/dock.png,41,shovel,False,shovel
+zh,fly,generated/dinov3_h/nn_decode/zh/fly.png,32,necklace,False,buckle
+zh,hammer,generated/dinov3_h/nn_decode/zh/hammer.png,21,jay,False,American chameleon
+zh,hamper,generated/dinov3_h/nn_decode/zh/hamper.png,37,printer,False,mouse
+zh,hare,generated/dinov3_h/nn_decode/zh/hare.png,3,backpack,False,slot
+zh,hay,generated/dinov3_h/nn_decode/zh/hay.png,17,hammer,False,crossword puzzle
+zh,jay,generated/dinov3_h/nn_decode/zh/jay.png,3,backpack,False,hornbill
+zh,jean,generated/dinov3_h/nn_decode/zh/jean.png,37,printer,False,cellular telephone
+zh,knot,generated/dinov3_h/nn_decode/zh/knot.png,18,hamper,False,wallet
+zh,lakeside,generated/dinov3_h/nn_decode/zh/lakeside.png,13,crib,False,turnstile
+zh,lemon,generated/dinov3_h/nn_decode/zh/lemon.png,7,bell,False,screwdriver
+zh,leopard,generated/dinov3_h/nn_decode/zh/leopard.png,3,backpack,False,breastplate
+zh,library,generated/dinov3_h/nn_decode/zh/library.png,9,bubble,False,motor scooter
+zh,lighthouse,generated/dinov3_h/nn_decode/zh/lighthouse.png,17,hammer,False,hammer
+zh,limo,generated/dinov3_h/nn_decode/zh/limo.png,5,bagel,False,pencil box
+zh,liner,generated/dinov3_h/nn_decode/zh/liner.png,19,hare,False,platypus
+zh,mosque,generated/dinov3_h/nn_decode/zh/mosque.png,8,bikini,False,hand blower
+zh,necklace,generated/dinov3_h/nn_decode/zh/necklace.png,0,accordion,False,radiator
+zh,ostrich,generated/dinov3_h/nn_decode/zh/ostrich.png,32,necklace,False,buckle
+zh,pelican,generated/dinov3_h/nn_decode/zh/pelican.png,7,bell,False,abacus
+zh,pig,generated/dinov3_h/nn_decode/zh/pig.png,49,wool,False,buckle
+zh,pineapple,generated/dinov3_h/nn_decode/zh/pineapple.png,17,hammer,False,folding chair
+zh,printer,generated/dinov3_h/nn_decode/zh/printer.png,9,bubble,False,tree frog
+zh,quail,generated/dinov3_h/nn_decode/zh/quail.png,0,accordion,False,accordion
+zh,robin,generated/dinov3_h/nn_decode/zh/robin.png,12,coast,False,Great Pyrenees
+zh,scorpion,generated/dinov3_h/nn_decode/zh/scorpion.png,0,accordion,False,rocking chair
+zh,shovel,generated/dinov3_h/nn_decode/zh/shovel.png,45,tripod,False,folding chair
+zh,sock,generated/dinov3_h/nn_decode/zh/sock.png,47,washer,False,traffic light
+zh,spindle,generated/dinov3_h/nn_decode/zh/spindle.png,27,library,False,coil
+zh,syringe,generated/dinov3_h/nn_decode/zh/syringe.png,17,hammer,False,television
+zh,tripod,generated/dinov3_h/nn_decode/zh/tripod.png,17,hammer,False,cellular telephone
+zh,volcano,generated/dinov3_h/nn_decode/zh/volcano.png,7,bell,False,strainer
+zh,washer,generated/dinov3_h/nn_decode/zh/washer.png,37,printer,False,projector
+zh,weasel,generated/dinov3_h/nn_decode/zh/weasel.png,9,bubble,False,projector
+zh,wool,generated/dinov3_h/nn_decode/zh/wool.png,17,hammer,False,racket

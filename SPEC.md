@@ -95,7 +95,7 @@ So `top1`, `top5` and `median_rank` are far easier here and not comparable with 
 Everything above is built and has results (`FINDINGS.md`). This part is the plan for what comes next.
 
 Status (2026-11-21): V minimal version built (`FINDINGS.md` section 7); V in full, V+ (extensions to
-V), E0, A to D and the polysemy mini-test not built yet.
+V), E0, A to D and the polysemy mini-test not built yet; X (cross-language agreement of outputs) planned.
 
 ## Schedule and priorities (updated 2026-11-20)
 
@@ -382,6 +382,198 @@ All reuse `src/vlm.py` and the Part I data; no training. Each is fixed here befo
 
 Priority among these: V+5 and V+1 first, then V+3 and V+4, V+2 if time allows.
 
+## X. Cross-language agreement of outputs
+
+Part I ranks each language's word images against English word images only; Part V compares Mandarin
+with English only. This part takes one concept written in seven languages and asks whether the outputs
+for the seven versions are close to each other: in the encoders, in what Qwen2.5-VL-3B is about to say
+(embedding → text) and in what Stable unCLIP draws (embedding → picture). The owner's ask, 2026-11-25,
+last line: "if i pick 1 i create a ledger for all both text generation (embed->text gwen 2.5) and photo
+generation (embed->photo unclip)". Ledger: `.ledgers/crosslang-cosine/`; its `DECISIONS.md` holds
+ADR-XL01 to XL12.
+
+- **Concepts and languages:** the Part I set: the 50 concepts of `data/photos/manifest.json`, in manifest
+  order, each written in en, es, fr, ru, ar, ja, zh (the order of `src.config.LANG_NAMES`; words from
+  `data/translations.tsv`), one word image per word with the Part I rendering (`src.render.render_words`).
+  Pairs: the 21 unordered pairs of that tuple (`itertools.combinations`), each scored in both directions,
+  so 42 ordered rows per output.
+- **Inference only (ADR-XL01):** nothing is trained. The ridge bridge of `scripts/generate.py` is refitted
+  from its existing cache with `fit_bridge`, which gives the same map the decode runs use. `src/vlm.py`,
+  `scripts/run_behaviour.py`, `scripts/generate.py` and `scripts/nn_decode.py` are imported, never edited.
+- **Metric (ADR-XL02), one scorer for every output:** for one output (a model, a stage, a layer) there is
+  one array per language, `E[lang]` of shape `(50, D)` or `(50, layers, D)`, row i = concept i in every
+  language; `(50, D)` is scored as `(50, 1, D)`. For pair (A, B) and direction A→B,
+  `src.vlm.layer_rows(E[A], E[B])` gives `top1, ci_low, ci_high, median_rank, gap, p`: each set centered
+  on its own mean (as in Part I), word i of A ranked among all 50 of B, 95% bootstrap interval over
+  concepts (1,000 resamples, `SEED = 0`), one-sided permutation p for the gap (1,000 shuffles,
+  `N_PERM_LAYER`). Added per row: `cos_same` and `cos_diff`, the mean diagonal and the mean off-diagonal
+  of `similarity(E[A], E[B], centered=True)`, so `cos_same - cos_diff = gap`; `cos_same_raw` and
+  `cos_diff_raw`, the same with `centered=False`. A layer where a set does not vary across concepts keeps
+  `layer_rows`' NaN scores, and its centered cosines are NaN too. Chance for `top1` is 1/50 = 0.02. The
+  two directions have their own `top1` and `median_rank`; their cosines are equal when both sides use the
+  same route. Raw cosines are not comparable across spaces (a language offset shifts all 2,500 cosines);
+  `top1` and the centered `gap` are the numbers compared. `p` uses 1,000 shuffles, as Part V, not Part I's
+  10,000: on Part I rows it differs from `metrics.csv` (floor 1/1001), while `top1`, `ci_low`, `ci_high`,
+  `median_rank` and `gap` match exactly. Code: `src.crosslang.pair_rows` (`pair_rows_cross` when the two
+  sides use different routes).
+- **Columns of every tidy CSV, in this order:** `output, model, route, readout, stage, layer, lang_a,
+  lang_b, n, cos_same, cos_diff, cos_same_raw, cos_diff_raw, gap, top1, ci_low, ci_high, median_rank, p`.
+  Values (ADR-XL09): `output` = `embedding`, `text`, `picture`; `model` = `dinov3_h`, `clip_b16`,
+  `untrained_vitb`, `qwen25_vl_3b`; `route` = `pixels` (word image of A against word images of B), `text`
+  (typed A against typed B), `pixels_text` (word image of A against typed B); `readout` = `last`, `mean`
+  or empty; `stage` = `final` (Part I), `S0`, `S1`, `S2`, `LM`, `state`, `prob`, `logprob`, `dino`,
+  `bridge`, `picture`; `layer` only for `LM` and `state`, empty otherwise.
+- **Heatmaps:** 7x7, rows = query language A, columns = candidate language B, diagonal blank. Two panels:
+  `top1` (A→B, asymmetric) and the centered `gap` (symmetric when both sides use the same route). File
+  `results/<user>/core/crosslang/heatmap_<output>_<model>_<route>_<stage>[_L<layer>].png`.
+- **Categorical outputs** (Qwen's reply, the classifier's label), per unordered pair
+  (`src.crosslang.agreement_rows`): `same`, the share of the 50 concepts where A and B give the same
+  output; its 95% bootstrap interval over concepts; `chance_same`, the mean `same` over 1,000 random
+  shuffles of B's concepts (seed 0); `p`, the share of shuffles with `same` at least the observed one,
+  `(1 + count) / 1001`; `both_correct`, the share where both outputs are correct. Columns: `lang_a,
+  lang_b, n, same, ci_low, ci_high, chance_same, p, both_correct`.
+- **Controls (ADR-XL03):**
+  1. Untrained ViT-B (Part I) is the letter-shape floor: a pair it matches is matched by form.
+  2. Look-alike split for the four pairs within one script family: en-es, en-fr, es-fr and ja-zh. A
+     concept is look-alike for a pair when `src.spelling.spelling_similarity(word_a, word_b) >= 0.5`
+     (`COGNATE` of `scripts/run_core.py`; Han and kana count as letters). On 2026-11-25: en-es 13, en-fr
+     15, es-fr 20, ja-zh 11 of 50. Per pair and group (`look-alike`, `not`): `n`, `top1_ab` and `top1_ba`
+     (rank still among all 50) and the centered `cos_same` over the group's diagonal. Each family writes
+     these rows to a `*_lookalike.csv` next to its main CSV.
+  3. The clean pairs, with no shared letters: ru-en, ar-en, ja-en, zh-en.
+  Japanese katakana loanwords that sound like English (アコーディオン) are not caught by spelling; that is a
+  stated limit.
+- **Across models:** every cosine is between two languages' vectors of one model, one stage and one
+  layer. Section X compares scores across models, never vectors (see Out of scope).
+
+Details fixed 2026-11-25, before any run: the 21 pairs and both directions, the scorer and its columns,
+the controls and the look-alike threshold, the Qwen sources and the best-layer rule, the text run's
+question and decoding, the picture pipeline, the file names, and the comparison's two paths, steps,
+groups and statistics, all as written in this section. A change after any number is seen needs a new
+dated ADR in `.ledgers/crosslang-cosine/DECISIONS.md` first. ADR-XL07 and ADR-XL08 were confirmed by the
+owner on 2026-11-26 (ADR-XL15, ADR-XL16).
+
+Three families of outputs, one script and one tidy CSV each. Files go to `results/<user>/core/`, arrays
+to `results/<user>/embeddings/` (gitignored).
+
+- **Family 1, embeddings** (`output = embedding`). Script `scripts/run_crosslang_embed.py`
+  (`--sources partI qwen_lm qwen_stages`); it reads saved arrays and runs no model.
+  - Part I image models: `core_<model>.npz` for `dinov3_h`, `clip_b16` and `untrained_vitb` (made by
+    `scripts/run_core.py`; keys `words` and the seven languages, each `(50, D)`; word order checked
+    against the manifest). Rows `route = pixels`, `stage = final`, `readout` and `layer` empty: 3 x 42.
+  - Qwen2.5-VL-3B language model: `qwen_states_qwen25_vl_3b.npz`, written by `scripts/run_qwen_states.py`
+    (`src/qwen_states.py`, ADR-XL11), keys `{last,mean}__pixels_{lang}` and `{last,mean}__text_{lang}`
+    (ADR-XL12), each `(50, 37, 2048)`, seven languages. They are `VLM.states` unchanged: the Part V
+    template, `FILLER` in the text slot for word images, a blank image with the typed word for `text`.
+    Rows `stage = LM`, layers 0 to 36, read-outs `last` and `mean`, routes `pixels` and `text`
+    (`pair_rows`) and `pixels_text` (`pair_rows_cross`: word images of A as queries, typed B as
+    candidates): 3 routes x 2 read-outs x 37 layers x 42 = 9,324 rows. Layer 0 with read-out `last` is
+    the same template token for every input; its rows stay NaN, as in Part V. Heatmaps for each route,
+    read-out `last`, at layer 36 and at the best layer. Best layer, fixed now (ADR-XL04): the layer with
+    the highest mean `top1` over the 42 ordered rows of route `pixels`, read-out `last`; the earliest
+    layer on a tie (`src.crosslang.best_layer`).
+  - Qwen vision stages: `S0__pixels_{lang}`, `S1__pixels_{lang}` and `S2__pixels_{lang}` from the same
+    npz, word images only. S0 = output of `visual.patch_embed` (1280-d), S1 = output of the vision
+    encoder before the merger (`last_hidden_state` of `visual`, 1280-d), S2 = output of the merger
+    (`pooler_output`, 2048-d); only `vlm.model.model.visual` runs. Each is mean-pooled per image: S0 and
+    S1 over the image's 256 patch rows, S2 over its 64 merged rows. Rows `route = pixels`,
+    `stage` = `S0`, `S1`, `S2`, `readout` and `layer` empty: 3 x 42.
+  Output: `crosslang_embeddings.csv`, `crosslang_embeddings_lookalike.csv` (with `layer` for the `LM`
+  rows), heatmaps `crosslang/heatmap_embedding_<model>_<route>_<stage>[_L<layer>].png`, and
+  `crosslang/qwen_lm_layers.png` (mean `top1` per layer and pair group, read-out `last`, routes `pixels`
+  and `text`, chance line at 0.02).
+- **Family 2, text generator** (`output = text`, `model = qwen25_vl_3b`; ADR-XL05). Script
+  `scripts/run_crosslang_text.py` (`--smoke`: 3 concepts x 7 languages, writes nothing). One new Qwen run
+  on the 350 word images (50 concepts x 7 languages), each with the slot `ASK["pixels", "english"]` of
+  `scripts/run_behaviour.py`: "What is the English word for what is written in this image? Answer with
+  one word." One `VLM.states` call for all 350 (last-token read-out, 37 layers) and one
+  `VLM.reply(image, slot, max_new_tokens=12)` per image (greedy). Three outputs, route `pixels`:
+  - `stage = state`, layers 0 to 36, read-out `last`: the hidden state at the end of the question prompt.
+  - `stage = prob` and `stage = logprob`: softmax and log-softmax (float64, full vocabulary of 151,936)
+    of the next-token logits `VLM.lens(states["last"][:, 36])`: the final norm, then `lm_head`, on the
+    last layer's output, which is what `generate` uses for the first token.
+  - The reply: `src.crosslang.normalize_reply` (lower-case, strip, drop punctuation, drop a leading
+    "a ", "an " or "the "); two languages agree on a concept when the normalized replies are equal
+    (`agreement_rows`). A reply is correct when `src.behaviour.is_correct(reply, names_of(class_name, []))`
+    holds: English names only, as `correct_en` in V+3.
+  Two checks, recorded and not used to change anything: the first greedy token equals the lens argmax
+  (expected for at least 98% of the 350); the replies equal `vlm_behaviour.csv` (route `pixels`, ask
+  `english`) for every language that file has. About 25 minutes of Qwen; no other Qwen job and no unCLIP
+  decode at the same time.
+  Output: `crosslang_text.csv` (39 x 42 rows: 37 `state` layers, `prob`, `logprob`),
+  `crosslang_text_lookalike.csv` (`prob` and `state` layer 36), `crosslang_replies.csv` (`lang, word,
+  shown, reply, norm_reply, correct_en, argmax_token, first_token_ok`), `crosslang_reply_agreement.csv`,
+  heatmaps `crosslang/heatmap_text_qwen25_vl_3b_pixels_{prob,logprob,state_L36}.png`, and the arrays
+  `crosslang_text_qwen25_vl_3b.npz` (`words`, `last__{lang}`, `logits__{lang}`).
+- **Family 3, image generator** (`output = picture`, `model = dinov3_h`, `route = pixels`, `readout` and
+  `layer` empty; ADR-XL06). Script `scripts/run_crosslang_pictures.py` (`--stage bridge|picture`,
+  `--smoke`). The pipeline is exactly that of `scripts/nn_decode.py`:
+  - `stage = dino`: the directions handed to the bridge. Word: the DINOv3-H word embedding
+    (`core_dinov3_h.npz`) minus the mean of its language's 50 words. Photo: the mean photo embedding
+    minus the bridge's photo mean `b["mx"]`.
+  - `stage = bridge`: `to_decoder_space(direction, b)`, with `b = fit_bridge(**bridge_data("dinov3_h",
+    tested, device, force=False))` and `tested` the 50 manifest ImageNet indices. This is the 768-d CLIP
+    ViT-L/14 image vector the decoder is given, before drawing. The script refuses to run without
+    `bridge_dinov3_h.npz` in `results/<user>/embeddings/` (without it `bridge_data` downloads models and
+    photos). The vectors are saved to `crosslang_bridge_dinov3_h.npz` (`words`, `bridge__{lang}`,
+    `bridge__photo`).
+  - `stage = picture`: Stable unCLIP draws each bridged vector with `nn_decode.draw_missing` (20 steps,
+    512 px, `SEED`, empty prompt, noise level 0) into nn_decode's PNG cache
+    `results/<user>/core/generated/dinov3_h/nn_decode/<cond>/<word>.png` (`cond` = the language code or
+    `photo`). Pictures already there are reused, and other nn_decode runs reuse these. Each PNG is
+    re-encoded with `generate.decoder_embed` (the decoder's own CLIP ViT-L/14 image encoder; it resizes
+    512 px to 224). About 400 pictures (7 x 50 + 50) at about 11 s each.
+  - Label: `nn_decode.label_pictures` (ConvNeXt-Tiny, restricted to the 50 tested classes); correct when
+    the label is the concept's own class. Two languages agree on a concept when their labels are equal
+    (`agreement_rows`).
+  - Reference: the photo decodes. Extra rows with `lang_b = photo`, one direction (words of A against
+    the photo means), at stages `dino`, `bridge` and `picture`.
+  - The 40 pilot JPEGs (8 concepts; `generated/dinov3_h/{photo,en,es,ru,zh}/`) are not used as data.
+    Sanity check: the cosine between each pilot JPEG's re-encoding and the matching new PNG's (expected
+    above 0.9).
+  - Status of the picture stage and the labels: confirmed by the owner on 2026-11-26 (ADR-XL07, ADR-XL15).
+    ADR-XL07 allows exactly this inference-only decode, 50 concepts x 7 languages plus 50 photo means
+    with one seed, without waiting for the ceiling condition of the deferred diffusion run.
+  - What is committed (ADR-XL08, confirmed 2026-11-26 in ADR-XL16): the CSVs, the heatmaps, the flow figure and
+    one contact sheet, `crosslang_pictures_dinov3_h.jpg` (decoded pictures only, no ImageNet photo). The
+    single PNGs are not staged; `*.npz` stay in `results/<user>/embeddings/`.
+  Output: `crosslang_pictures.csv` (2 x (42 + 7) rows for `dino` and `bridge`; `picture` adds 42 + 7),
+  `crosslang_pictures_lookalike.csv`, heatmaps
+  `crosslang/heatmap_picture_dinov3_h_pixels_{dino,bridge}.png`; once the picture stage runs, also
+  `crosslang/heatmap_picture_dinov3_h_pixels_picture.png`,
+  `crosslang_picture_labels.csv` (`cond, word, picture, label50, decoded_as, correct, imagenet_top1`),
+  `crosslang_label_agreement.csv`, `crosslang_pictures_dinov3_h.jpg` and the re-encodings
+  `crosslang_pictures_dinov3_h.npz`.
+
+- **The comparison (ADR-XL10), fixed before seen.** Script `scripts/run_crosslang_compare.py`; it reads
+  the family CSVs and scores nothing new. Two paths, steps in this order:
+  1. Text path (Qwen): `S0` → `S1` → `S2` → `LM` at the best layer → `LM` layer 36 (Part V template) →
+     `state` layer 36 (question prompt) → `prob` → reply (same normalized reply).
+  2. Picture path (DINOv3-H): `final`/`dino` → `bridge` → `picture` → ConvNeXt label (same label).
+  References drawn on the same axes: untrained ViT-B and CLIP-B/16 at `final`, and the photo-decode rows
+  (`lang_b = photo`). Route `pixels` and read-out `last` wherever a choice exists. Three pair groups: all
+  21 pairs (42 ordered rows); clean (ru, ar, ja, zh with en; 8 ordered rows); Latin (en-es, en-fr,
+  es-fr; 6 ordered rows). The agreement tables have one row per unordered pair (21, 4 and 3 rows). Per
+  step and group: mean `top1`, mean centered `gap`, mean `cos_same` and `cos_diff`, and the mean of the
+  rows' `ci_low` and `ci_high`. That last pair is labelled as a mean of row intervals: it is not a
+  confidence interval for the group mean; it only shows where a single pair's interval lies on average.
+  Reply and label steps use `same` from the agreement tables, with their `chance_same`, in a second
+  panel.
+  Output: `crosslang_flow.csv` (`path, step, order, group, n_rows, top1, gap, cos_same, cos_diff,
+  ci_low_mean, ci_high_mean, same, chance_same, drop`; `drop` = change in mean `top1` from the previous
+  step) and `crosslang_flow.png` (x = steps in the order above, one line per group, dashed chance line
+  at 0.02).
+- **New code (ADR-XL01):** `src/crosslang.py` (scorer, look-alike split, agreement, reply clean-up, best
+  layer, heatmap) with tests on synthetic data in `tests/test_crosslang.py`; the three family scripts and
+  `scripts/run_crosslang_compare.py` named above. The Qwen states come from `src/qwen_states.py` and
+  `scripts/run_qwen_states.py`, shared with `.ledgers/qwen-lora-1-gate/` Q15 and
+  `.ledgers/qwen-lora-4-eval/` Q16.
+
+Done when: `crosslang_embeddings.csv`, `crosslang_text.csv` and `crosslang_pictures.csv` exist with their
+look-alike tables, `crosslang_reply_agreement.csv` and `crosslang_label_agreement.csv` exist,
+`crosslang_flow.csv` and `crosslang_flow.png` exist, and `FINDINGS.md` has a section on this part that
+cites only numbers from these files.
+
 ## Order and split
 
 0. Follow the priority table at the top of Part II: V first, for the presentation.
@@ -416,7 +608,8 @@ measured in the smoke test). No training of any neural network.
 
 ## Out of scope
 
-- Training or fine-tuning any model. The diffusion pictures stay an 8-concept illustration.
+- Training or fine-tuning any model. The diffusion pictures stay an 8-concept illustration, except
+  section X's inference-only 50 concepts x 7 languages decode (ADR-XL07, confirmed in ADR-XL15).
 - Sentences, grammar, or anything beyond single words.
 - The paper's full rendering protocol (photo backgrounds, control images).
 - Comparing hidden states across different models. Part V stays inside one VLM, as the instructor advised.

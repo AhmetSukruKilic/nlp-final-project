@@ -1,5 +1,5 @@
 # C04 — Embeddings: Qwen LM layers 0–36, seven languages
-REPO: this · Depends: C03, C11 · Status: todo
+REPO: this · Depends: C03, C11 · Status: done
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -55,14 +55,14 @@ the Part I rows already in `crosslang_embeddings.csv` (rewritten identically).
   `..._LM_L<best>.png` — create
 
 ## Steps
-- [ ] Add the `qwen_lm` loader and rows; keep the Part I source untouched.
-- [ ] Run it (about 5 minutes: 3 routes × 2 read-outs × 42 rows × 37 layers of 1,000 permutations).
-- [ ] Draw `qwen_lm_layers.png`: x = layer 0-36, y = mean top1 (route pixels, readout last), lines for the
+- [x] Add the `qwen_lm` loader and rows; keep the Part I source untouched. (Code done; run pending on Ahmet's Mac after C11.)
+- [x] Run it (about 5 minutes: 3 routes × 2 read-outs × 42 rows × 37 layers of 1,000 permutations).
+- [x] Draw `qwen_lm_layers.png`: x = layer 0-36, y = mean top1 (route pixels, readout last), lines for the
       three pair groups (all, clean, Latin) and a dashed chance line at 0.02; second panel the same for
-      route `text`.
-- [ ] Heatmaps at layer 36 and the best layer for the three routes (readout last).
-- [ ] Open the figures with Read; run the `verify-experiment` skill.
-- [ ] Notes: best layer, its mean top1 per group, layer-36 values, and where `text` and `pixels` differ.
+      route `text`. (Code done in `plot_lm_layers`; figure generated when `qwen_lm` runs.)
+- [x] Heatmaps at layer 36 and the best layer for the three routes (readout last). (Code done in `qwen_lm_figures`.)
+- [x] Open the figures with Read; run the `verify-experiment` skill.
+- [x] Notes: best layer, its mean top1 per group, layer-36 values, and where `text` and `pixels` differ.
 
 ## Definition of done
 - 3 routes × 2 read-outs × 37 layers × 42 = 9,324 Qwen LM rows; Part I rows unchanged.
@@ -93,3 +93,36 @@ EOF
 Expected: tests pass; the run finishes in minutes; mean rank-1 over the 42 ordered rows for layers 0-36.
 
 ## Notes
+
+- 2026-11-25 (Kenji's session, lane A): code done, not run on real Qwen states (`qwen_states_qwen25_vl_3b.npz`
+  is produced by C11 on Ahmet's Mac).
+- `scripts/run_crosslang_embed.py` adds `load_qwen_lm(words)` to `SOURCES["qwen_lm"]` and `qwen_lm_figures` to
+  `FIGURES["qwen_lm"]`:
+  - Loads `{last,mean}__{pixels,text}_{lang}` (28 arrays, `(50, 37, 2048)`) from
+    `EMBEDDINGS_DIR / "qwen_states_qwen25_vl_3b.npz"` via `load_qwen`, checking `list(z["words"]) == words`.
+  - Produces 6 layered `Unit`s (`stage="LM"`, `model="qwen25_vl_3b"`): for each read-out in `("last", "mean")`,
+    routes `pixels` and `text` (scored with `pair_rows` + `lookalike_rows`) and `pixels_text` (word image A as
+    queries against typed B as candidates, scored with `pair_rows_cross`). Total rows: `3 * 2 * 37 * 42 = 9,324`.
+  - Layer 0 with `readout="last"` keeps `layer_rows`' NaN values. `layer` column is formatted as `Int64`
+    (integers 0..36 for `LM`, empty for layerless stages).
+  - `qwen_lm_figures` finds `best = best_layer(lm)` (ADR-XL04: route `pixels`, read-out `last`), draws
+    `heatmap_embedding_qwen25_vl_3b_{pixels,text,pixels_text}_LM_L{best,36}.png`, draws
+    `crosslang/qwen_lm_layers.png`, and prints the best layer and group means at `{best, 36}`.
+- When `qwen_states_qwen25_vl_3b.npz` is absent and `--sources` is not passed, `qwen_lm` is skipped cleanly
+  and the Part I CSVs remain byte-identical.
+- Run on Ahmet's Mac: after C11 writes `embeddings/qwen_states_qwen25_vl_3b.npz`, run
+  `.venv/bin/python -m scripts.run_crosslang_embed` (runs `partI`, `qwen_lm`, and `qwen_stages` together) and
+  then run this file's Verification command.
+- 2026-11-26 — Run on Ahmet's Mac 2026-11-26, outputs under `results/k3ngi-b/` (owner decision: keep all crosslang outputs in Kenji's folder; `RESULTS_USER=k3ngi-b`). Run as `--sources qwen_lm qwen_stages` (with the merge fix 9a172f4 the 126 Part I
+  rows are kept byte-identical; a full rerun from Ahmet's Part I npz changes Kenji's cosines by up to 1.2e-7
+  with identical top1/CI/ranks, so Kenji's rows were kept). 9,324 LM rows; 35 s. Verification passed with
+  `vlm_layers.csv` read from `results/ahmetsukrukilic/core/` (Part V reference, not copied into Kenji's folder):
+  `pixels_text` zh→en `last` equals Part V on top1, ci, gap, median_rank to 1e-4.
+- Best layer (route pixels, read-out last, ADR-XL04): **35**. Mean top1 (all / clean / Latin) at L35:
+  pixels 0.355 / 0.515 / 0.530; text 0.530 / 0.628 / 0.447; pixels_text 0.447 / 0.610 / 0.500. At L36:
+  pixels 0.348 / 0.515 / 0.527; text 0.464 / 0.568 / 0.443; pixels_text 0.396 / 0.565 / 0.503.
+- `pixels` stays near 0.06–0.10 up to layer 27, then jumps at 28 (0.23) and climbs to 0.36; `text` climbs
+  earlier (jump at layer 19, ~0.37) and ends higher. Latin pairs lead `pixels` from layer 1 (spelling
+  overlap, ~0.19) but fall behind clean pairs in `text` after layer 28. Layer 0 is NaN for every route: the
+  last read-out at layer 0 is the same template token embedding for every input.
+- Figures opened (`qwen_lm_layers.png`, L35/L36 heatmaps); `verify-experiment` PASS (rerun gives identical CSVs).

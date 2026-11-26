@@ -64,11 +64,12 @@ All results under `results/<user>/core/` (`src.config.CORE_DIR`), arrays under
 | D4 | Qwen embedding sources and layer choice (ADR-XL04) | Part V npz (routes pixels, text, pixels→text; readouts last, mean; layers 0-36) after Q02; S0-S2 from Q15's npz; heatmaps at layer 36 and the best layer by a fixed rule | Reuse saved states; no new Qwen run for family 1 |
 | D5 | Text generator: reuse or regenerate (ADR-XL05) | Regenerate in one run: states, logits via `VLM.lens` on layer 36, greedy replies; cross-check replies against `vlm_behaviour.csv` | Logits are not saved; one run keeps all three outputs on the same inputs and removes the Q02 dependency |
 | D6 | Image generator pipeline and picture reuse (ADR-XL06) | Exactly `nn_decode`'s directions, bridge, drawing and PNG cache; pilot JPEGs only as a sanity check | Pictures shared with Uffe's cache; JPEG is lossy and would mix formats |
-| D7 | 50 concepts x 7 languages decode vs SPEC "8-concept illustration" (ADR-XL07) | **Proposed, confirm with owner**: lift that line for this ledger, inference only, no ceiling gate | SPEC "Out of scope" and `.ledgers/plans/diffusion-full-run.md` currently forbid/defer it |
-| D8 | What gets committed (ADR-XL08) | **Proposed, confirm with owner**: CSVs, figures, one contact sheet; not the ~400 single PNGs | ~150 MB of PNGs; `results/*/core/generated/` is no longer gitignored |
+| D7 | 50 concepts x 7 languages decode vs SPEC "8-concept illustration" (ADR-XL07) | **Confirmed by owner 2026-11-26 (ADR-XL15)**: lift that line for this ledger, inference only, no ceiling gate | SPEC "Out of scope" and `.ledgers/plans/diffusion-full-run.md` currently forbid/defer it |
+| D8 | What gets committed (ADR-XL08) | **Confirmed by owner 2026-11-26 (ADR-XL16)**: CSVs, figures, one contact sheet; not the ~400 single PNGs | ~150 MB of PNGs; `results/*/core/generated/` is no longer gitignored |
 | D9 | Files and names (ADR-XL09) | One tidy CSV per family, one script per family, heatmaps in `CORE_DIR/crosslang/`, SPEC section "X" | Lets families run in parallel without sharing files |
 | D10 | The final comparison (ADR-XL10) | Two fixed paths, fixed steps, three pair groups; mean of ordered-row top1 and gap | Fixed before seen, so the "where does it disappear" story cannot be picked after looking |
 | D11 | Who extracts Qwen embeddings (ADR-XL11, supersedes the sources in ADR-XL04) | This ledger, task C11: shared `src/qwen_states.py` + one npz for all 7 languages and stages; qwen-lora Q15/Q16 import it and wait for it | Owner's call; one code path for base and adapters |
+| D12 | Second picture path from Qwen's hidden states (ADR-XL17) | C12: ridge bridge from Qwen LM layer 36 (last token) to unCLIP's CLIP-L space, fitted on the same 4,750 untested-class photos; draw/score as C08 into a separate cache | C09 showed the two paths start from different encoders; one vector, two decoders separates encoder from generator |
 
 ## The metric (core mechanic)
 
@@ -100,11 +101,11 @@ share expected under shuffled concepts, permutation p, and the share where both 
 
 ## Out of scope
 
-- Training or fitting anything new: no LoRA, no MLP bridge, no decoder adapter (`docs/diffusion-decode.md`
+- Training or fitting anything new (except C12's ridge map, ADR-XL17): no LoRA, no MLP bridge, no decoder adapter (`docs/diffusion-decode.md`
   item 4 needs the owner's go-ahead and is not part of this ledger). The ridge bridge is reused as is.
 - Fine-tuned Qwen adapters (Q16 in `.ledgers/qwen-lora-4-eval/` covers those). Base model only.
 - New languages, new concepts, other fonts, other prompts than `ASK["pixels", "english"]`.
 - Comparing hidden states across different models (SPEC "Out of scope"); the flow compares scores, never vectors.
-- More seeds for the decoder; CLIP-B/16 or other models through the bridge (only DINOv3-H has a bridge cache).
+- More seeds for the decoder; CLIP-B/16 or other models through the bridge (only DINOv3-H has a bridge cache; Qwen allowed for C12 by ADR-XL17).
 - Reviewing the hand translations in `data/translations.tsv`.
 - Editing any file outside `.ledgers/crosslang-cosine/` except those listed in a task's `## Files touched`.
