@@ -63,6 +63,7 @@ This ledger adds new modules and scripts next to the Part V code instead of edit
 | ADR-VC08 | Polysemy words (proposed) | crane (134 bird / 517 machine), tank (847 army tank / 639 tank suit, proxy), pitcher (725 jug / 981 ballplayer, proxy); mouse, bat, nail dropped | Only these have photos of both senses in ImageNet |
 | ADR-VC09 | Polysemy scoring (proposed) | Queries: 50 Part I English words + 3 test words; candidates: 50 Part I photo means + 6 sense means; each set centered; DINOv3-H, CLIP-B/16, VLM `pixels` and `text` at layer 36, last token | Same centering and candidates logic as Part I, cached vectors reused |
 | ADR-VC10 | Order | V01 writes ADR-VC02 to VC09 into SPEC before any run; V08 is the only task touching FINDINGS and the site | Project rule "fixed before seen" |
+| ADR-VC11 | Scope | Whole ledger retired 2026-11-26: Qwen out of scope | Image-only question (crosslang ADR-XL18) |
 
 ## Output contract
 

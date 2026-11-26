@@ -1,7 +1,9 @@
 # Cross-language cosine ledger — State
 
 Last updated: 2026-11-26
-Last session ended: **C12 done (2026-11-26)**: Qwen bridge pictures. Clean-pair agreement: Qwen L36 0.515,
+Last session ended: **C14 done (2026-11-26)**: image-only scope (ADR-XL18). Every Qwen task retired (C04, C05,
+C06, C11, C12, C13); FINDINGS, SPEC and the results page report only image-only models. Nothing left to run.
+Prior: **C12 done (2026-11-26)**: Qwen bridge pictures. Clean-pair agreement: Qwen L36 0.515,
 bridge 0.518, picture 0.193 (C08 DINOv3 picture 0.072); Mandarin pictures labelled right 0.36 (C08 0.02). Both the
 encoder and the generator matter. FINDINGS not updated for C12 (a write-up task would be a new task).
 Prior: **C10 done (2026-11-26)**: FINDINGS section 11 and the results-page panel
@@ -102,7 +104,7 @@ unblocked (owner confirmed ADR-XL07/XL08 on 2026-11-26, ADR-XL15/XL16), then C09
    `metrics.csv` (up to 0.08 rank-1). Kenji installed fribidi; Arabic now renders pixel-identical to Ahmet's
    and the rerun matches his `metrics.csv` on all 78 rows. Committed as Kenji's Part I rerun.
 
-## Task ledger (C01–C12)
+## Task ledger (C01–C14)
 
 Statuses: todo → in_progress → done → (blocked if waiting on user) → retired.
 `Depends on`: only tasks whose code, output or decision this one needs; `(1-gate)` names
@@ -113,15 +115,17 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 | C01 | SPEC section X: cross-language agreement of outputs | | done | — |
 | C02 | Scoring module `src/crosslang.py` with tests | | done | — |
 | C03 | Embeddings: Part I image models, 21 language pairs | | done | C01, C02 |
-| C04 | Embeddings: Qwen LM layers 0–36, seven languages | | done | C03, C11 |
-| C05 | Embeddings: Qwen vision stages S0–S2 | | done | C03, C11 |
-| C06 | Text generator: Qwen next-token output and replies | | done | C01, C02 |
+| C04 | Embeddings: Qwen LM layers 0–36, seven languages | | retired (ADR-XL18) | C03, C11 |
+| C05 | Embeddings: Qwen vision stages S0–S2 | | retired (ADR-XL18) | C03, C11 |
+| C06 | Text generator: Qwen next-token output and replies | | retired (ADR-XL18) | C01, C02 |
 | C07 | Image generator: bridge stage (no drawing) | | done | C01, C02 |
 | C08 | Image generator: draw, re-encode and label 400 pictures | | done | C07 |
 | C09 | Where agreement appears or disappears (flow) | | done | C03, C04, C05, C06, C08 |
 | C10 | FINDINGS and results-page section | | done | C09 |
-| C11 | Shared Qwen embedding extraction (blocks qwen-lora Q15, Q16) | | in_progress (run done; team drive + merge to main pending) | — |
-| C12 | Qwen bridge: draw pictures from Qwen's hidden states | | done | C08, C11 |
+| C11 | Shared Qwen embedding extraction (blocks qwen-lora Q15, Q16) | | retired (ADR-XL18) | — |
+| C12 | Qwen bridge: draw pictures from Qwen's hidden states | | retired (ADR-XL18) | C08, C11 |
+| C13 | Results page: the Qwen picture path (C12) | | retired (ADR-XL18) | C10, C12 |
+| C14 | Image-only scope: take Qwen out of FINDINGS, SPEC and the results page | | done | — |
 
 ## Critical path
 

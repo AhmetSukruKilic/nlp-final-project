@@ -71,10 +71,12 @@ def crosslang() -> dict | None:
     if core is None:
         return None
     df = pd.read_csv(core / "crosslang_flow.csv")
+    # Image-only scope (2026-11-26): the DINOv3-H picture path and the Part I reference models only; the
+    # Qwen text path is out of scope, and so is the flow figure, which draws it.
+    df = df[df.path.isin(["picture", "reference"]) & ~df.step.str.startswith("photo_")]
     cols = ["path", "step", "order", "group", "top1", "ci_low_mean", "ci_high_mean", "same", "chance_same"]
     rows = json.loads(df[cols].to_json(orient="records", double_precision=15))
-    fig = "data:image/png;base64," + base64.b64encode((core / "crosslang_flow.png").read_bytes()).decode()
-    return {"source": str(core.relative_to(ROOT)), "rows": rows, "figure": fig}
+    return {"source": str(core.relative_to(ROOT)), "rows": rows, "figure": None}
 
 
 def main() -> None:
@@ -82,7 +84,7 @@ def main() -> None:
     seeds = CORE_DIR / "seed_check.csv"
     data["seeds"] = json.loads(pd.read_csv(seeds)[["model", "seed", "top1"]].to_json(orient="records")) if seeds.exists() else []
     data["generated"] = generated()
-    data["vlm"] = vlm()
+    data["vlm"] = None  # Qwen2.5-VL (Part V) is out of scope since 2026-11-26; vlm() kept for the record
     data["crosslang"] = crosslang()
     template = (ROOT / "site" / "template.html").read_text()
     if template.count("/*DATA*/") != 1:

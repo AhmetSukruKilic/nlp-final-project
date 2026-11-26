@@ -214,10 +214,10 @@ table.mini { border-collapse: collapse; width: 100%; font-size: 13px }
   </section>
 
   <section class="panel" id="crossPanel" hidden>
-    <div class="head"><h2>Same concept, seven languages</h2><p>One concept written in seven languages, followed along two generators. At each step, the 50 words of language A are ranked against the 50 words of language B (each set centered on its own mean), and a hit is the same concept at rank 1; chance is 2%. Clean pairs share no letters (Russian, Arabic, Japanese, Mandarin with English); Latin pairs are en-es, en-fr, es-fr. The last step of each path counts the concepts on which two languages give the same reply or the same classifier label, against chance from shuffles. Files: <code id="crossSrc"></code>.</p></div>
+    <div class="head"><h2>Same concept, seven languages</h2><p>One concept written in seven languages. Does DINOv3-H put the seven word images close together, and do pictures drawn from its vectors (ridge bridge into Stable unCLIP) agree? At each step, the 50 words of language A are ranked against the 50 words of language B (each set centered on its own mean), and a hit is the same concept at rank 1; chance is 2%. Clean pairs share no letters (Russian, Arabic, Japanese, Mandarin with English); Latin pairs are en-es, en-fr, es-fr. The last step counts the concepts on which two languages get the same classifier label, against chance from shuffles. Files: <code id="crossSrc"></code>.</p></div>
     <img id="crossFig" class="crossfig" alt="Mean rank-1 share per step along the text path (Qwen2.5-VL-3B) and the picture path (DINOv3-H, bridge, Stable unCLIP), for all, clean and Latin pairs, with chance and the reference models">
     <div class="split"><table class="mini" id="crossTab"></table></div>
-    <p class="crossnote">Brackets: the mean of the pairs' 95% intervals, which shows where one pair's interval lies on average; it is not an interval for the mean. One seed per drawn picture, one question prompt, translations unreviewed.</p>
+    <p class="crossnote">Brackets: the mean of the pairs' 95% intervals, which shows where one pair's interval lies on average; it is not an interval for the mean. One seed per drawn picture, translations unreviewed.</p>
   </section>
 
   <section class="panel">
@@ -443,10 +443,10 @@ function drawVlm() {
 
 const CROSS_STEPS = { S0: "S0, patch embedding", S1: "S1, vision encoder", S2: "S2, merger", LM_best: "Language model, best layer", LM_L36: "Language model, layer 36", state_L36: "Layer 36, after the question", prob: "Next-token distribution", reply: "Same reply",
   dino: "DINOv3-H", bridge: "Bridge (what unCLIP is given)", picture: "Drawn picture, re-encoded", label: "Same ConvNeXt label", untrained_vitb_final: "Untrained ViT-B", clip_b16_final: "CLIP-B/16" };
-const CROSS_PATHS = { text: "Text path (Qwen2.5-VL-3B)", picture: "Picture path (DINOv3-H, unCLIP)", reference: "Reference" };
+const CROSS_PATHS = { picture: "Picture path (DINOv3-H, unCLIP)", reference: "Reference" };
 function drawCross() {
   const X = D.crosslang; if (!X) return;
-  $("crossPanel").hidden = false; $("crossSrc").textContent = X.source + "/crosslang_flow.csv"; $("crossFig").src = X.figure;
+  $("crossPanel").hidden = false; $("crossSrc").textContent = X.source + "/crosslang_flow.csv"; if (X.figure) $("crossFig").src = X.figure; else $("crossFig").hidden = true;
   const groups = ["clean", "latin", "all"], gname = { clean: "Clean pairs", latin: "Latin pairs", all: "All 21 pairs" };
   const rnd = (v, d) => (Math.round(v * 10 ** d + 1e-9) / 10 ** d).toFixed(d), f2 = v => rnd(v, 2), t = $("crossTab"), h = el("tr");
   ["Path", "Step"].concat(groups.map(g => gname[g])).forEach(x => h.append(el("th", "", x)));

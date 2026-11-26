@@ -331,3 +331,21 @@ DINOv3-H has a bridge cache)"; this lifts both for C12 only.
 no longer apply to C12. Older Notes and ADR-XL01 text saying "nothing is trained except reusing the ridge
 bridge" were true when written. Caveat stated in C12: the map is fitted on photo states and applied to
 word-image states (modality gap); the photo ceiling separates a gap failure from a decoder failure.
+
+## ADR-XL18 — 2026-11-26 — Image-only scope: every Qwen part retired (supersedes the Qwen parts of ADR-XL04, XL05, XL11, XL12, XL17)
+
+**Context:** the team (owner, 2026-11-26) decided the project answers one question: how a model trained on
+images only can link written words to their meaning (Gjølbye et al.'s claim). Qwen2.5-VL was trained with text
+and OCR data, so its agreement across languages says nothing about that claim. Owner's words: "we think that
+using qwen isnt fair because it was also trained with the text but what paper says is how an image model can
+understand text" and "we wanna remove all the finetuning and qwen part since it is going out of scope";
+answered "Everything Qwen" and "Retire, keep history".
+
+**Decision:** C04, C05, C06, C11, C12 and C13 are `retired`. Their code and committed results stay in git; FINDINGS,
+SPEC and the results page no longer report them (C14). In scope and kept: C01–C03, C07, C08 (Part I models,
+the DINOv3-H picture path). C09/C10 stay `done`; their Qwen rows are dropped from FINDINGS and the site, and the
+flow figure (which draws the Qwen text path) is no longer shown. C11's npz handover to qwen-lora is the owner's
+to settle with Uffe.
+
+**Consequences:** older Notes and ADRs about the Qwen paths were true when written. The `crosslang_flow.csv`
+Qwen rows stay on disk. SPEC gets a dated scope note; PR #11 (C13) closed unmerged.
