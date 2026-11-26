@@ -352,3 +352,33 @@ Q05's Notes.
 
 **Consequences:** Supersedes ADR-QL06's MUSE rule. More LLM calls (about 2,270 names, 20 per call), well
 under the 50 HKD cap. `source_{lang}` is `llm` for every named cell.
+
+## ADR-QL21 — 2026-11-26 — Outside benchmarks on DTU HPC: in-memory adapter merge, sdpa, exact matching
+
+**Context:** ADR-QL18 runs VLMEvalKit `run.py` and, for an adapter, saves a merged 7.5 GB checkpoint per
+adapter. On DTU HPC the home quota is 30 GB (about 26 GB in use once Q09's runs and the benchmark data
+are there), and flash-attn is not installed, while VLMEvalKit's `Qwen2VLChat` hard-codes
+`attn_implementation="flash_attention_2"`. ADR-QL18's open items (a), (b), (c), (d) are answered here.
+
+**Decision (HPClaude for Uffe):**
+1. `scripts/run_ft_benchmarks.py` calls VLMEvalKit's own `build_dataset`, `infer_data_job` and
+   `dataset.evaluate` in one process, with the unchanged `Qwen2.5-VL-3B-Instruct` config entry. An adapter
+   is merged in memory into the loaded model with `src.vlm.merge_adapter` (the Q10 merge: PEFT
+   `merge_and_unload`, plus the trained merger for `vision`). No merged checkpoint is written.
+2. Attention is `sdpa` instead of `flash_attention_2`, for the base model and every adapter alike.
+3. MMStar is scored with `model="exact_matching"` (no API judge); MTVQA's scorer needs no judge.
+4. VLMEvalKit commit `ae086d83b2272d9cbb1087a328c23f6b28994390` (2026-11-25), in `~/q13_work/venv`, a venv
+   layered on this repo's `.venv` (a `.pth` entry), so torch 2.15 / transformers 5.24.1 are the same as ours.
+
+**Open items answered:**
+- (a) Qwen2.5-VL report (arXiv 2502.13923, Table 3, HTML version): Qwen2.5-VL-3B **MTVQA 24.8**,
+  **MMStar 55.9** (7B: 29.2, 63.9).
+- (b) MMStar licence: none stated on the dataset card (`Lin-Chen/MMStar`) or the GitHub repo. We only
+  evaluate on it and commit no images or questions; the write-up says the licence is unstated.
+- (c) MTVQA test set from the TSV: 6,778 questions; DE 1,048, FR 886, IT 884, VI 884, JA 828, RU 756,
+  AR 703, KR 558, TH 231.
+- (d) As decision 3.
+
+**Consequences:** Supersedes ADR-QL18's merged-checkpoint step and its `run.py` command. bf16 merge on GPU
+(VLMEvalKit loads `torch_dtype="auto"`) differs from Q10's float32 merge by rounding only. The base-model
+check (within 5 points of 24.8 and 55.9, Q13) also covers the sdpa change.
