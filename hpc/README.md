@@ -61,3 +61,30 @@ the error to Claude.
 | `no CUDA GPU in this job` | The queue was not a GPU queue. Check `bqueues` and set `QUEUE=`. |
 | `Disk quota exceeded` | The downloads went to home. Set `WORK=` to your scratch path. |
 | Download slow or cut off | Rerun the same command; downloads resume where they stopped. |
+
+# LoRA training on DTU HPC (Q08, Q09)
+
+Set up once with `bash hpc/setup.sh` (above), then build the data (Q03, Q05, Q06) in `data/finetune/`.
+
+## Which GPUs
+
+`hpc/race.sh` submits one copy of a job to each of **gpua100, gpua40, gpul40s**. The first copy that starts
+cancels the others. Checked on 2026-11-26:
+- `gpuh100` refuses student accounts ("User cannot use the queue").
+- `gpuv100` (even its 32 GB cards) and the interactive V100 nodes cannot run the project venv. Its torch
+  2.15+cu132 has no kernels for V100 ("CUDA error: no kernel image is available for execution on the device").
+- The interactive A100 queue `gpua100i` takes only interactive jobs (`bsub -I`), and those wait while you
+  already hold an interactive session.
+- All three batch queues have bf16, so training uses `--dtype bfloat16`.
+
+## Commands
+
+```bash
+bash hpc/race.sh NAME 00:45 16 -- bash hpc/smoke.sh       # GPU smoke + timing (DATA=... for another data folder)
+TARGET=lm LR=1e-4 SEED=0 WALL=04:00 bash hpc/train.sh     # one training run; resubmits itself until done
+bjobs -a                                                    # status; logs in hpc/logs/NAME_<jobid>.out
+.venv/bin/python -m scripts.collect_ft_runs ~/q02_work/runs # ft_sweep.csv, ft_runs.csv, the learning-rate pick
+```
+
+Runs land in `$WORK/runs/<target>_lr<lr>_s<seed>/`, where `WORK` defaults to `~/q02_work` (no scratch for
+this account). Adapters are about 30–60 MB each and are never committed.

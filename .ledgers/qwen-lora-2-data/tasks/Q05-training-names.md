@@ -23,8 +23,9 @@ Training needs the name of every train and dev class in Spanish, Russian and Ara
 **Unchanged on purpose:** `data/translations.tsv` (test words; read only), `split.tsv` (Q03's output).
 
 ## Non-negotiables
-- MUSE only when the English name (`split.tsv` `english`) is a single word and MUSE lists it; take MUSE's
-  first target. Every other row goes to the LLM with all ImageNet synonyms to fix the sense (crane bird
+- **Changed by ADR-QL20 (2026-11-26): every class goes to the LLM; MUSE's word is only a cross-check
+  column `muse_{lang}`.** (Was: MUSE only when the English name is a single word and MUSE lists it; take MUSE's
+  first target.) Every other row goes to the LLM with all ImageNet synonyms to fix the sense (crane bird
   vs crane machine).
 - LLM calls through `src.llm.LLMClient(stage="translate")` only, JSON output validated with a pydantic
   model `{"translations": [{"imagenet_index": int, "name": str}]}`, 20 classes per call.

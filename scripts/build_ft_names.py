@@ -1,4 +1,4 @@
-"""Training class names in es, ru, ar (Q05, ADR-QL05, ADR-QL06, ADR-QL19).
+"""Training class names in es, ru, ar (Q05, ADR-QL05, ADR-QL06, ADR-QL19, ADR-QL20: LLM for every name).
 
     python -m scripts.build_ft_names --limit 20   # dry run: first 20 LLM classes per language, prints them, writes nothing
     python -m scripts.build_ft_names              # every train and dev class; writes data/finetune/names.tsv
@@ -22,7 +22,8 @@ from src.llm import LLMClient
 SPLIT_PATH = DATA_DIR / "finetune" / "split.tsv"
 NAMES_PATH = DATA_DIR / "finetune" / "names.tsv"
 MUSE_URL = "https://dl.fbaipublicfiles.com/arrival/dictionaries/en-{lang}.txt"
-COLUMNS = ["imagenet_index", "english"] + list(LANGS) + [f"source_{l}" for l in LANGS]
+COLUMNS = (["imagenet_index", "english"] + list(LANGS) + [f"source_{l}" for l in LANGS]
+           + [f"muse_{l}" for l in LANGS])  # muse_*: MUSE's word, a cross-check only (ADR-QL20)
 
 
 def muse_path(lang: str):
@@ -41,16 +42,14 @@ def main() -> None:
     client = LLMClient(stage="translate")
     names = {l: {} for l in LANGS}
     source = {l: {} for l in LANGS}
+    muse_word = {l: {} for l in LANGS}
     for lang in LANGS:
         muse = load_muse(muse_path(lang))
-        llm_rows = []
+        # ADR-QL20: every class goes to the LLM with all its synonyms. MUSE sees only the bare English word
+        # and picked wrong senses ("safe" -> безопасно, "file" -> ملف), so it is kept only as a cross-check.
         for r in rows:
-            idx = int(r["imagenet_index"])
-            hit = muse_lookup(muse, r["english"])
-            if hit is None:
-                llm_rows.append(r)
-            else:
-                names[lang][idx], source[lang][idx] = hit, "muse"
+            muse_word[lang][int(r["imagenet_index"])] = muse_lookup(muse, r["english"]) or ""
+        llm_rows = list(rows)
         if args.limit:
             llm_rows = llm_rows[:args.limit]
         for batch in batches(llm_rows):
@@ -78,13 +77,14 @@ def main() -> None:
         for r in rows:
             idx = int(r["imagenet_index"])
             w.writerow([idx, r["english"]] + [names[l].get(idx, "") for l in LANGS]
-                       + [source[l].get(idx, "") if names[l].get(idx) else "" for l in LANGS])
+                       + [source[l].get(idx, "") if names[l].get(idx) else "" for l in LANGS]
+                       + [muse_word[l].get(idx, "") for l in LANGS])
     for lang in LANGS:
         n = sum(bool(names[lang].get(int(r["imagenet_index"]))) for r in rows)
-        m = sum(source[lang].get(int(r["imagenet_index"])) == "muse" and bool(names[lang].get(int(r["imagenet_index"])))
-                for r in rows)
-        print(f"{lang}: {n}/{len(rows)} named ({m} MUSE, {n - m} LLM), leak-dropped {len(dropped[lang])}: "
-              f"{dropped[lang]}")
+        both = [int(r["imagenet_index"]) for r in rows if muse_word[lang].get(int(r["imagenet_index"]))]
+        agree = sum(muse_word[lang][i].casefold() == names[lang].get(i, "").casefold() for i in both)
+        print(f"{lang}: {n}/{len(rows)} named by the LLM; MUSE cross-check: {agree}/{len(both)} identical; "
+              f"leak-dropped {len(dropped[lang])}: {dropped[lang]}")
     print(f"spend {client.ledger.spent_hkd():.4f} HKD -> {NAMES_PATH}")
 
 

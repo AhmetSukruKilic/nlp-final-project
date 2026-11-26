@@ -337,3 +337,18 @@ pretrained=<path> --tasks mtvqa,mmstar --batch_size 1`. Use one harness for all 
 
 **Consequences:** Supersedes the spot-check parts of ADR-QL06 and ADR-QL17 (their text stays as history).
 The write-up (Q14) states that training names are machine translations not checked by native speakers.
+
+## ADR-QL20 — 2026-11-26 — Every training name from the LLM; MUSE only as a cross-check
+
+**Context:** ADR-QL06 took MUSE's first target for one-word English names. A smoke build (Q06, MUSE-only
+names) showed wrong senses, because MUSE sees only the bare word: "safe" → безопасно ("safely"; the class
+is a strongbox, сейф), "ski" → تزلج ("skiing"), "file" → ملف (a document; the class is the metal tool).
+With no native check (ADR-QL19), nothing would catch them.
+
+**Decision:** Uffe (2026-11-26): every train and dev class goes to the gateway LLM with all its ImageNet
+synonyms. MUSE's word is kept in `names.tsv` as `muse_{lang}`, a cross-check only. After the run, the three
+cases above are checked by hand; any that are still wrong are corrected and the correction is recorded in
+Q05's Notes.
+
+**Consequences:** Supersedes ADR-QL06's MUSE rule. More LLM calls (about 2,270 names, 20 per call), well
+under the 50 HKD cap. `source_{lang}` is `llm` for every named cell.
