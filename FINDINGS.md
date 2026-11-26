@@ -6,7 +6,9 @@ Interactive version: `site/index.html`.
 **Scope (2026-11-26):** the question is how a model trained on **images only** can link written words to
 their meaning. Everything about Qwen2.5-VL (the former Part V, V+1, V+3, the VLM row of V+4, the text path
 of the cross-language comparison, and the planned LoRA fine-tune) is out of scope: Qwen was trained with
-text, so it cannot answer that question. Those sections are kept in git history (`main` at ee533e0).
+text, so it cannot answer that question. The diffusion pictures (the 8-concept pilot and the pictures drawn
+from DINOv3-H vectors) are out of scope too: they redraw what the encoder holds and add no test of the claim.
+Those sections are kept in git history (`main` at ee533e0).
 
 ## Question
 
@@ -27,6 +29,9 @@ and we ask whether the model puts matching views closest together.
 - 20 ImageNet validation photos per name.
 - Languages: English, Spanish, French (Latin script), Russian (Cyrillic), Arabic, Japanese, Mandarin.
   Translations made by hand (`data/translations.tsv`).
+- Languages per section (numbers are only comparable within the same language set): sections 1 to 3
+  and 7 use all seven languages; section 4 the six non-English ones against English; section 5 English
+  only; section 6 (fonts) four: English, Spanish, Russian, Mandarin.
 - For each query (say the word image "hormiga"), the 50 candidates (say the 50 photo averages) are ranked
   by cosine similarity, after subtracting each set's own mean. A hit is the correct concept at rank 1.
   Guessing gives 1 in 50, which is 2%.
@@ -154,36 +159,7 @@ and `spelling_split.csv`.
 DINOv3-H fails on some English words that CLIP gets: limo (rank 37), robin (34), liner (34), hay (30),
 acorn (25), hare (23). Per-word ranks: `results/<user>/core/ranks.csv`. Not yet analysed.
 
-### 6. Pictures drawn from word embeddings (pilot, 8 concepts)
-
-`scripts/generate.py` turns a word-image embedding into a picture. The decoder is Stable unCLIP small,
-used as is. A linear map, fitted on 4,750 photos from the 950 ImageNet classes outside our 50, carries
-DINOv3-H embeddings into the decoder's space; it never sees a word image or a tested class. An
-independent ImageNet classifier (ConvNeXt-Tiny) then labels each drawn picture among all 1,000 classes.
-
-Sheet: `results/<user>/core/generated_dinov3_h_subset.jpg`. Green frame = right class in the
-classifier's top 5 of 1,000.
-
-| drawn from | right class in top 5 of 1,000 | right class is best of our 50 |
-|---|---|---|
-| photos of the thing (best case) | 7 of 8 | 7 of 8 |
-| English word image | 2 of 8 | 4 of 8 |
-| Spanish word image | 3 of 8 | 2 of 8 |
-| Russian word image | 1 of 8 | 2 of 8 |
-| Mandarin word image | 0 of 8 | 0 of 8 |
-
-Chance is 0.5% for top 5 of 1,000 and 2% for best of 50.
-
-- The pipeline works: fed real photo embeddings it redraws the right thing 7 times out of 8.
-- Some word images decode to the thing they name: "sock" gives a foot in a sock, "pig" a pig-like
-  animal, "library" and "biblioteca" and "библиотека" all give bookshelves, "hormiga" gives an insect.
-- Mandarin words decode to unrelated pictures, matching the retrieval result.
-- This is 8 hand-picked concepts and one random seed per picture. It illustrates the retrieval result
-  and is not evidence on its own: a decoder fills in plausible detail, and the picture shows the word
-  vector after its language's mean was removed and its length rescaled. The full 50-concept run (about
-  45 minutes) has not been done.
-
-### 7. The results do not hang on the font (SPEC V+4)
+### 6. The results do not hang on the font (SPEC V+4)
 
 Word image → photos again, with each word drawn in 4 styles (sans, the Part I font; serif; bold;
 handwriting: Caveat for Latin and Cyrillic, Ma Shan Zheng for Mandarin) and 2 size rules (each
@@ -206,66 +182,49 @@ Lowest to highest rank-1 share over the 8 renderings (chance 0.02).
   not an artefact of one font or of the larger Han size.
 - Limits: one font per style; Caveat is drawn smaller than the others at the same pixel size.
 
-### 8. Same concept, seven languages: DINOv3-H and the pictures drawn from it (SPEC X)
+### 7. Same concept, seven languages: does DINOv3-H put the translations together? (SPEC X)
 
-Does the image-only model put the seven language versions of one concept close together, and do pictures
-drawn from its vectors agree across languages? Ledger `.ledgers/crosslang-cosine/`; files in
-`results/k3ngi-b/core/`: `crosslang_embeddings.csv`, `crosslang_pictures.csv`,
-`crosslang_label_agreement.csv`, `crosslang_picture_labels.csv`, `crosslang_*_lookalike.csv`,
-`crosslang_flow.csv`.
+Part I compares each language with photos (and with the English word image). Here every language is
+compared with every other: does the image-only model put the seven word images of one concept close
+together? Ledger `.ledgers/crosslang-cosine/`; files in `results/k3ngi-b/core/`: `crosslang_embeddings.csv`,
+`crosslang_embeddings_lookalike.csv`, `crosslang_flow.csv` (group means).
 
-- Method (SPEC X): the 50 Part I concepts, one word image per language. For each of the 21 language
-  pairs, both directions, word i of language A is ranked among the 50 words of language B, each set
-  centered on its own mean; a hit is the same concept at rank 1 (chance 0.02). Clean pairs share no
+- Method (SPEC X): the 50 Part I concepts, one word image per language, all seven languages. For each of the
+  21 language pairs, both directions, word i of language A is ranked among the 50 words of language B, each
+  set centered on its own mean; a hit is the same concept at rank 1 (chance 0.02). Clean pairs share no
   letters (Russian, Arabic, Japanese, Mandarin with English); Latin pairs are en-es, en-fr, es-fr.
-- Picture path: the DINOv3-H vector, a ridge map into Stable unCLIP's CLIP ViT-L/14 space (fitted on
-  4,750 photos of the 950 untested ImageNet classes), one drawn picture per word (one seed), re-encoded by
-  the decoder's CLIP and labelled among the 50 by ConvNeXt-Tiny.
 
-DINOv3-H, word image of language A against word images of language B (`crosslang_embeddings.csv`):
+DINOv3-H, English word images against the other languages' word images (`crosslang_embeddings.csv`):
 
-| A → B | es | fr | ru | ar | ja | zh |
+| English → | es | fr | ru | ar | ja | zh |
 |---|---|---|---|---|---|---|
-| en | 0.50 | 0.28 | 0.30 | 0.06 | 0.04 | 0.02 |
+| DINOv3-H | 0.50 | 0.28 | 0.30 | 0.06 | 0.04 | 0.02 |
 
 English–Spanish 0.50 [0.36–0.64], English–Russian 0.30 [0.18–0.42]; English–Japanese and
 English–Mandarin are at chance (p 0.23 and 0.28). Arabic, Japanese and Mandarin stay at 0.00 to 0.06
 against every language, except Mandarin→Japanese 0.14 (0.04 the other way), which comes from words
 written with the same characters.
 
-Mean rank-1 share per step (brackets: the mean of the rows' 95% intervals, not an interval for the mean;
-`crosslang_flow.csv`):
+Mean rank-1 share over the pairs of each group (brackets: the mean of the rows' 95% intervals, not an
+interval for the mean; `crosslang_flow.csv`):
 
-| step | clean | Latin |
+| model | clean | Latin |
 |---|---|---|
-| DINOv3-H (Part I vector) | 0.10 [0.05–0.16] | 0.38 [0.25–0.51] |
-| bridge (the vector unCLIP is given) | 0.11 [0.05–0.19] | 0.36 [0.23–0.49] |
-| drawn picture, re-encoded | 0.07 [0.03–0.13] | 0.23 [0.12–0.34] |
-| same ConvNeXt label (chance about 0.034) | 0.05 | 0.17 |
+| DINOv3-H | 0.10 [0.05–0.16] | 0.38 [0.25–0.51] |
 | untrained ViT-B (letter shapes only) | 0.02 [0.00–0.05] | 0.16 [0.07–0.27] |
 | CLIP-B/16 (trained with English captions) | 0.05 [0.01–0.12] | 0.41 [0.27–0.55] |
 
 - Russian is the case that is not spelling: it shares no letters with English, the untrained model
   matches 0.00 of English–Russian pairs, and DINOv3-H matches 0.30.
 - Much of the Latin agreement is spelling. Look-alike split (spelling similarity at least 0.5;
-  `crosslang_embeddings_lookalike.csv`, `crosslang_pictures_lookalike.csv`): for en-fr, DINOv3-H
-  matches 0.73 of the 15 look-alike words (both directions) and 0.09 and 0.11 of the other 35; the
-  untrained ViT-B matches 0.53 and 0.73 of the look-alikes too, and 0.06 and 0.03 of the others.
-- The bridge keeps what DINOv3-H has (clean 0.10 to 0.11); the drawn pictures are lower (0.07), but with
-  intervals this wide the drop cannot be told apart from no drop. Labels agree above chance in 6 of 21
-  pairs, all among en/es/fr/ru (en-es 0.24 against chance 0.03); for the clean pairs only en-ru (0.14
-  against 0.024, p 0.002).
-- Pictures drawn from Arabic, Japanese and Mandarin words are mostly grey grids and textures, not objects
-  (contact sheet `crosslang_pictures_dinov3_h.jpg`). ConvNeXt names the right class for 0.04, 0.02 and
-  0.02 of them, against 0.40 for English and 0.78 for the photo means (`crosslang_picture_labels.csv`).
-  The decoder works (photo means), so the picture shows what the word vector carries, and for these
-  scripts it carries little.
-- Answer: across languages, DINOv3-H groups the same concept only where Part I found reading (English,
-  Spanish, French, Russian), partly beyond spelling (Russian). A picture generator fed its vectors draws
-  only that; it does not add agreement the encoder lacks.
-- Limits: one seed per picture; translations made by one person and not reviewed; Japanese katakana
-  loanwords that sound like English (アコーディオン) are not caught by the spelling split; 50 concepts per
-  pair and 8 or 6 rows per group.
+  `crosslang_embeddings_lookalike.csv`): for en-fr, DINOv3-H matches 0.73 of the 15 look-alike words (both
+  directions) and 0.09 and 0.11 of the other 35; the untrained ViT-B matches 0.53 and 0.73 of the
+  look-alikes too, and 0.06 and 0.03 of the others.
+- Answer: DINOv3-H puts translations together only where Part I found reading (English, Spanish, French,
+  Russian), and beyond spelling for Russian; Arabic, Japanese and Mandarin translations are not grouped,
+  with each other or with anything else.
+- Limits: translations made by one person and not reviewed; Japanese katakana loanwords that sound like
+  English (アコーディオン) are not caught by the spelling split; 50 concepts per pair and 8 or 6 rows per group.
 
 ## What this means
 
@@ -291,8 +250,8 @@ Mean rank-1 share per step (brackets: the mean of the rows' 95% intervals, not a
   and long words are rendered smaller to fit. Some class names are culturally specific (burrito, bagel).
   Japanese and Mandarin share several words written identically (火山, 海岸, 注射器).
 - 50 concepts per cell: one word is 2 points, and the split tables rest on 13 to 37 words.
-- Not a significance test between the steps of section 8: its brackets are means of per-pair
-  intervals, not intervals for the step means, and each picture is drawn with one seed.
+- Not a test between groups in section 7: its brackets are means of per-pair intervals, not intervals
+  for the group means.
 
 ## Next
 
@@ -311,10 +270,7 @@ bash scripts/setup.sh
 .venv/bin/python -m scripts.seed_check
 .venv/bin/python -m scripts.nearest_photos
 .venv/bin/python -m scripts.build_site
-.venv/bin/python -m scripts.generate --words ant fly castle lemon sock volcano pig library   # about 7 GB download
 .venv/bin/python -m scripts.run_paired        # from ranks.csv, no model, seconds
-.venv/bin/python -m scripts.run_rendering --models dinov3_h clip_b16 untrained_vitb   # section 7, needs run_core
-.venv/bin/python -m scripts.run_crosslang_embed --sources partI   # section 8, seconds, from saved arrays
-.venv/bin/python -m scripts.run_crosslang_pictures --stage bridge
-.venv/bin/python -m scripts.run_crosslang_pictures --stage picture   # about 1 hour of unCLIP
+.venv/bin/python -m scripts.run_rendering --models dinov3_h clip_b16 untrained_vitb   # section 6, needs run_core
+.venv/bin/python -m scripts.run_crosslang_embed --sources partI   # section 7, seconds, from saved arrays
 ```

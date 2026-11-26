@@ -71,6 +71,7 @@ All results under `results/<user>/core/` (`src.config.CORE_DIR`), arrays under
 | D11 | Who extracts Qwen embeddings (ADR-XL11, supersedes the sources in ADR-XL04) | This ledger, task C11: shared `src/qwen_states.py` + one npz for all 7 languages and stages; qwen-lora Q15/Q16 import it and wait for it | Owner's call; one code path for base and adapters |
 | D12 | Second picture path from Qwen's hidden states (ADR-XL17) | C12: ridge bridge from Qwen LM layer 36 (last token) to unCLIP's CLIP-L space, fitted on the same 4,750 untested-class photos; draw/score as C08 into a separate cache | C09 showed the two paths start from different encoders; one vector, two decoders separates encoder from generator |
 | D13 | Scope (ADR-XL18) | Image-only: every Qwen task retired (C04–C06, C11–C13); FINDINGS, SPEC, site report only image-only models (C14) | Qwen was trained with text, so it cannot test how an image-only model understands words |
+| D14 | Diffusion pictures (ADR-XL19) | Out of scope: C07, C08 retired; reports keep DINOv3-H's own vectors only | Pictures redraw the encoder vector; no test of reading |
 
 ## The metric (core mechanic)
 

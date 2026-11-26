@@ -1,7 +1,9 @@
 # Cross-language cosine ledger — State
 
 Last updated: 2026-11-26
-Last session ended: **C14 done (2026-11-26)**: image-only scope (ADR-XL18). Every Qwen task retired (C04, C05,
+Last session ended: **2026-11-27: diffusion out of scope too (ADR-XL19), C07 and C08 retired.** In scope:
+C01–C03 (and C09's DINOv3-H group means).
+Prior: **C14 done (2026-11-26)**: image-only scope (ADR-XL18). Every Qwen task retired (C04, C05,
 C06, C11, C12, C13); FINDINGS, SPEC and the results page report only image-only models. Nothing left to run.
 Prior: **C12 done (2026-11-26)**: Qwen bridge pictures. Clean-pair agreement: Qwen L36 0.515,
 bridge 0.518, picture 0.193 (C08 DINOv3 picture 0.072); Mandarin pictures labelled right 0.36 (C08 0.02). Both the
@@ -118,8 +120,8 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 | C04 | Embeddings: Qwen LM layers 0–36, seven languages | | retired (ADR-XL18) | C03, C11 |
 | C05 | Embeddings: Qwen vision stages S0–S2 | | retired (ADR-XL18) | C03, C11 |
 | C06 | Text generator: Qwen next-token output and replies | | retired (ADR-XL18) | C01, C02 |
-| C07 | Image generator: bridge stage (no drawing) | | done | C01, C02 |
-| C08 | Image generator: draw, re-encode and label 400 pictures | | done | C07 |
+| C07 | Image generator: bridge stage (no drawing) | | retired (ADR-XL19) | C01, C02 |
+| C08 | Image generator: draw, re-encode and label 400 pictures | | retired (ADR-XL19) | C07 |
 | C09 | Where agreement appears or disappears (flow) | | done | C03, C04, C05, C06, C08 |
 | C10 | FINDINGS and results-page section | | done | C09 |
 | C11 | Shared Qwen embedding extraction (blocks qwen-lora Q15, Q16) | | retired (ADR-XL18) | — |

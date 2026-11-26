@@ -349,3 +349,18 @@ to settle with Uffe.
 
 **Consequences:** older Notes and ADRs about the Qwen paths were true when written. The `crosslang_flow.csv`
 Qwen rows stay on disk. SPEC gets a dated scope note; PR #11 (C13) closed unmerged.
+
+## ADR-XL19 — 2026-11-27 — Diffusion pictures out of scope too (supersedes ADR-XL06, XL07, XL15 for reporting)
+
+**Context:** after ADR-XL18 the team (owner, 2026-11-26/27) narrowed the scope further: keep what came before
+Qwen and diffusion (Uffe: "i think it's most before anything qwen and diffusion. Then we are good"; owner: "yes
+do that no need to change font one"). Pictures drawn by unCLIP only redraw what the encoder vector holds
+(C08: photo means labelled right 0.78, so the decoder works); they add no test of how an image-only model reads.
+
+**Decision:** C07 and C08 are `retired`. FINDINGS drops the 8-concept pilot (old section 6) and the picture half of
+the cross-language section; the site hides the pictures panel and shows only DINOv3-H's own vectors and the Part I
+references in the cross-language table. `docs/diffusion-decode.md` and `.ledgers/plans/diffusion-full-run.md` move
+to `oldplans/`. The font section (V+4, Part I models) stays unchanged. Code and results stay in git.
+
+**Consequences:** the cross-language section now rests on C03 alone (with C09's group means for DINOv3-H, which
+equal C03's rows). FINDINGS states which languages each section uses (7, 6, English only, or 4 for the fonts).

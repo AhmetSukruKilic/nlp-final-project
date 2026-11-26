@@ -10,8 +10,10 @@ the expansion.
 **Scope change (2026-11-26, team decision):** the question is how a model trained on images only can link
 written words to their meaning. Qwen2.5-VL was trained with text, so it cannot answer that. Out of scope
 from now on: Part V, V+1, V+2, V+3, the VLM rows of V+4, the Qwen parts of section X (text path, Qwen
-embeddings and the Qwen picture path), and any fine-tuning of the VLM. Their text below is kept as a
-record of what was planned and built; FINDINGS no longer reports them.
+embeddings and the Qwen picture path), and any fine-tuning of the VLM. Also out of scope: the diffusion
+pictures (Part I's 8-concept pilot, `scripts/generate.py`, `scripts/nn_decode.py`, and section X's DINOv3-H
+picture path), which redraw what the encoder holds and add no test of the claim. Their text below is kept
+as a record of what was planned and built; FINDINGS no longer reports them.
 
 ## Question
 
@@ -396,7 +398,7 @@ Priority among these: V+5 and V+1 first, then V+3 and V+4, V+2 if time allows.
 
 ## X. Cross-language agreement of outputs
 
-Since 2026-11-26: only the image-only parts stay (Part I models, the DINOv3-H picture path); the Qwen parts are out of scope.
+Since 2026-11-26: only the Part I models' word-image comparisons stay; the Qwen parts and the DINOv3-H picture path (diffusion) are out of scope.
 
 
 Part I ranks each language's word images against English word images only; Part V compares Mandarin
