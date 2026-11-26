@@ -42,7 +42,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 |----|-------|------|--------|------------|
 | Q07 | LoRA training script and Mac smoke run | | done | Q06 (2-data) |
 | Q08 | DTU HPC setup and smoke job | | done | Q07 |
-| Q09 | Learning-rate sweep and final runs (gated) | | todo | Q08, Q15 (1-gate) |
+| Q09 | Learning-rate sweep and final runs (gated) | | in_progress (sweep submitted) | Q08, Q15 (1-gate) |
 
 ## Critical path
 

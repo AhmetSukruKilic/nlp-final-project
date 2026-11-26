@@ -1,5 +1,5 @@
 # Q09 — Learning-rate sweep and final runs
-REPO: this · Depends: Q08, Q15 (1-gate) · Status: todo
+REPO: this · Depends: Q08, Q15 (1-gate) · Status: in_progress
 Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
@@ -81,3 +81,10 @@ git check-ignore -q "$(.venv/bin/python -c 'from src.config import RESULTS_DIR; 
 Expected: tests pass, a table with 3 rows per run the gate allowed (6 if both), `adapters ignored`.
 
 ## Notes
+
+2026-11-26 (HPClaude on DTU HPC, for Uffe):
+- **Gate verdicts (Q15, `vlm_gate.csv`):** es `train-A`; ru `train-B` (borderline); ar `train-B`.
+  **Runs allowed:** run A (LM LoRA, `lm`) and run B (vision LoRA, `vision`). No `rethink`/`drop` language.
+- Dataset rebuilt on HPC from Ahmet's `names.tsv` (`python -m scripts.build_ft_dataset`): train 33,824 /
+  dev 2,400, sha256 `c032a9e4…` / `7c9f91bf…`, both equal to `dataset_stats.json` (M004). Tests: 176 passed, 3 skipped.
+- Sweep submitted with `WALL=03:00 bash hpc/sweep.sh` (Q08 timing): lm and vision x lr {5e-5, 1e-4, 2e-4}, seed 0.
