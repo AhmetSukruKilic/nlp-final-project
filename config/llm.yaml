@@ -12,9 +12,9 @@ cache_path: cache/llm.sqlite
 # Retry policy, as in SatIR.
 timeouts:
   connect_s: 10        # fixed per attempt
-  read_s: 55           # first attempt; grows x1.5 per attempt
-  read_cap_s: 120      # authors' read-timeout cap
-  total_cap_s: 300     # wall-clock cap for one call across all attempts
+  read_s: 120          # first attempt; grows x1.5 per attempt (was 55: Q05 doubled-token retries took longer)
+  read_cap_s: 240      # read-timeout cap (was 120, SatIR authors' value)
+  total_cap_s: 900     # wall-clock cap for one call across all attempts (was 300)
 retries:
   max_attempts: 5      # 429 / 5xx / timeouts / connection errors only
   base_backoff_s: 1

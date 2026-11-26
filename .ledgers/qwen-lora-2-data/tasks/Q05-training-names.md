@@ -1,5 +1,5 @@
 # Q05 — Training names in es, ru, ar
-REPO: this · Depends: Q03, Q04 · Status: blocked
+REPO: this · Depends: Q03, Q04 · Status: done
 Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
@@ -53,17 +53,17 @@ Training needs the name of every train and dev class in Spanish, Russian and
 - `data/finetune/names.tsv` — create (`imagenet_index, english, es, ru, ar, source_es, source_ru, source_ar`)
 
 ## Steps
-- [ ] Check and download the three MUSE files.
-- [ ] Write `src/ft_names.py`; prompt: system "You translate ImageNet class names into {Language}. Give
+- [x] Check and download the three MUSE files.
+- [x] Write `src/ft_names.py`; prompt: system "You translate ImageNet class names into {Language}. Give
       the common everyday name a native speaker would use, singular, no article.", user: a JSON list of
       `{imagenet_index, synonyms}`.
-- [ ] Tests: MUSE used for a one-word name it lists; multi-word name goes to the LLM list; leak rule
+- [x] Tests: MUSE used for a one-word name it lists; multi-word name goes to the LLM list; leak rule
       blanks an exact case-folded match and keeps a near-match; spot sample deterministic, 30 per language;
       schema rejects a reply missing an index (negative case).
-- [ ] Dry run with `--limit 20` (one LLM batch per language, live mode); read the 60 names and fix the
+- [x] Dry run with `--limit 20` (one LLM batch per language, live mode); read the 60 names and fix the
       prompt before the full run if any is a description instead of a name.
-- [ ] Full run; print counts per language and source, leak drops, empty cells, spend in HKD.
-- [ ] Hygiene: check `git status --porcelain`: no `.env`, `cache/`, weights, adapters or `*.npz` staged (the `verify-data-hygiene` skill was removed on 2026-11-25, PR #6).
+- [x] Full run; print counts per language and source, leak drops, empty cells, spend in HKD.
+- [x] Hygiene: check `git status --porcelain`: no `.env`, `cache/`, weights, adapters or `*.npz` staged (the `verify-data-hygiene` skill was removed on 2026-11-25, PR #6).
 
 ## Definition of done
 - Every train and dev class has a non-empty `es`, `ru`, `ar` cell, except leak-dropped ones (listed in Notes).
@@ -107,3 +107,11 @@ Expected: tests pass, `cmp` silent (second run served from cache), three lines w
 - Full run in progress; the gateway times out now and then (read timeout 55 s) and the script stops. Every
   finished batch is in `cache/llm.sqlite` (local, gitignored), so a rerun of `python -m scripts.build_ft_names`
   resumes and pays only for missing batches. About 0.04 HKD per batch.
+- Full run done 15:37. The gateway dropped connections and one batch kept timing out (reasoning used all 2,048
+  tokens, the client's doubled-token retry ran past the 55 s read timeout). `config/llm.yaml` timeouts raised:
+  read 55 → 120 s, read cap 120 → 240 s, total cap 300 → 900 s. Timeouts are not in the cache key, so earlier
+  batches stayed cached; max_tokens unchanged.
+- Result: es 755/756, ru 756/756, ar 753/756 named by the LLM. Leak-dropped (ADR-QL05): es [718 pier], ar [453
+  bookcase, 454 bookshop, 718 pier] (Arabic مكتبة is the test word for library). MUSE cross-check identical:
+  es 111/172, ru 90/159, ar 24/101. No Latin letter in any ru/ar cell. Spend 7.47 HKD (cap 50).
+- Verification passed: 124 tests; second run served from cache, `cmp` silent; three count lines as above.

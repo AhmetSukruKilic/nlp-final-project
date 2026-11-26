@@ -41,8 +41,8 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 | ID | Title | Repo | Status | Depends on |
 |----|-------|------|--------|------------|
 | Q03 | Leakage-proof class split | | done | — |
-| Q04 | Port the SatIR LLM client | | blocked (code and offline tests done; live smoke needs Uffe's key) | — |
-| Q05 | Training names in es, ru, ar | | blocked (code and tests done; run needs a gateway key that works: HTTP 401) | Q03, Q04 |
+| Q04 | Port the SatIR LLM client | | done | — |
+| Q05 | Training names in es, ru, ar | | done | Q03, Q04 |
 | Q06 | Dataset builder | | in_progress (code, tests and smoke build done; real build waits for Q05 names.tsv) | Q03, Q05 |
 
 ## Critical path
