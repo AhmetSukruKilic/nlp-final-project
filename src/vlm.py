@@ -70,18 +70,49 @@ def layer_rows(Q: np.ndarray, C: np.ndarray, n_perm: int = N_PERM_LAYER, seed: i
     return rows
 
 
+def adapter_target(adapter_dir) -> str:
+    """`lm` or `vision`, from the saved adapter's target_modules (the Q07 regexes) and merger file."""
+    import json
+    from pathlib import Path
+
+    from src.ft_train import MERGER_FILE, TARGETS
+
+    d = Path(adapter_dir)
+    modules = json.loads((d / "adapter_config.json").read_text())["target_modules"]
+    found = [t for t, regex in TARGETS.items() if modules == regex]
+    if len(found) != 1:
+        raise ValueError(f"{d}: target_modules {modules!r} is neither Q07 target ({sorted(TARGETS)})")
+    if found[0] == "vision" and not (d / MERGER_FILE).exists():
+        raise ValueError(f"{d}: vision adapter without {MERGER_FILE}")
+    return found[0]
+
+
+def merge_adapter(model, adapter_dir):
+    """Base model + Q07 adapter (and its trained merger for `vision`), merged into plain modules.
+    The result has no PEFT wrappers, so the same module paths and hooks work as for the base model."""
+    from src.ft_train import load_adapter
+
+    return load_adapter(model, adapter_target(adapter_dir), adapter_dir).merge_and_unload().eval()
+
+
 class VLM:
-    def __init__(self, model_id: str = VLM_ID, device: str | None = None):
+    def __init__(self, model_id: str = VLM_ID, device: str | None = None, adapter: str | None = None):
         import torch
         from transformers import AutoModelForImageTextToText, AutoProcessor
 
         from src.embed import pick_device
 
         self.model_id = model_id
+        self.adapter = adapter
         self.device = device or pick_device()
         self.processor = AutoProcessor.from_pretrained(model_id)
-        self.model = AutoModelForImageTextToText.from_pretrained(model_id, dtype=torch.float32)
-        self.model.eval().to(self.device)
+        model = AutoModelForImageTextToText.from_pretrained(model_id, dtype=torch.float32)
+        if adapter is not None:
+            model = merge_adapter(model, adapter)  # before the hooks, so they sit on plain decoder layers
+        self._attach(model.eval().to(self.device))
+
+    def _attach(self, model) -> None:
+        self.model = model
         self._lm = self.model.model.language_model
         self._captured: list = []
         self._lm.layers[0].register_forward_pre_hook(self._keep_input, with_kwargs=True)

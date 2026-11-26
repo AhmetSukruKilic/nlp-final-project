@@ -1,7 +1,9 @@
 # Qwen LoRA 4 — Evaluation and write-up — State
 
 Last updated: 2026-11-25
-Last session ended: **Q11 done: ADR-QL18 picks MTVQA and MMStar (VLMEvalKit).**
+Last session ended: **Q10 code and tests done on `claude/q10-adapter-option` (real-model checks left for DTU HPC); Q13 setup notes written.**
+
+Prior: Q11 done: ADR-QL18 picks MTVQA and MMStar (VLMEvalKit).
 
 Prior: Ledger split from `.ledgers/qwen-lora/` (ADR-QL15), no task started. Tasks keep
 their Q-numbers. Shared plan, decisions (ADR-QL log) and reference stay in `.ledgers/qwen-lora/`.
@@ -41,7 +43,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 
 | ID | Title | Repo | Status | Depends on |
 |----|-------|------|--------|------------|
-| Q10 | Adapter option in the evaluation scripts | | todo | Q02 (1-gate), Q07 (3-training) |
+| Q10 | Adapter option in the evaluation scripts | | in_progress (code + tests on `claude/q10-adapter-option`; HPC checks pending) | Q02 (1-gate), Q07 (3-training) |
 | Q11 | Pick the outside benchmarks | | done | — |
 | Q12 | Evaluate every adapter, base vs fine-tuned tables | | todo | Q09 (3-training), Q10 |
 | Q13 | Run the outside benchmarks | | todo | Q09 (3-training), Q11 |
