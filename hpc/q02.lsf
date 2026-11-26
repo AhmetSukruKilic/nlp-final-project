@@ -19,6 +19,7 @@ export HF_HOME="$WORK/hf_cache"
 export HF_HUB_OFFLINE=1          # weights were fetched by hpc/setup.sh
 export RESULTS_USER=uffe0520     # results go to results/uffe0520/ (src/config.py)
 module load python3 2>/dev/null || true
+unset PYTHONHOME PYTHONPATH   # the DTU python3 module sets these, which breaks .venv
 nvidia-smi
 
 PY=.venv/bin/python

@@ -17,6 +17,7 @@ if [ ! -e .downloads ]; then ln -s "$WORK/downloads" .downloads; fi
 
 # Python: pick the newest python3 module the cluster offers (list them with `module avail python3`).
 module load python3 2>/dev/null || echo "no python3 module loaded; using $(command -v python3)"
+unset PYTHONHOME PYTHONPATH   # the DTU python3 module sets these, which breaks .venv
 
 # scripts/setup.sh builds .venv, installs requirements.txt (CUDA torch on Linux), fetches the fonts and
 # the photos, and runs the tests. Nothing in it is Mac-specific.
