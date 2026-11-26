@@ -88,3 +88,11 @@ Expected: tests pass, a table with 3 rows per run the gate allowed (6 if both), 
 - Dataset rebuilt on HPC from Ahmet's `names.tsv` (`python -m scripts.build_ft_dataset`): train 33,824 /
   dev 2,400, sha256 `c032a9e4…` / `7c9f91bf…`, both equal to `dataset_stats.json` (M004). Tests: 176 passed, 3 skipped.
 - Sweep submitted with `WALL=03:00 bash hpc/sweep.sh` (Q08 timing): lm and vision x lr {5e-5, 1e-4, 2e-4}, seed 0.
+- Sweep status 2026-11-26 11:35: `lm_lr5e-5_s0` and `lm_lr1e-4_s0` finished on L40S (~88 min each):
+  dev_mean 0.2933 for both (es 0.4225/0.425, ru 0.3425/0.33, ar 0.115/0.125), final loss 0.22/0.13. A tie
+  so far; the pick rule sends it to the lower rate unless 2e-4 wins. Remaining four runs queued since 09:15
+  (gpua100/gpul40s ~3,000 pending each, no per-user cap). Base-model reference on the same dev metric:
+  `hpc/oneoff/base_dev.py` (job `base_dev`, writes `~/q02_work/runs/base_dev/dev_metric.json`), queued.
+- **To resume** (any session): `bjobs`; when all six `~/q02_work/runs/*_s0/summary.json` say finished,
+  `.venv/bin/python -m scripts.collect_ft_runs ~/q02_work/runs`, write the "Learning rates" ADR (next free
+  number is ADR-QL22), then `SEEDS="1 2" LRS_lm=<pick> LRS_vision=<pick> WALL=03:00 bash hpc/sweep.sh`.
