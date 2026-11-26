@@ -67,13 +67,13 @@ changed), `src/spelling.py`, every existing test.
 - `tests/test_crosslang.py` — create
 
 ## Steps
-- [ ] Write `pair_rows`: for each pair (A, B) in `PAIRS` with both present, call `layer_rows(E[A], E[B])`
+- [x] Write `pair_rows`: for each pair (A, B) in `PAIRS` with both present, call `layer_rows(E[A], E[B])`
       and `layer_rows(E[B], E[A])`, add `lang_a, lang_b` and the four cosine columns per layer.
-- [ ] Write `pair_rows_cross`, `lookalike_rows`, `agreement_rows` (same = mean of `out_a[i] == out_b[i]`;
+- [x] Write `pair_rows_cross`, `lookalike_rows`, `agreement_rows` (same = mean of `out_a[i] == out_b[i]`;
       interval `bootstrap_ci` over concepts; chance = mean `same` over `n_perm` random
       permutations of B's concepts (`np.random.default_rng(seed)`); p = share of shuffles with `same >=` observed, `(1 + ge) / (1 + n_perm)`;
       `both_correct` when `correct` is given), `normalize_reply`, `best_layer`, `plot_heatmap`.
-- [ ] Tests (named): `test_pair_rows_identical_languages` (B = A + small noise → top1 = 1, gap > 0, p small);
+- [x] Tests (named): `test_pair_rows_identical_languages` (B = A + small noise → top1 = 1, gap > 0, p small);
       `test_pair_rows_shuffled_is_chance` (B rows permuted → top1 ≤ 0.1, p > 0.05: the negative case);
       `test_gap_equals_cos_same_minus_cos_diff`; `test_directions_share_cosines` (A→B and B→A cos equal);
       `test_two_d_equals_three_d`; `test_row_count_seven_languages` (42 rows per layer, 21 unordered);
@@ -101,3 +101,44 @@ print('ok', x.COLUMNS)"
 Expected: all tests pass (51 + the new ones); a PASSED count of at least 15; `ok` and the column list.
 
 ## Notes
+2026-11-25, lane A (branch `crosslang-cosine-a`).
+
+**Built.** `src/crosslang.py`: the contract names and signatures exactly as in "Files touched", plus one
+extra constant `AGREEMENT_COLUMNS` (the `agreement_rows` keys in order). The ranking is `layer_rows`
+called as is. The cosine columns use `similarity(..., centered=True/False)`. Importing the module loads
+neither torch nor matplotlib (matplotlib is imported inside `plot_heatmap`, Agg canvas, no pyplot).
+`tests/test_crosslang.py`: 17 tests (the 15 named ones, `test_constants`, `test_import_does_not_load_torch`).
+Full suite 68 passed (51 + 17). The new file also passes with `-W error` (no warnings).
+
+**Readings the task leaves open (none changes a number on real data):**
+- (n, D) input gets `layer = None` in `pair_rows`/`pair_rows_cross`, because ADR-XL09 says `layer` only for
+  LM and state. `lookalike_rows` has no `layer` key for (n, D) input, as the task says.
+- Keys outside `LANGS` raise `ValueError`. Photos go in through `against`.
+- `agreement_rows`: each pair gets a fresh `np.random.default_rng(seed)`, as `permutation_pvalue` and
+  `bootstrap_ci` do per row, so a pair's numbers do not depend on which other pairs are present. `p`
+  compares integer counts (exact). Two equal empty replies count as "same" (the spec read literally).
+- `normalize_reply`: punctuation means Unicode category P* and is removed, not replaced by a space
+  ("hot-dog" → "hotdog"). Inner whitespace is left as is.
+- `best_layer`: keeps `route == "pixels"`, `readout == "last"`, `stage == "LM"` where those columns exist.
+  It drops photo rows and rows without a layer. A layer with any NaN `top1` has no mean and is skipped.
+  Means within 1e-12 count as a tie, and the earliest layer wins.
+- `plot_heatmap`: `Reds` 0-1 for `top1`, `RdBu_r` symmetric for `gap`, values written in the cells,
+  diagonal grey. It raises if a language pair appears twice (more than one layer passed in).
+
+**Checks on real inputs (read-only, nothing written):** `lookalike_rows` on `data/translations.tsv` gives
+look-alike counts en-es 13, en-fr 15, es-fr 20, ja-zh 11 (as ADR-XL03). On the 3 `core_*.npz` in this
+user's `EMBEDDINGS_DIR`, `pair_rows(E, against=photo)` equals run_core's formulas (`topk_accuracy`,
+`bootstrap_ci`, median rank, `match_gap`, diagonal mean) exactly on all 13 lang→photo and lang→en pairs
+(max |diff| 0). **For C03:** those npz are not the arrays behind `results/ahmetsukrukilic/core/metrics.csv`.
+For dinov3_h, fr→en top1 is 0.32 here against 0.30 there, and ja→en 0.00 against 0.02. So C03's "match
+metrics.csv exactly" needs the owner's npz, or a metrics.csv made from the same npz.
+
+**Verification.** The command run as written: the full suite passes (68), then `grep -c PASSED` prints 0
+and stops the chain. `-q` and `-v` together cancel out to the default verbosity, so pytest prints dots,
+not PASSED lines. No code change can fix that. Run separately: `pytest tests/test_crosslang.py -v |
+grep -c PASSED` → 17, and the import check prints `ok` and the 19 columns.
+
+ADR-XL13 follow-up (2026-11-25): in `agreement_rows` an empty output (`""`, `None`, and a float NaN, which is
+how pandas reads an empty CSV cell) never agrees, not even with another empty one, in `same` and in every
+shuffle. `n` stays the number of concepts, and integer labels (0 included) are unaffected. New test
+`test_agreement_empty_output_never_agrees`; suite 69 passed.

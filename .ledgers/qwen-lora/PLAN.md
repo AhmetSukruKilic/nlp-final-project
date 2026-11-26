@@ -51,7 +51,7 @@ the same (ADR-QL08). Part I code (`scripts/run_core.py`, the three Part I models
 | ADR-QL03 | Training task | Both directions: word image in X → English name; photo → name in X | Teaches meaning, not reading (reading is already at ceiling) |
 | ADR-QL04 | Where LoRA goes | Run A: LM only. Run B: ViT LoRA + merger fully trained. 3 seeds each | Locates the gap; ties to Part V layer curves |
 | ADR-QL05 | Train/test split | ImageNet classes outside all 200 paper names, minus word overlap with test names; 50 of them held out as dev classes | No test leakage |
-| ADR-QL06 | Training data | ImageNet val parquet (50 photos per class, already downloaded); names from MUSE, gateway LLM for gaps; 30-per-language native spot check | Photos on disk; names traceable by source |
+| ADR-QL06 | Training data | ImageNet val parquet (50 photos per class, already downloaded); names from MUSE, gateway LLM for gaps; no native spot check (ADR-QL19) | Photos on disk; names traceable by source |
 | ADR-QL07 | Compute | DTU HPC, LSF; fp16 on V100, bf16 on A100; job files in `hpc/` | The cluster the owner has |
 | ADR-QL08 | Evaluation | Part V, V+3, V+1 scripts unchanged except `--adapter`/`--tag`; Part V and V+3 on 7 languages | Same scorer for base and fine-tuned |
 | ADR-QL09 | Outside benchmarks | One multilingual + one English benchmark, picked by research task Q11 | Gain must show beyond our 50 words |
@@ -71,7 +71,6 @@ Committed (small, text):
   role` (`train` or `dev`). Built by Q03, deterministic from `SEED`.
 - `data/finetune/names.tsv` — `imagenet_index, english, es, ru, ar, source_es, source_ru, source_ar`
   (`muse` or `llm`). Built by Q05.
-- `data/finetune/spot_check.tsv` — 30 random rows per language for native review, with a `verdict` column.
 - `data/finetune/dataset_stats.json` — counts per split, language, direction. Built by Q06.
 - `results/<user>/core/ft_*.csv|png` — sweep, runs, comparisons, benchmarks.
 

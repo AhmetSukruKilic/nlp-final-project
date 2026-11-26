@@ -1,5 +1,5 @@
 # C08 — Image generator: draw, re-encode and label 400 pictures
-REPO: this · Depends: C07; owner confirms ADR-XL07 · Status: blocked
+REPO: this · Depends: C07 · Status: done
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -44,7 +44,7 @@ the same label to the pictures of two languages? Inference only; no post-trainin
 - Sanity check, not data: for the 40 pilot JPEGs (`generated/dinov3_h/{photo,en,es,ru,zh}/<word>.jpg`),
   the cosine between the JPEG's re-encoding and the matching new PNG's. Expected above 0.9; report the
   minimum and mean in Notes.
-- Commit (ADR-XL08, proposed): CSVs, heatmaps, the contact sheet. Do not stage the PNGs under
+- Commit (ADR-XL08, confirmed in ADR-XL16): CSVs, heatmaps, the contact sheet. Do not stage the PNGs under
   `generated/dinov3_h/nn_decode/` unless the owner has said otherwise.
 
 ## Context (anchors)
@@ -71,13 +71,13 @@ the same label to the pictures of two languages? Inference only; no post-trainin
 - `results/<user>/embeddings/crosslang_pictures_dinov3_h.npz` — create (gitignored; re-encodings)
 
 ## Steps
-- [ ] Confirm ADR-XL07 is confirmed in `DECISIONS.md`; flip this row to `in_progress`.
-- [ ] Add `--stage picture` and `--smoke`; run `--smoke` (6 pictures, about 1 minute after the decoder loads).
-- [ ] Full run in the background; note the wall time and how many pictures were reused.
-- [ ] Re-encode, label, score; write the CSVs, heatmap and contact sheet; the pilot JPEG sanity check.
-- [ ] Open the heatmap and the contact sheet with Read; run the `verify-experiment` skill.
-- [ ] `git status --porcelain`: stage only the files listed above except the PNGs and the npz.
-- [ ] Notes: per group mean top1 at `dino`, `bridge`, `picture`; label agreement for the clean pairs vs
+- [x] Confirm ADR-XL07 is confirmed in `DECISIONS.md`; flip this row to `in_progress`.
+- [x] Add `--stage picture` and `--smoke`; run `--smoke` (6 pictures, about 1 minute after the decoder loads).
+- [x] Full run in the background; note the wall time and how many pictures were reused.
+- [x] Re-encode, label, score; write the CSVs, heatmap and contact sheet; the pilot JPEG sanity check.
+- [x] Open the heatmap and the contact sheet with Read; run the `verify-experiment` skill.
+- [x] `git status --porcelain`: stage only the files listed above except the PNGs and the npz.
+- [x] Notes: per group mean top1 at `dino`, `bridge`, `picture`; label agreement for the clean pairs vs
       chance; the photo-reference rows; whether pictures collapse onto a few labels (`cos_diff` high,
       few distinct `label50`).
 
@@ -109,3 +109,28 @@ git status --porcelain | grep -E 'generated/.*\.png$|\.npz$' | grep -v '^??' && 
 Expected: tests pass; mean rank-1 for `dino`, `bridge`, `picture`; a 21-row label table; "no PNG or npz staged".
 
 ## Notes
+- 2026-11-26, Ahmet's Mac (48 GB), `RESULTS_USER=k3ngi-b` (owner decision; outputs under `results/k3ngi-b/`).
+  ADR-XL07/XL08 confirmed by the owner as ADR-XL15/XL16 before the run.
+- Smoke: 6 pictures (3 concepts × photo, en) drawn in 54 s, 7.8 s each; re-encodings finite; no CSV written.
+- Full run (`--stage picture`): 400 needed, 6 reused (the smoke pictures), 394 drawn in 3476 s (58 min,
+  8.8 s each); re-encode + label a few minutes more. Only the `picture` stage is scored; `merge_rows` (9a172f4)
+  kept C07's `dino`/`bridge` rows byte-for-byte (git diff: +49 / +8 lines, 0 deleted).
+- Pilot sanity check (40 pilot JPEGs vs new PNGs, re-encoded): cosine min 0.937, mean 0.981 (expected > 0.9).
+- Mean over the 42 word pairs: top1 `dino` 0.119, `bridge` 0.117, `picture` 0.071 (chance 0.02). Latin
+  group (en/es/fr): 0.383 → 0.360 → 0.227. Clean (Latin vs non-Latin) group: 0.097 → 0.108 → 0.072.
+  Agreement survives the bridge almost intact and loses about 40% at the drawing step.
+- Photo reference (word picture vs photo-mean picture, top1): en 0.42, es 0.22, fr 0.16, ru 0.16, ar 0.06,
+  ja 0.02, zh 0.02 (dino stage: en 0.70, es 0.42, fr 0.24, ru 0.30, ar 0.00, ja 0.02, zh 0.00).
+- Labels (ConvNeXt-Tiny, among the 50): correct photo 0.78, en 0.40, es 0.28, fr 0.18, ru 0.16, ar 0.04,
+  ja 0.02, zh 0.02. Label agreement above chance (p < 0.05) in 6 of 21 pairs, all among en/es/fr/ru
+  (en–es 0.24 vs chance 0.03). Clean pairs: en–ru 0.14 vs 0.024 (p 0.002); en–ar 0.06 vs 0.040 (p 0.32);
+  en–ja and en–zh 0.00.
+- Collapse: raw cosine of re-encodings is high for every pair (`picture` cos_same_raw 0.652, cos_diff_raw
+  0.637; `bridge` 0.567/0.520) — pictures share a common look, which centering removes. ar/ja/zh
+  pictures fall onto fewer labels (21 distinct of 50 each, top label used 7–8 times) vs photo 41, en 31;
+  on the contact sheet they are mostly grey grid/texture pictures (the rendered-script look), not objects.
+- Deterministic: rerun on the cached pictures (400 reused, 0 drawn) gave byte-identical
+  `crosslang_pictures*.csv`, `crosslang_picture_labels.csv`, `crosslang_label_agreement.csv`.
+- Verification command passed (81 tests; 21 label rows; "no PNG or npz staged"). verify-experiment: PASS.
+- Not committed (ADR-XL16): 400 PNGs under `results/k3ngi-b/core/generated/dinov3_h/nn_decode/`;
+  gitignored `results/k3ngi-b/embeddings/crosslang_pictures_dinov3_h.npz`.
