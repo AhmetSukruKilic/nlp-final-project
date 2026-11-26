@@ -1,7 +1,7 @@
 # Qwen LoRA 4 — Evaluation and write-up — State
 
 Last updated: 2026-11-25
-Last session ended: **Q10 code and tests done on `claude/q10-adapter-option` (real-model checks left for DTU HPC); Q13 setup notes written.**
+Last session ended: **Q10 done (HPC checks passed, HPClaude 2026-11-26).** Q12 and Q13 wait for the Q09 adapters.
 
 Prior: Q11 done: ADR-QL18 picks MTVQA and MMStar (VLMEvalKit).
 
@@ -18,7 +18,7 @@ and "Last session ended" line, and the row in `.ledgers/qwen-lora/STATE.md` (umb
 
 ## Current task
 
-**Q10 — Adapter option in the evaluation scripts** (waits for 1-gate Q02 run and 3-training Q07). Q11 is done (ADR-QL18: MTVQA + MMStar). Q13 reads ADR-QL18 and its open items before the first benchmark run.
+**Q12 — Evaluate every adapter**, once `.ledgers/qwen-lora-3-training/` Q09 has the six adapters. Q11 is done (ADR-QL18: MTVQA + MMStar). Q13 reads ADR-QL18 and its open items before the first benchmark run.
 
 ## Blocked by other ledgers
 
@@ -43,7 +43,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 
 | ID | Title | Repo | Status | Depends on |
 |----|-------|------|--------|------------|
-| Q10 | Adapter option in the evaluation scripts | | in_progress (code + tests on `claude/q10-adapter-option`; HPC checks pending) | Q02 (1-gate), Q07 (3-training) |
+| Q10 | Adapter option in the evaluation scripts | | done | Q02 (1-gate), Q07 (3-training) |
 | Q11 | Pick the outside benchmarks | | done | — |
 | Q12 | Evaluate every adapter, base vs fine-tuned tables | | todo | Q09 (3-training), Q10 |
 | Q13 | Run the outside benchmarks | | todo | Q09 (3-training), Q11 |

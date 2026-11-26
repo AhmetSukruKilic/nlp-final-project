@@ -1,5 +1,5 @@
 # Q10 — Adapter option in the evaluation scripts
-REPO: this · Depends: Q02, Q07 · Status: in_progress (code and tests done; real-model checks on DTU HPC pending)
+REPO: this · Depends: Q02, Q07 · Status: done
 Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
@@ -59,10 +59,10 @@ output file, `VLM_KEY`.
       2-layer LM (negative case: hooks registered before merge would point at wrapped modules — assert the
       class names of hooked modules are the plain decoder layer).
 - [x] Add `--adapter` and `--tag` to the three scripts; `--adapter` without `--tag` exits with an error.
-- [ ] Run `run_vlm --smoke` with no flags and confirm output identical to before (smoke prints checks).
-- [ ] Run `run_vlm --smoke --adapter <Q07 smoke adapter> --tag smoke` (writes nothing in smoke mode) to
+- [x] Run `run_vlm --smoke` with no flags and confirm output identical to before (smoke prints checks).
+- [x] Run `run_vlm --smoke --adapter <Q07 smoke adapter> --tag smoke` (writes nothing in smoke mode) to
       check loading works.
-- [ ] Run `run_vlm --layers-only` (no model) and confirm `vlm_layers.csv` is byte-identical to `main`'s.
+- [x] Run `run_vlm --layers-only` (no model) and confirm `vlm_layers.csv` is byte-identical to `main`'s.
 
 ## Definition of done
 - With no flags, every output is byte-identical; with flags, outputs are tagged and meta records the adapter.
@@ -110,3 +110,13 @@ Q07's `src/ft_train.py` is there). No model weights and no Hugging Face in the c
   with no flags (same checks as before), `run_vlm --smoke --adapter <Q07 smoke adapter> --tag smoke`, and
   `run_vlm --layers-only` with `git diff --exit-code` on `results/uffe0520/core/vlm_layers.csv`. Then tick
   steps 4 to 6 and set Status to done.
+
+2026-11-26 (HPClaude on DTU HPC, for Uffe): steps 4 to 6 and the Verification, after merging
+`claude/q10-adapter-option` into `HPC`.
+- Steps 4–5: LSF 30386077 on an NVIDIA L40S, 113 s. `run_vlm --smoke` with no flags: same checks and
+  replies as before, "nothing written". With `--adapter <Q07 smoke adapter>` for `lm` and for `vision`
+  (`--tag smoke_lm`, `smoke_vision`): both load and pass; the lm adapter moves the logit-lens ranks a little
+  (accordion/en 42 → 34), so the merge is live. The smoke adapters are 10-step, so replies are unchanged.
+- Step 6 and Verification run verbatim on the login node: pytest 176 passed, 3 skipped (the font test passes
+  here), `untagged output unchanged` (`vlm_layers.csv` byte-identical to `HPC` and to `main`),
+  `adapter without tag refused`.
