@@ -1,0 +1,757 @@
+imagenet_index	english	es	ru	ar	source_es	source_ru	source_ar	muse_es	muse_ru	muse_ar
+0	tench	tenca	линь	سمك التنش	llm	llm	llm			
+2	great white shark	tiburón blanco	белая акула	القرش الأبيض	llm	llm	llm			
+3	tiger shark	tiburón tigre	тигровая акула	القرش النمر	llm	llm	llm			
+4	hammerhead	tiburón martillo	акула-молот	سمك المطرقة	llm	llm	llm			
+5	electric ray	raya eléctrica	электрический скат	سمك الرايحة الكهربائية	llm	llm	llm			
+6	stingray	mantarraya	хвостокол	لخمة	llm	llm	llm			
+7	cock	gallo	петух	ديك	llm	llm	llm	vergas	член	القضيب
+10	brambling	pinzón real	вьюрок	شحرور الثلج	llm	llm	llm			
+11	goldfinch	jilguero	щегол	حسون	llm	llm	llm	jilguero		الحسون
+12	house finch	pinzón mexicano	домовый вьюрок	شرشور المنزل	llm	llm	llm			
+13	junco	junco	юнко	طائر الثلج	llm	llm	llm			
+14	indigo bunting	escribano índigo	индиговый овсянковый кардинал	طائر النيلة	llm	llm	llm			
+16	bulbul	bulbul	бюльбюль	بلبل	llm	llm	llm			بلبل
+18	magpie	urraca	сорока	عقاق	llm	llm	llm	urraca	сорока	
+19	chickadee	carbonero	гаичка	دخلة	llm	llm	llm			
+20	water ouzel	mirlo acuático	оляпка	طائر الغوص	llm	llm	llm			
+21	kite	milano	коршун	طائر الحدأة	llm	llm	llm	cometa	кайт	ورقية
+24	great grey owl	búho lapón	бородатая неясыть	البومة الرمادية الكبيرة	llm	llm	llm			
+25	European fire salamander	salamandra	огненная саламандра	السلمندر الناري	llm	llm	llm			
+26	common newt	tritón común	обыкновенный тритон	سمندل مائي	llm	llm	llm			
+27	eft	tritón	тритон	سمنديل	llm	llm	llm			
+28	spotted salamander	salamandra	пятнистая амбистома	سمندر منقط	llm	llm	llm			
+29	axolotl	ajolote	аксолотль	أكسولوتل	llm	llm	llm			
+30	bullfrog	rana toro	лягушка-бык	ضفدع ثور	llm	llm	llm			
+31	tree frog	rana arbórea	древесница	ضفدع شجري	llm	llm	llm			
+33	loggerhead	tortuga boba	черепаха-бисса	لجأة	llm	llm	llm			
+34	leatherback turtle	tortuga laúd	кожистая черепаха	سلحفاة جلدية	llm	llm	llm			
+35	mud turtle	tortuga de barro	иловая черепаха	سلحفاة طينية	llm	llm	llm			
+36	terrapin	galápago	пресноводная черепаха	سلحفاة مائية	llm	llm	llm			
+38	banded gecko	gecko	геккон	برص مخطط	llm	llm	llm			
+39	common iguana	iguana	игуана	إغوانا	llm	llm	llm			
+41	whiptail	lagartija	хлыстохвост	سحلية سوطية	llm	llm	llm			
+42	agama	agama	агама	أغاما	llm	llm	llm		агамы	
+43	frilled lizard	lagarto de gorguera	плащеносная ящерица	سحلية مروحية	llm	llm	llm			
+44	alligator lizard	lagarto caimán	аллигаторовый сцинк	سحلية تمساحية	llm	llm	llm			
+45	Gila monster	monstruo de Gila	ядозуб	وحش جيلا	llm	llm	llm			
+46	green lizard	lagarto verde	зелёная ящерица	سحلية خضراء	llm	llm	llm			
+47	African chameleon	camaleón	хамелеон	حرباء أفريقية	llm	llm	llm			
+48	Komodo dragon	dragón de Komodo	комодский варан	تنين كومودو	llm	llm	llm			
+49	African crocodile	cocodrilo del Nilo	нилотский крокодил	تمساح النيل	llm	llm	llm			
+51	triceratops	triceratops	трицератопс	ترايسيراتوبس	llm	llm	llm			
+52	thunder snake	serpiente gusano	червеобразная змея	ثعبان دودي	llm	llm	llm			
+53	ringneck snake	culebra de collar	кольчатая змея	ثعبان طوقي	llm	llm	llm			
+54	hognose snake	serpiente hocicuda	свинозубая змея	أفعى أنف الخنزير	llm	llm	llm			
+55	green snake	culebra verde	зелёная змея	ثعبان أخضر	llm	llm	llm			
+56	king snake	serpiente rey	королевская змея	ثعبان الملك	llm	llm	llm			
+57	garter snake	serpiente liga	подвязочная змея	ثعبان الرباط	llm	llm	llm			
+58	water snake	serpiente de agua	водяная змея	ثعبان الماء	llm	llm	llm			
+59	vine snake	serpiente liana	лиановая змея	ثعبان الكرمة	llm	llm	llm			
+60	night snake	serpiente nocturna	ночная змея	ثعبان الليل	llm	llm	llm			
+61	boa constrictor	boa constrictor	удав	أفعى البواء	llm	llm	llm			
+62	rock python	pitón rocosa	скальный питон	بثون صخري	llm	llm	llm			
+63	Indian cobra	cobra india	индийская кобра	كوبرا هندية	llm	llm	llm			
+64	green mamba	mamba verde	зелёная мамба	مامبا خضراء	llm	llm	llm			
+66	horned viper	víbora cornuda	рогатая гадюка	أفعى قرنية	llm	llm	llm			
+67	diamondback	cascabel de rombos	гремучая змея	أفعى الجرس الماسية	llm	llm	llm			
+68	sidewinder	serpiente sidewinder	рогатый гремучник	أفعى جانبية	llm	llm	llm			
+69	trilobite	trilobite	трилобит	تريلوبيت	llm	llm	llm		трилобитов	
+70	harvestman	araña patilarga	сенокосец	عنكبوت طويل الأرجل	llm	llm	llm	opiliones		
+72	black and gold garden spider	araña jardinera negra y dorada	аргиопа	عنكبوت الحديقة الأسود والذهبي	llm	llm	llm			
+73	barn spider	araña de granero	паук-крестовик	عنكبوت الحظيرة	llm	llm	llm			
+74	garden spider	araña de jardín	крестовик	عنكبوت الحديقة	llm	llm	llm			
+75	black widow	viuda negra	чёрная вдова	أرملة سوداء	llm	llm	llm			
+76	tarantula	tarántula	тарантул	رتيلاء	llm	llm	llm	tarántula		
+77	wolf spider	araña lobo	паук-волк	عنكبوت الذئب	llm	llm	llm			
+79	centipede	ciempiés	многоножка	حريش	llm	llm	llm	ciempiés		
+80	black grouse	urogallo	тетерев	التتروغ الأسود	llm	llm	llm			
+81	ptarmigan	lagópodo	белая куропатка	طيهوج	llm	llm	llm			
+82	ruffed grouse	grouse acollarado	рябчик	التتروغ المقلوف	llm	llm	llm			
+83	prairie chicken	gallo de las praderas	степной тетерев	دجاجة البراري	llm	llm	llm			
+86	partridge	perdiz	куропатка	حجل	llm	llm	llm	perdiz	партридж	الحجل
+87	African grey	loro gris africano	жако	ببغاء رمادي أفريقي	llm	llm	llm			
+88	macaw	guacamayo	ара	ماكاو	llm	llm	llm	guacamayo	ара	
+89	sulphur-crested cockatoo	cacatúa galerita	желтохохлый какаду	كوكاتو أصفر العرف	llm	llm	llm			
+90	lorikeet	lori	лорикет	لوريكيت	llm	llm	llm			
+91	coucal	cucal	шпорцевая кукушка	كوكال	llm	llm	llm			
+92	bee eater	abejaruco	щурка	واردان	llm	llm	llm			
+93	hornbill	cálao	птица-носорог	أبو قردان	llm	llm	llm		калао	
+94	hummingbird	colibrí	колибри	طائر الطنان	llm	llm	llm	colibrí	колибри	الطنان
+95	jacamar	jacamará	якамара	جاكامار	llm	llm	llm			
+96	toucan	tucán	тукан	طوقان	llm	llm	llm	tucán	тукан	
+98	red-breasted merganser	serreta de pecho rojo	длинноносый крохаль	مرغاة صدر حمراء	llm	llm	llm			
+100	black swan	cisne negro	чёрный лебедь	بجعة سوداء	llm	llm	llm			
+101	tusker	elefante	слон с бивнями	فيل أنياب	llm	llm	llm			
+102	echidna	equidna	ехидна	نمل أشوكي	llm	llm	llm		ехидна	
+103	platypus	ornitorrinco	утконос	خلد الماء	llm	llm	llm	ornitorrinco		
+104	wallaby	ualabí	валлаби	والابي	llm	llm	llm		валлаби	
+106	wombat	wombat	вомбат	ومبت	llm	llm	llm			
+109	brain coral	coral cerebro	мозговой коралл	مرجان الدماغ	llm	llm	llm			
+110	flatworm	platelminto	плоский червь	دودة مسطحة	llm	llm	llm			
+111	nematode	nematodo	нематода	دودة أسطوانية	llm	llm	llm		нематоды	
+112	conch	caracola	стромбус	قوقعة	llm	llm	llm	caracola		
+117	chambered nautilus	nautilo	наутилус	نوتلس	llm	llm	llm			
+118	Dungeness crab	cangrejo Dungeness	дангенесский краб	سلطعون دنجنس	llm	llm	llm			
+119	rock crab	cangrejo de roca	каменный краб	سلطعون صخري	llm	llm	llm			
+120	fiddler crab	cangrejo violinista	краб-скрипач	سلطعون الكمان	llm	llm	llm			
+121	king crab	cangrejo rey	камчатский краб	سلطعون ملكي	llm	llm	llm			
+124	crayfish	cangrejo de río	рак	كركند	llm	llm	llm	cangrejos	раки	
+125	hermit crab	cangrejo ermitaño	рак-отшельник	سلطعون الناسك	llm	llm	llm			
+126	isopod	isópodo	равноногий рак	متساوي الأرجل	llm	llm	llm	isópodo		
+127	white stork	cigüeña blanca	белый аист	لقلق أبيض	llm	llm	llm			
+128	black stork	cigüeña negra	чёрный аист	لقلق أسود	llm	llm	llm			
+129	spoonbill	espátula	колпица	أبو ملعقة	llm	llm	llm			
+133	bittern	avetoro	выпь	أبو قردان	llm	llm	llm	avetoro		
+134	crane	grulla	журавль	كركي	llm	llm	llm	grúa	крейн	الرافعة
+135	limpkin	carrao	арамус	ليمبكين	llm	llm	llm			
+136	European gallinule	calamón	султанка	دجاجة الماء الأوروبية	llm	llm	llm			
+138	bustard	avutarda	дрофа	حبارى	llm	llm	llm		дрофа	
+139	ruddy turnstone	vuelvepiedras	камнешарка	دوّار الحجر	llm	llm	llm			
+140	red-backed sandpiper	correlimos común	чернозобик	طيطوي دنلين	llm	llm	llm			
+141	redshank	archibebe común	травник	طيطوي أحمر الساق	llm	llm	llm			
+142	dowitcher	agujeta	бекасовидный веретенник	دويتشر	llm	llm	llm			
+143	oystercatcher	ostrero	кулик-сорока	صياد المحار	llm	llm	llm	ostrero		
+145	king penguin	pingüino rey	королевский пингвин	بطريق ملكي	llm	llm	llm			
+146	albatross	albatros	альбатрос	قطرس	llm	llm	llm	albatros	альбатрос	الباتروس
+147	grey whale	ballena gris	серый кит	حوت رمادي	llm	llm	llm			
+149	dugong	dugongo	дюгонь	دوغونغ	llm	llm	llm			
+152	Japanese spaniel	chin japonés	японский хин	سبانيل ياباني	llm	llm	llm			
+154	Pekinese	pekinés	пекинес	بيكينيز	llm	llm	llm			
+155	Shih-Tzu	shih tzu	ши-тцу	شيه تزو	llm	llm	llm			
+156	Blenheim spaniel	spaniel Blenheim	бленхеймский спаниель	سبانييل بلينهايم	llm	llm	llm			
+157	papillon	papillón	папийон	بابيون	llm	llm	llm		мотылёк	
+158	toy terrier	terrier toy	той-терьер	تيرير مصغر	llm	llm	llm			
+159	Rhodesian ridgeback	rhodesian ridgeback	родезийский риджбек	ريدجباك روديسي	llm	llm	llm			
+160	Afghan hound	galgo afgano	афганская борзая	كلب أفغاني	llm	llm	llm			
+161	basset	basset hound	бассет-хаунд	باسيت هاوند	llm	llm	llm		бассет	الباسط
+163	bloodhound	sabueso de San Huberto	бладхаунд	بلودهاوند	llm	llm	llm	sabueso		
+164	bluetick	bluetick coonhound	голубой кунхаунд	بلوتيك	llm	llm	llm			
+165	black-and-tan coonhound	coonhound negro y fuego	черно-подпалый кунхаунд	كونهاوند أسود وتان	llm	llm	llm			
+166	Walker hound	coonhound de Walker	фоксхаунд Уокера	هاوند ووكر	llm	llm	llm			
+167	English foxhound	foxhound inglés	английский фоксхаунд	فوكسهاوند إنجليزي	llm	llm	llm			
+168	redbone	coonhound redbone	редбон-кунхаунд	ريدبون	llm	llm	llm			
+169	borzoi	galgo ruso	русская борзая	بورزوي	llm	llm	llm			
+170	Irish wolfhound	galgo irlandés	ирландский волкодав	كلب الذئب الأيرلندي	llm	llm	llm			
+171	Italian greyhound	galgo italiano	левретка	جريهاوند إيطالي	llm	llm	llm			
+172	whippet	whippet	уиппет	ويبيت	llm	llm	llm			
+173	Ibizan hound	podenco ibicenco	ивисская борзая	كلب إيبيزا	llm	llm	llm			
+174	Norwegian elkhound	elkhound noruego	норвежский элкхаунд	إلكهاوند نرويجي	llm	llm	llm			
+175	otterhound	otterhound	оттерхаунд	أوترهاوند	llm	llm	llm			
+176	Saluki	saluki	салюки	سلوقي	llm	llm	llm			
+177	Scottish deerhound	lebrel escocés	дирхаунд	ديرهاوند اسكتلندي	llm	llm	llm			
+178	Weimaraner	weimaraner	веймаранер	فايمارانر	llm	llm	llm			
+179	Staffordshire bullterrier	staffordshire bull terrier	стаффордширский бультерьер	ستافوردشاير بول تيرير	llm	llm	llm			
+181	Bedlington terrier	bedlington terrier	бедлингтон-терьер	تيرير بيدلينغتون	llm	llm	llm			
+182	Border terrier	border terrier	бордер-терьер	تيرير بوردر	llm	llm	llm			
+184	Irish terrier	terrier irlandés	ирландский терьер	تيرير أيرلندي	llm	llm	llm			
+185	Norfolk terrier	norfolk terrier	норфолк-терьер	تيرير نورفولك	llm	llm	llm			
+186	Norwich terrier	norwich terrier	норвич-терьер	تيرير نوريتش	llm	llm	llm			
+187	Yorkshire terrier	yorkshire terrier	йоркширский терьер	تيرير يوركشاير	llm	llm	llm			
+188	wire-haired fox terrier	fox terrier de pelo duro	жесткошёрстный фокстерьер	فوكس تيرير ذو الشعر السلكي	llm	llm	llm			
+189	Lakeland terrier	lakeland terrier	лейкленд-терьер	تيرير لاكلاند	llm	llm	llm			
+190	Sealyham terrier	sealyham terrier	силихем-терьер	تيرير سيليهام	llm	llm	llm			
+191	Airedale	airedale terrier	эрдельтерьер	تيرير إيرديل	llm	llm	llm			
+192	cairn	cairn terrier	керн-терьер	تيرير كيرن	llm	llm	llm			
+193	Australian terrier	terrier australiano	австралийский терьер	تيرير أسترالي	llm	llm	llm			
+194	Dandie Dinmont	dandie dinmont terrier	дэнди-динмонт-терьер	تيرير داندي دينمونت	llm	llm	llm			
+195	Boston bull	boston terrier	бостон-терьер	تيرير بوسطن	llm	llm	llm			
+196	miniature schnauzer	schnauzer miniatura	цвергшнауцер	شنوازر مصغر	llm	llm	llm			
+197	giant schnauzer	schnauzer gigante	ризеншнауцер	شنوازر عملاق	llm	llm	llm			
+198	standard schnauzer	schnauzer estándar	миттельшнауцер	شنوازر قياسي	llm	llm	llm			
+199	Scotch terrier	terrier escocés	шотландский терьер	سكوتش تيرير	llm	llm	llm			
+200	Tibetan terrier	terrier tibetano	тибетский терьер	تيرير تبتي	llm	llm	llm			
+201	silky terrier	terrier australiano sedoso	шелковистый терьер	تيرير حريري	llm	llm	llm			
+202	soft-coated wheaten terrier	terrier irlandés de trigo	мягкошёрстный пшеничный терьер	تيرير ويتن	llm	llm	llm			
+203	West Highland white terrier	westy	вест-хайленд-уайт-терьер	تيرير غرب هايلاند الأبيض	llm	llm	llm			
+204	Lhasa	lhasa apso	лхаса апсо	لاسا أبسو	llm	llm	llm		лхасе	
+205	flat-coated retriever	retriever de pelo liso	прямошёрстный ретривер	ريتريفر الشعر المستوي	llm	llm	llm			
+206	curly-coated retriever	retriever de pelo rizado	кудрявый ретривер	ريتريفر الشعر المجعد	llm	llm	llm			
+207	golden retriever	golden retriever	золотистый ретривер	جولدن ريتريفر	llm	llm	llm			
+208	Labrador retriever	labrador	лабрадор	لابرادور ريتريفر	llm	llm	llm			
+209	Chesapeake Bay retriever	retriever de la bahía de Chesapeake	ретривер Чесапик-Бей	ريتريفر خليج تشيسابيك	llm	llm	llm			
+210	German short-haired pointer	braco alemán	курцхаар	بوينتر ألماني قصير الشعر	llm	llm	llm			
+211	vizsla	vizsla	венгерская выжла	فيزلا	llm	llm	llm			
+212	English setter	setter inglés	английский сеттер	سيتر إنجليزي	llm	llm	llm			
+213	Irish setter	setter irlandés	ирландский сеттер	سيتر أيرلندي	llm	llm	llm			
+214	Gordon setter	gordon setter	шотландский сеттер	سيتر غوردون	llm	llm	llm			
+215	Brittany spaniel	épagneul bretón	бретонский эпаньоль	سبانييل بريتاني	llm	llm	llm			
+216	clumber	clumber spaniel	клумбер-спаниель	سبانييل كلومبر	llm	llm	llm			
+217	English springer	springer spaniel inglés	английский спрингер-спаниель	سبانييل سبرينجر إنجليزي	llm	llm	llm			
+218	Welsh springer spaniel	springer spaniel galés	вельш-спрингер-спаниель	سبانييل سبرينجر ويلزي	llm	llm	llm			
+219	cocker spaniel	cocker spaniel	кокер-спаниель	كوكر سبانيل	llm	llm	llm			
+220	Sussex spaniel	spaniel de Sussex	суссекс-спаниель	سبانيل ساسكس	llm	llm	llm			
+221	Irish water spaniel	spaniel de agua irlandés	ирландский водяной спаниель	سبانيل الماء الأيرلندي	llm	llm	llm			
+222	kuvasz	kuvasz	кувас	كوفاسز	llm	llm	llm			
+223	schipperke	schipperke	схипперке	شيبركي	llm	llm	llm			
+224	groenendael	groenendael	грюнендаль	غرينندال	llm	llm	llm			
+225	malinois	malinois	малинуа	مالينوا	llm	llm	llm			
+226	briard	briard	бриар	بريارد	llm	llm	llm			
+227	kelpie	kelpie	келпи	كيلبي	llm	llm	llm			
+228	komondor	komondor	комондор	كوموندور	llm	llm	llm			
+229	Old English sheepdog	bobtail	бобтейл	كلب الرعي الإنجليزي القديم	llm	llm	llm			
+230	Shetland sheepdog	pastor de Shetland	шелти	شيتلاند شيبرد	llm	llm	llm			
+231	collie	collie	колли	كولي	llm	llm	llm		колли	
+232	Border collie	border collie	бордер-колли	بوردر كولي	llm	llm	llm			
+233	Bouvier des Flandres	boyero de Flandes	бувье де Фландр	بوفية دي فلاندر	llm	llm	llm			
+234	Rottweiler	rottweiler	ротвейлер	روت وايلر	llm	llm	llm			
+235	German shepherd	pastor alemán	немецкая овчарка	كلب الراعي الألماني	llm	llm	llm			
+236	Doberman	doberman	доберман	دوبرمان	llm	llm	llm			
+237	miniature pinscher	pinscher miniatura	циверг	بينشر مصغر	llm	llm	llm			
+238	Greater Swiss Mountain dog	gran boyero suizo	большой швейцарский зенненхунд	كلب الجبل السويسري الكبير	llm	llm	llm			
+239	Bernese mountain dog	boyero de Berna	бернский зенненхунд	كلب الجبال البرنزي	llm	llm	llm			
+240	Appenzeller	boyero de Appenzell	аппенцеллер	كلب أبنزيلر	llm	llm	llm			
+241	EntleBucher	boyero de Entlebuch	энтлебухер	كلب إنتلبوخر	llm	llm	llm			
+242	boxer	boxer	боксер	بوكسر	llm	llm	llm	boxeador	боксёр	ملاكم
+243	bull mastiff	bullmastiff	бульмастиф	بول ماستيف	llm	llm	llm			
+244	Tibetan mastiff	mastín tibetano	тибетский мастиф	ماستيف التبت	llm	llm	llm			
+245	French bulldog	bulldog francés	французский бульдог	بولدوج فرنسي	llm	llm	llm			
+246	Great Dane	gran danés	немецкий дог	دينماركي ضخم	llm	llm	llm			
+247	Saint Bernard	san bernardo	сенбернар	سان برنارد	llm	llm	llm			
+249	malamute	malamute de Alaska	аляскинский маламут	مالاموت ألاسكا	llm	llm	llm			
+250	Siberian husky	husky siberiano	сибирский хаски	هاسكي سيبيري	llm	llm	llm			
+251	dalmatian	dálmata	далматинец	دالماسيون	llm	llm	llm	dálmata		
+252	affenpinscher	affenpinscher	аффенпинчер	أفن بينشر	llm	llm	llm			
+253	basenji	basenji	басенджи	باسينجي	llm	llm	llm			
+255	Leonberg	leonberger	леонбергер	ليونبرغر	llm	llm	llm			
+256	Newfoundland	terranova	ньюфаундленд	نيوفاوندلاند	llm	llm	llm	terranova	ньюфаундленд	نيوفاوندلاند
+257	Great Pyrenees	gran pirineo	пиренейская горная собака	بيرينيه الكبير	llm	llm	llm			
+258	Samoyed	samoyedo	самоед	ساموييد	llm	llm	llm			
+259	Pomeranian	pomerania	померанский шпиц	بوميرانيا	llm	llm	llm	pomerania		
+260	chow	chow chow	чау-чау	تشاو تشاو	llm	llm	llm		чоу	تشاو
+261	keeshond	keeshond	кеесхонд	كيشوند	llm	llm	llm			
+262	Brabancon griffon	grifón brabançon	брабантский гриффон	ريفون برابانسون	llm	llm	llm			
+263	Pembroke	corgi de Pembroke	вельш-корги-пемброк	كورجي ويلزي بيمبروك	llm	llm	llm		пемброк	
+264	Cardigan	corgi de Cardigan	вельш-корги-кардиган	كورجي ويلزي كارديغان	llm	llm	llm			
+265	toy poodle	caniche toy	той-пудель	بودل لعبة	llm	llm	llm			
+266	miniature poodle	caniche enano	карликовый пудель	بودل مصغر	llm	llm	llm			
+267	standard poodle	caniche estándar	стандартный пудель	بودل قياسي	llm	llm	llm			
+268	Mexican hairless	xoloitzcuintle	мексиканская голая собака	كلب مكسيكي أصلع	llm	llm	llm			
+269	timber wolf	lobo gris	серый волк	ذئب رمادي	llm	llm	llm			
+270	white wolf	lobo blanco	белый волк	ذئب أبيض	llm	llm	llm			
+271	red wolf	lobo rojo	рыжий волк	ذئب أحمر	llm	llm	llm			
+273	dingo	dingo	динго	دينغو	llm	llm	llm		динго	
+274	dhole	cuón	красный волк	كلب بري آسيوي	llm	llm	llm			
+275	African hunting dog	perro salvaje africano	гиеновидная собака	كلب بري أفريقي	llm	llm	llm			
+276	hyena	hiena	гиена	ضبع	llm	llm	llm	hiena	гиена	الضبع
+277	red fox	zorro rojo	рыжая лисица	ثعلب أحمر	llm	llm	llm			
+278	kit fox	zorro kit	американская лисица	ثعلب صغير	llm	llm	llm			
+279	Arctic fox	zorro ártico	песец	ثعلب قطبي	llm	llm	llm			
+280	grey fox	zorro gris	серая лисица	ثعلب رمادي	llm	llm	llm			
+281	tabby	gato atigrado	полосатый кот	قطة مبرقشة	llm	llm	llm			تابي
+282	tiger cat	gato atigrado	полосатая кошка	قطة مخططة	llm	llm	llm			
+283	Persian cat	gato persa	персидская кошка	قطة فارسية	llm	llm	llm			
+284	Siamese cat	gato siamés	сиамская кошка	قطة سيامية	llm	llm	llm			
+285	Egyptian cat	gato egipcio	египетская кошка	قطة مصرية	llm	llm	llm			
+294	brown bear	oso pardo	бурый медведь	دب بني	llm	llm	llm			
+296	ice bear	oso polar	белый медведь	دب قطبي	llm	llm	llm			
+297	sloth bear	oso perezoso	медведь-губач	دب كسول	llm	llm	llm			
+298	mongoose	mangosta	мангуст	نمس	llm	llm	llm	mangosta	мангуст	النمس
+299	meerkat	suricata	сурикат	سرقاط	llm	llm	llm			
+300	tiger beetle	escarabajo tigre	жук-скакун	خنفساء نمرية	llm	llm	llm			
+301	ladybug	mariquita	божья коровка	دعسوقة	llm	llm	llm	mariquita		
+302	ground beetle	escarabajo carábido	жужелица	خنفساء أرضية	llm	llm	llm			
+303	long-horned beetle	escarabajo longicornio	жук-усач	خنفساء طويلة القرون	llm	llm	llm			
+304	leaf beetle	escarabajo de las hojas	листоед	خنفساء ورقية	llm	llm	llm			
+305	dung beetle	escarabajo pelotero	жук-навозник	جعران	llm	llm	llm			
+306	rhinoceros beetle	escarabajo rinoceronte	жук-носорог	خنفساء وحيد القرن	llm	llm	llm			
+307	weevil	gorgojo	долгоносик	سوسة	llm	llm	llm			ويفل
+311	grasshopper	saltamontes	кузнечик	جندب	llm	llm	llm	saltamontes	кузнечик	الجندب
+313	walking stick	insecto palo	палочник	حشرة عصوية	llm	llm	llm			
+316	cicada	cigarra	цикада	زيز	llm	llm	llm	cigarra		
+317	leafhopper	chicharrita	цикадка	قافزة الأوراق	llm	llm	llm	cicadellidae	цикадки	
+320	damselfly	caballito del diablo	стрекоза	يؤم	llm	llm	llm			
+321	admiral	almirante	адмирал	فراشة الأدميرال	llm	llm	llm	almirante	адмирал	الادميرال
+322	ringlet	saltacercas	бархатница	فراشة الحلقة	llm	llm	llm			
+323	monarch	mariposa monarca	монарх	فراشة الملك	llm	llm	llm	monarca	монарх	
+324	cabbage butterfly	mariposa de la col	капустница	فراشة الملفوف	llm	llm	llm			
+325	sulphur butterfly	mariposa del azufre	желтушка	فراشة الكبريت	llm	llm	llm			
+326	lycaenid	mariposa licénida	голубянка	فراشة الليكاينة	llm	llm	llm			
+330	wood rabbit	conejo de cola blanca	кролик	أرنب الذيل القطني	llm	llm	llm			
+332	Angora	conejo angora	ангорский кролик	أرنب أنغورا	llm	llm	llm			
+334	porcupine	puercoespín	дикобраз	شيهم	llm	llm	llm	puercoespín	дикобраз	القنفذ
+335	fox squirrel	ardilla zorra	лисья белка	سنجاب الثعلب	llm	llm	llm			
+336	marmot	marmota	сурок	مرموط	llm	llm	llm		сурок	
+339	sorrel	caballo alazán	рыжая лошадь	حصان كستنائي	llm	llm	llm	acedera		
+343	warthog	facóquero	бородавочник	خنزير ثؤلولي	llm	llm	llm			
+345	ox	buey	вол	ثور	llm	llm	llm			
+346	water buffalo	búfalo de agua	буйвол	جاموس الماء	llm	llm	llm			
+349	bighorn	muflón canadiense	толсторог	خراشوف	llm	llm	llm			
+350	ibex	íbice	козерог	وعل	llm	llm	llm			
+351	hartebeest	búbalu	бубал	هارتبست	llm	llm	llm			
+353	gazelle	gacela	газель	غزال	llm	llm	llm	gacela	газель	غزال
+355	llama	llama	лама	لاما	llm	llm	llm		лама	لاما
+358	polecat	turón	хорёк	نواس	llm	llm	llm			
+363	armadillo	armadillo	броненосец	مدرع	llm	llm	llm		броненосец	
+364	three-toed sloth	perezoso de tres dedos	трёхпалый ленивец	كسلان ثلاثي الأصابع	llm	llm	llm			
+365	orangutan	orangután	орангутан	أورانغوتان	llm	llm	llm	orangután		
+367	chimpanzee	chimpancé	шимпанзе	شمبانزي	llm	llm	llm	chimpancé	шимпанзе	الشمبانزي
+368	gibbon	gibón	гиббон	جيبون	llm	llm	llm		гиббон	جيبون
+369	siamang	siamango	сиаманг	سيامانج	llm	llm	llm			
+370	guenon	mono guenón	мартышка	غينون	llm	llm	llm			
+371	patas	mono patas	мартышка патас	قرد باتاس	llm	llm	llm			
+372	baboon	babuino	бабуин	بابون	llm	llm	llm	babuino		البابون
+373	macaque	macaco	макака	مكاك	llm	llm	llm	macaco	макак	
+374	langur	langur	лангур	لانغور	llm	llm	llm			
+375	colobus	colobo	колобус	كولوبس	llm	llm	llm	colobo		
+376	proboscis monkey	mono narigudo	носач	قرد الخطم	llm	llm	llm			
+377	marmoset	tití	мармозетка	مرمست	llm	llm	llm	tití		
+378	capuchin	mono capuchino	капуцин	كابوشين	llm	llm	llm	capuchino	капуцин	
+379	howler monkey	mono aullador	ревун	قرد السبات	llm	llm	llm			
+380	titi	mono tití	тити	قرد تيتي	llm	llm	llm		прыгун	
+381	spider monkey	mono araña	паукообразная обезьяна	قرد العنكبوت	llm	llm	llm			
+382	squirrel monkey	mono ardilla	саймири	قرد السنجاب	llm	llm	llm			
+383	Madagascar cat	lémur de cola anillada	лемур	ليمور	llm	llm	llm			
+384	indri	indri	индри	إندري	llm	llm	llm			
+385	Indian elephant	elefante asiático	индийский слон	فيل هندي	llm	llm	llm			
+386	African elephant	elefante africano	африканский слон	فيل أفريقي	llm	llm	llm			
+387	lesser panda	panda rojo	красная панда	باندا حمراء	llm	llm	llm			
+388	giant panda	panda gigante	большая панда	باندا عملاقة	llm	llm	llm			
+389	barracouta	barracouta	барракута	سمك سنك	llm	llm	llm			
+392	rock beauty	pez ángel	холакант	سمك الملاك الصخري	llm	llm	llm			
+393	anemone fish	pez payaso	рыба-клоун	سمك شقائق النعمان	llm	llm	llm			
+395	gar	pez lagarto	панцирная щука	سمك المنقار	llm	llm	llm		гар	غار
+396	lionfish	pez león	крылатка	سمك الأسد	llm	llm	llm		крылатка	
+397	puffer	pez globo	рыба-фугу	سمك النفخة	llm	llm	llm		фугу	
+398	abacus	ábaco	счёты	عضادة الحساب	llm	llm	llm	ábaco	счеты	باكوس
+399	abaya	abaya	абайя	عباءة	llm	llm	llm			
+400	academic gown	toga académica	академическая мантия	ثوب التخرج	llm	llm	llm			
+402	acoustic guitar	guitarra acústica	акустическая гитара	جيتار صوتي	llm	llm	llm			
+403	aircraft carrier	portaviones	авианосец	حاملة طائرات	llm	llm	llm			
+404	airliner	avión de pasajeros	авиалайнер	طائرة ركاب	llm	llm	llm			
+405	airship	dirigible	дирижабль	منطاد	llm	llm	llm	dirigible	дирижабль	المنطاد
+406	altar	altar	алтарь	مذبح	llm	llm	llm		алтарь	المذبح
+407	ambulance	ambulancia	скорая помощь	سيارة إسعاف	llm	llm	llm	ambulancia	скорую	اسعاف
+408	amphibian	vehículo anfibio	амфибия	مركبة برمائية	llm	llm	llm	anfibios	амфибия	
+409	analog clock	reloj analógico	аналоговые часы	ساعة عقارب	llm	llm	llm			
+410	apiary	colmenar	пасека	منحلة	llm	llm	llm	colmenar	пасека	
+412	ashcan	basurero	мусорный бак	صندوق قمامة	llm	llm	llm			
+413	assault rifle	rifle de asalto	автомат	بندقية هجومية	llm	llm	llm			
+415	bakery	panadería	пекарня	مخبز	llm	llm	llm	panadería		المخبز
+416	balance beam	barra de equilibrio	гимнастическое бревно	عارضة التوازن	llm	llm	llm			
+417	balloon	globo	воздушный шар	بالون	llm	llm	llm	globo	шар	بالون
+418	ballpoint	bolígrafo	шариковая ручка	قلم حبر جاف	llm	llm	llm			
+419	Band Aid	curita	пластырь	لصقة جروح	llm	llm	llm			
+421	bannister	barandilla	перила	درابزين	llm	llm	llm			
+422	barbell	barra de pesas	штанга	بار حديد	llm	llm	llm		штанга	
+423	barber chair	sillón de barbero	парикмахерское кресло	كرسي حلاقة	llm	llm	llm			
+424	barbershop	barbería	парикмахерская	محل حلاقة	llm	llm	llm	barbería	парикмахерской	
+426	barometer	barómetro	барометр	مقياس ضغط جوي	llm	llm	llm	barómetro	барометр	
+427	barrel	barril	бочка	برميل	llm	llm	llm	cañón	ствол	برميل
+429	baseball	pelota de béisbol	бейсбольный мяч	كرة القاعدة	llm	llm	llm	beisbol	бейсбол	البيسبول
+430	basketball	balón de baloncesto	баскетбольный мяч	كرة السلة	llm	llm	llm	básquetbol	баскетбол	
+431	bassinet	moisés	колыбелька	سرير أطفال	llm	llm	llm			
+432	bassoon	fagot	фагот	فاغوت	llm	llm	llm	fagot	фагот	
+436	beach wagon	coche familiar	универсал	سيارة عائلية	llm	llm	llm			
+438	beaker	vaso de precipitados	стакан	كوب قياس	llm	llm	llm			
+439	bearskin	birrete de granadero	кивер	قبعة عسكرية	llm	llm	llm			
+440	beer bottle	botella de cerveza	бутылка пива	زجاجة بيرة	llm	llm	llm			
+441	beer glass	vaso de cerveza	пивная кружка	كوب بيرة	llm	llm	llm			
+443	bib	babero	слюнявчик	مريلة أطفال	llm	llm	llm	babero		
+446	binder	carpeta de anillas	папка-регистратор	ملف حلقي	llm	llm	llm			
+448	birdhouse	casita de pájaros	скворечник	بيت عصافير	llm	llm	llm	pajarera		
+449	boathouse	casa de botes	лодочная станция	بيت قوارب	llm	llm	llm			
+450	bobsled	trineo de bob	бобслей	زلاجة جماعية	llm	llm	llm			
+451	bolo tie	corbata de bolo	галстук-боло	ربطة عنق بولو	llm	llm	llm			
+453	bookcase	estantería	книжный шкаф		llm	llm		estantería		
+454	bookshop	librería	книжный магазин		llm	llm		librería		
+455	bottlecap	tapa de botella	крышка от бутылки	غطاء زجاجة	llm	llm	llm			
+456	bow	arco	лук	قوس	llm	llm	llm	moño	поклон	قوس
+457	bow tie	pajarita	галстук-бабочка	ربطة عنق فراشة	llm	llm	llm			
+458	brass	placa conmemorativa	мемориальная доска	لوحة تذكارية	llm	llm	llm	bronce	брасс	براس
+460	breakwater	rompeolas	волнорез	مكسر أمواج	llm	llm	llm	rompeolas		
+461	breastplate	coraza	кираса	صدرية	llm	llm	llm			
+465	bulletproof vest	chaleco antibalas	бронежилет	سترة واقية من الرصاص	llm	llm	llm			
+466	bullet train	tren bala	скоростной поезд	قطار فائق السرعة	llm	llm	llm			
+467	butcher shop	carnicería	мясная лавка	محل جزارة	llm	llm	llm			
+472	canoe	canoa	каноэ	قارب كانو	llm	llm	llm	canoa	каноэ	الزورق
+473	can opener	abrelatas	консервный нож	فتاحة علب	llm	llm	llm			
+474	cardigan	cárdigan	кардиган	كارديغان	llm	llm	llm			
+475	car mirror	retrovisor	зеркало автомобиля	مرآة سيارة	llm	llm	llm			
+477	carpenter's kit	caja de herramientas	набор инструментов	عدة نجار	llm	llm	llm			
+478	carton	caja de cartón	картонная коробка	كرتون	llm	llm	llm	estuche	картон	كارتون
+479	car wheel	rueda de coche	автомобильное колесо	عجلة سيارة	llm	llm	llm			
+481	cassette	casete	кассета	كاسيت	llm	llm	llm		кассета	كاسيت
+482	cassette player	reproductor de casetes	кассетный плеер	مشغل كاسيت	llm	llm	llm			
+484	catamaran	catamarán	катамаран	كاتاماران	llm	llm	llm	catamarán	катамаран	
+485	CD player	reproductor de CD	проигрыватель компакт-дисков	مشغل أقراص	llm	llm	llm			
+487	cellular telephone	teléfono móvil	мобильный телефон	هاتف محمول	llm	llm	llm			
+488	chain	cadena	цепь	سلسلة	llm	llm	llm	cadena	цепочку	سلسلة
+489	chainlink fence	valla de malla metálica	сетка-рабица	سياج شبكي	llm	llm	llm			
+490	chain mail	cota de malla	кольчуга	درع متسلسل	llm	llm	llm			
+492	chest	cofre	сундук	صندوق	llm	llm	llm	tórax	груди	صدر
+493	chiffonier	cómoda	комод	تسريحة	llm	llm	llm			
+495	china cabinet	vitrina	сервант	فيترينة	llm	llm	llm			
+496	Christmas stocking	calcetín de Navidad	рождественский чулок	جورب عيد الميلاد	llm	llm	llm			
+498	cinema	cine	кинотеатр	سينما	llm	llm	llm	cine	кинотеатр	سينما
+500	cliff dwelling	vivienda en el acantilado	скальное жилище	مسكن جرفي	llm	llm	llm			
+501	cloak	capa	плащ	عباءة	llm	llm	llm	manto	плащ	عباءة
+502	clog	zueco	сабо	حذاء خشبي	llm	llm	llm			
+503	cocktail shaker	coctelera	шейкер	خلاط كوكتيل	llm	llm	llm			
+504	coffee mug	taza de café	кружка	كوب قهوة	llm	llm	llm			
+505	coffeepot	cafetera	кофейник	إبريق قهوة	llm	llm	llm			
+506	coil	espiral	спираль	لولب	llm	llm	llm	bobina		
+507	combination lock	candado de combinación	кодовый замок	قفل رقمي	llm	llm	llm			
+508	computer keyboard	teclado	клавиатура	لوحة مفاتيح	llm	llm	llm			
+509	confectionery	confitería	кондитерская	محل حلويات	llm	llm	llm	repostería	кондитерская	
+510	container ship	portacontenedores	контейнеровоз	سفينة حاويات	llm	llm	llm			
+511	convertible	descapotable	кабриолет	سيارة كابريوليه	llm	llm	llm	descapotable	кабриолет	المكشوفة
+512	corkscrew	sacacorchos	штопор	فتاحة زجاجات	llm	llm	llm	sacacorchos	штопор	
+514	cowboy boot	bota de vaquero	ковбойский сапог	حذاء راعي البقر	llm	llm	llm			
+515	cowboy hat	sombrero vaquero	ковбойская шляпа	قبعة راعي البقر	llm	llm	llm			
+517	crane2	grulla	журавль	كركي	llm	llm	llm			
+518	crash helmet	casco	защитный шлем	خوذة	llm	llm	llm			
+519	crate	caja de madera	ящик	صندوق	llm	llm	llm		ящик	
+521	Crock Pot	olla de cocción lenta	мультиварка	قدر الطهي البطيء	llm	llm	llm			
+522	croquet ball	bola de croquet	крокетный шар	كرة كروكيت	llm	llm	llm			
+523	crutch	muleta	костыль	عكاز	llm	llm	llm	muleta	костыль	عكاز
+524	cuirass	coraza	кираса	درع صدر	llm	llm	llm		кираса	
+527	desktop computer	computadora de escritorio	настольный компьютер	كمبيوتر مكتبي	llm	llm	llm			
+528	dial telephone	teléfono de disco	дисковый телефон	هاتف قرصي	llm	llm	llm			
+530	digital clock	reloj digital	электронные часы	ساعة رقمية	llm	llm	llm			
+531	digital watch	reloj digital de pulsera	электронные наручные часы	ساعة يد رقمية	llm	llm	llm			
+532	dining table	mesa de comedor	обеденный стол	طاولة طعام	llm	llm	llm			
+533	dishrag	trapo de cocina	тряпка для посуды	قماشة الأطباق	llm	llm	llm			
+535	disk brake	freno de disco	дисковый тормоз	فرامل قرصية	llm	llm	llm			
+537	dogsled	trineo de perros	нарты	مزلقة كلاب	llm	llm	llm			
+539	doormat	felpudo	дверной коврик	بساط الباب	llm	llm	llm			
+540	drilling platform	plataforma petrolera	буровая платформа	منصة حفر بحرية	llm	llm	llm			
+542	drumstick	muslo de pollo	барабанная палочка	عصا الطبل	llm	llm	llm		голень	
+543	dumbbell	mancuerna	гантель	دمبل	llm	llm	llm			
+544	Dutch oven	cazuela de hierro fundido	чугунок	قدر فرن هولندي	llm	llm	llm			
+545	electric fan	ventilador	вентилятор	مروحة كهربائية	llm	llm	llm			
+546	electric guitar	guitarra eléctrica	электрогитара	غيتار كهربائي	llm	llm	llm			
+547	electric locomotive	locomotora eléctrica	электровоз	قاطرة كهربائية	llm	llm	llm			
+548	entertainment center	mueble de televisión	мебельная стенка	وحدة ترفيهية	llm	llm	llm			
+549	envelope	sobre	конверт	مظروف	llm	llm	llm	sobre	конверт	ظرف
+550	espresso maker	cafetera espresso	кофемашина	آلة إسبريسو	llm	llm	llm			
+551	face powder	polvo facial	пудра	بودرة الوجه	llm	llm	llm			
+552	feather boa	boa de plumas	боа	وشاح ريش	llm	llm	llm			
+553	file	archivador	картотечный шкаф	خزانة ملفات	llm	llm	llm	fichero	файл	ملف
+554	fireboat	barco de bomberos	пожарный катер	قارب إطفاء	llm	llm	llm			
+555	fire engine	camión de bomberos	пожарная машина	سيارة إطفاء	llm	llm	llm			
+556	fire screen	guardafuegos	каминный экран	واقي موقد	llm	llm	llm			
+557	flagpole	asta de bandera	флагшток	سارية علم	llm	llm	llm		флагшток	
+559	folding chair	silla plegable	складной стул	كرسي قابل للطي	llm	llm	llm			
+560	football helmet	casco de fútbol americano	футбольный шлем	خوذة كرة القدم	llm	llm	llm			
+561	forklift	montacargas	автопогрузчик	رافعة شوكية	llm	llm	llm	carretillas	погрузчик	شوكية
+563	fountain pen	pluma estilográfica	перьевая ручка	قلم حبر	llm	llm	llm			
+564	four-poster	cama con dosel	кровать с балдахином	سرير بأعمدة	llm	llm	llm			
+565	freight car	vagón de carga	грузовой вагон	عربة شحن	llm	llm	llm			
+566	French horn	trompa	валторна	بوق فرنسي	llm	llm	llm			
+568	fur coat	abrigo de piel	шуба	معطف فرو	llm	llm	llm			
+569	garbage truck	camión de basura	мусоровоз	شاحنة قمامة	llm	llm	llm			
+570	gasmask	máscara de gas	противогаз	قناع غاز	llm	llm	llm			
+571	gas pump	bomba de gasolina	бензоколонка	مضخة بنزين	llm	llm	llm			
+572	goblet	copa	бокал	كأس	llm	llm	llm	cáliz		
+573	go-kart	kart	карт	كارتينج	llm	llm	llm			
+574	golf ball	pelota de golf	мяч для гольфа	كرة غولف	llm	llm	llm			
+575	golfcart	carro de golf	гольф-кар	عربة جولف	llm	llm	llm			
+576	gondola	góndola	гондола	غندولا	llm	llm	llm	góndola		الجندول
+582	grocery store	tienda de comestibles	продуктовый магазин	بقالة	llm	llm	llm			
+584	hair slide	pinza de pelo	заколка	مشبك شعر	llm	llm	llm			
+585	hair spray	laca para el pelo	лак для волос	مثبت شعر	llm	llm	llm			
+586	half track	semioruga	полугусеничник	نصف مجنزر	llm	llm	llm			
+589	hand blower	secador de pelo	фен	مجفف شعر	llm	llm	llm			
+590	hand-held computer	computadora de mano	карманный компьютер	حاسوب كفي	llm	llm	llm			
+591	handkerchief	pañuelo	носовой платок	منديل	llm	llm	llm	pañuelo	платок	
+592	hard disc	disco duro	жёсткий диск	قرص صلب	llm	llm	llm			
+593	harmonica	armónica	губная гармошка	هارمونيكا	llm	llm	llm	armónica	гармошка	الهارمونيكا
+594	harp	arpa	арфа	قيثارة	llm	llm	llm	arpa	арфе	القيثارة
+595	harvester	cosechadora	комбайн	حصادة	llm	llm	llm	recolector	комбайн	
+598	home theater	cine en casa	домашний кинотеатр	مسرح منزلي	llm	llm	llm			
+599	honeycomb	panal	соты	قرص عسل	llm	llm	llm	panal	соты	
+601	hoopskirt	crinolina	кринолин	كرينولين	llm	llm	llm			
+602	horizontal bar	barra fija	турник	عقلة	llm	llm	llm			
+603	horse cart	carreta	конная повозка	عربة حصان	llm	llm	llm			
+604	hourglass	reloj de arena	песочные часы	ساعة رملية	llm	llm	llm			
+605	iPod	iPod	айпод	آيبود	llm	llm	llm			
+606	iron	plancha	утюг	مكواة	llm	llm	llm	plancha	железа	حديدي
+607	jack-o'-lantern	calabaza de Halloween	светильник Джека	قرعة هالوين	llm	llm	llm			
+610	jersey	camiseta	футболка	تي شيرت	llm	llm	llm	camiseta	джерси	جيرسي
+611	jigsaw puzzle	rompecabezas	пазл	بازل	llm	llm	llm			
+612	jinrikisha	rickshaw	рикша	ريكشا	llm	llm	llm			
+613	joystick	joystick	джойстик	جويستيك	llm	llm	llm		джойстик	
+614	kimono	kimono	кимоно	كيمونو	llm	llm	llm		кимоно	كيمونو
+615	knee pad	rodillera	наколенник	وسادة ركبة	llm	llm	llm			
+617	lab coat	bata de laboratorio	лабораторный халат	معطف المختبر	llm	llm	llm			
+618	ladle	cucharón	половник	مغرفة	llm	llm	llm	cazo		
+619	lampshade	pantalla	абажур	غطاء المصباح	llm	llm	llm			
+622	lens cap	tapa del objetivo	крышка объектива	غطاء العدسة	llm	llm	llm			
+623	letter opener	cortapapeles	нож для бумаги	فتاحة الأظرف	llm	llm	llm			
+629	lipstick	lápiz de labios	помада	أحمر شفاه	llm	llm	llm	labial		
+630	Loafer	mocasín	лофер	حذاء لوفر	llm	llm	llm			
+631	lotion	loción	лосьон	لوشن	llm	llm	llm	loción		مرطب
+633	loupe	lupa de joyero	лупа	عدسة جواهري	llm	llm	llm			
+634	lumbermill	aserradero	лесопилка	منشرة خشب	llm	llm	llm			
+635	magnetic compass	brújula	компас	بوصلة	llm	llm	llm			
+636	mailbag	bolsa de correo	почтовая сумка	حقيبة بريد	llm	llm	llm			
+638	maillot	leotardo	трико	لباس جمباز	llm	llm	llm			
+639	maillot	traje de baño	купальник	مايو	llm	llm	llm			
+640	manhole cover	tapa de alcantarilla	канализационный люк	غطاء بالوعة	llm	llm	llm			
+641	maraca	maraca	маракас	مراكا	llm	llm	llm			
+642	marimba	marimba	ксилофон	إكسيلفون	llm	llm	llm			
+644	matchstick	fósforo	спичка	عود ثقاب	llm	llm	llm			
+645	maypole	árbol de mayo	майское дерево	عمود عيد مايو	llm	llm	llm		майское	
+647	measuring cup	taza medidora	мерный стакан	كوب قياس	llm	llm	llm			
+648	medicine chest	botiquín	аптечка	خزانة أدوية	llm	llm	llm			
+649	megalith	megalito	мегалит	بناء حجري ضخم	llm	llm	llm			
+652	military uniform	uniforme militar	военная форма	زي عسكري	llm	llm	llm			
+653	milk can	bidón de leche	молочный бидон	علبة حليب	llm	llm	llm			
+654	minibus	microbús	микроавтобус	ميكروباص	llm	llm	llm	minibús	микроавтобус	
+655	miniskirt	minifalda	мини-юбка	تنورة قصيرة	llm	llm	llm	minifalda		
+656	minivan	minivan	минивэн	ميني فان	llm	llm	llm		минивэн	
+657	missile	misil	ракета	صاروخ	llm	llm	llm	misiles	ракета	صاروخ
+658	mitten	mitón	варежка	قفاز	llm	llm	llm			
+659	mixing bowl	bol de mezclar	миска	وعاء خلط	llm	llm	llm			
+660	mobile home	casa móvil	дом на колёсах	منزل متنقل	llm	llm	llm			
+661	Model T	Ford T	Форд Т	سيارة موديل تي	llm	llm	llm			
+662	modem	módem	модем	مودم	llm	llm	llm	módem	модем	المودم
+664	monitor	monitor	монитор	شاشة	llm	llm	llm	monitorear	монитор	الشاشة
+665	moped	ciclomotor	мопед	موبيد	llm	llm	llm	ciclomotor		
+666	mortar	mortero	миномёт	هاون	llm	llm	llm	mortero	минометных	
+667	mortarboard	birrete	академическая шапочка	قبعة تخرج	llm	llm	llm			
+669	mosquito net	mosquitero	москитная сетка	ناموسية	llm	llm	llm			
+670	motor scooter	scooter	мотороллер	سكوتر	llm	llm	llm			
+671	mountain bike	bicicleta de montaña	горный велосипед	دراجة جبلية	llm	llm	llm			
+672	mountain tent	tienda de montaña	горная палатка	خيمة جبلية	llm	llm	llm			
+673	mouse	ratón	компьютерная мышь	ماوس	llm	llm	llm	ratón	мышка	الفارة
+674	mousetrap	ratonera	мышеловка	مصيدة فئران	llm	llm	llm	ratonera		
+675	moving van	camión de mudanzas	фургон для переезда	شاحنة نقل	llm	llm	llm			
+678	neck brace	collarín	шейный воротник	طوق رقبة	llm	llm	llm			
+680	nipple	pezón	сосок	حلمة	llm	llm	llm	pezones		حلمة
+681	notebook	portátil	ноутбук	حاسوب محمول	llm	llm	llm	libreta	тетрадь	
+682	obelisk	obelisco	обелиск	مسلة	llm	llm	llm	obelisco	обелиск	مسلة
+683	oboe	oboe	гобой	أوبوا	llm	llm	llm			المزمار
+684	ocarina	ocarina	окарина	أوكارينا	llm	llm	llm			
+685	odometer	cuentakilómetros	одометр	عداد المسافة	llm	llm	llm			
+686	oil filter	filtro de aceite	масляный фильтр	فلتر الزيت	llm	llm	llm			
+687	organ	órgano	орган	أرغن	llm	llm	llm	órganos	орган	العضو
+688	oscilloscope	osciloscopio	осциллограф	راسم الذبذبات	llm	llm	llm	osciloscopio		
+689	overskirt	sobrefalda	верхняя юбка	تنورة علوية	llm	llm	llm			
+690	oxcart	carreta	телега	عربة ثور	llm	llm	llm			
+691	oxygen mask	máscara de oxígeno	кислородная маска	قناع الأكسجين	llm	llm	llm			
+692	packet	paquete	пакет	رزمة	llm	llm	llm		пакет	
+693	paddle	remo	весло	مجداف	llm	llm	llm	paleta	весло	مجداف
+694	paddlewheel	rueda de paletas	гребное колесо	عجلة مجدافية	llm	llm	llm			
+695	padlock	candado	навесной замок	قفل	llm	llm	llm	candado		
+696	paintbrush	pincel	кисточка	فرشاة رسم	llm	llm	llm	pincel	кисть	
+697	pajama	pijama	пижама	بيجامة	llm	llm	llm	pijamas		
+699	panpipe	flauta de Pan	флейта Пана	ناي بان	llm	llm	llm			
+700	paper towel	papel de cocina	бумажное полотенце	منشفة ورقية	llm	llm	llm			
+702	parallel bars	barra paralela	брусья	عتلة متوازية	llm	llm	llm			
+703	park bench	banco de parque	скамейка	مقعد حديقة	llm	llm	llm			
+704	parking meter	parquímetro	паркомат	عداد مواقف السيارات	llm	llm	llm			
+705	passenger car	vagón	вагон	عربة قطار	llm	llm	llm			
+707	pay-phone	teléfono público	телефон-автомат	هاتف عمومي	llm	llm	llm			
+708	pedestal	pedestal	пьедестал	قاعدة	llm	llm	llm		пьедестал	
+710	pencil sharpener	sacapuntas	точилка	مبراة	llm	llm	llm			
+711	perfume	perfume	духи	عطر	llm	llm	llm	perfumes	духи	العطور
+712	Petri dish	placa de Petri	чашка Петри	طبق بتري	llm	llm	llm			
+713	photocopier	fotocopiadora	ксерокс	آلة تصوير	llm	llm	llm			ناسخة
+714	pick	púa	медиатор	ريشة جيتار	llm	llm	llm	elegir	выберите	
+715	pickelhaube	casco prusiano	пикельхаубе	خوذة بشوكة	llm	llm	llm			
+716	picket fence	valla de estacas	штакетник	سياج خشبي	llm	llm	llm			
+718	pier		пирс			llm		muelle	пирс	رصيف
+719	piggy bank	alcancía	копилка	حصالة	llm	llm	llm			
+720	pill bottle	frasco de pastillas	пузырёк для таблеток	علبة حبوب	llm	llm	llm			
+721	pillow	almohada	подушка	وسادة	llm	llm	llm	almohada	подушка	الوسادة
+722	ping-pong ball	pelota de ping-pong	шарик для пинг-понга	كرة بينج بونج	llm	llm	llm			
+723	pinwheel	molinillo de viento	вертушка	مروحة دوارة	llm	llm	llm	molinete		
+724	pirate	barco pirata	пират	سفينة قراصنة	llm	llm	llm	pirata	пират	القرصان
+726	plane	cepillo de carpintero	рубанок	سحافة	llm	llm	llm	avión	плоскость	الطائرة
+727	planetarium	planetario	планетарий	قبة فلكية	llm	llm	llm	planetario	планетарий	
+728	plastic bag	bolsa de plástico	пластиковый пакет	كيس بلاستيكي	llm	llm	llm			
+729	plate rack	escurridor de platos	полка для тарелок	رف أطباق	llm	llm	llm			
+731	plunger	desatascador	вантуз	مكبس	llm	llm	llm	émbolo		
+732	Polaroid camera	cámara Polaroid	полароид	كاميرا بولارويد	llm	llm	llm			
+734	police van	furgón policial	полицейский фургон	عربة شرطة	llm	llm	llm			
+735	poncho	poncho	пончо	بونشو	llm	llm	llm			
+736	pool table	mesa de billar	бильярдный стол	طاولة بلياردو	llm	llm	llm			
+737	pop bottle	botella de refresco	бутылка газировки	زجاجة مشروبات غازية	llm	llm	llm			
+738	pot	maceta	цветочный горшок	أصيص	llm	llm	llm	olla	горшок	الحشيش
+739	potter's wheel	torno de alfarero	гончарный круг	عجلة فخار	llm	llm	llm			
+740	power drill	taladro	электродрель	مثقاب كهربائي	llm	llm	llm			
+741	prayer rug	alfombra de oración	молитвенный коврик	سجادة صلاة	llm	llm	llm			
+745	projector	proyector	проектор	جهاز عرض	llm	llm	llm	proyector	проектор	
+746	puck	disco de hockey	шайба	قرص هوكي	llm	llm	llm		пак	
+747	punching bag	saco de boxeo	боксёрская груша	كيس ملاكمة	llm	llm	llm			
+748	purse	monedero	сумочка	محفظة	llm	llm	llm	bolso	кошелёк	المحفظة
+750	quilt	edredón	стёганое одеяло	لحاف	llm	llm	llm	edredón	одеяло	اللحاف
+751	racer	coche de carreras	гоночная машина	سيارة سباق	llm	llm	llm		гонщик	متسابق
+752	racket	raqueta	ракетка	مضرب	llm	llm	llm	raqueta	рэкет	مضرب
+753	radiator	radiador	радиатор	رادياتير	llm	llm	llm	radiadores	радиатор	المبرد
+754	radio	radio	радио	راديو	llm	llm	llm	radios	радио	المذياع
+755	radio telescope	radiotelescopio	радиотелескоп	تلسكوب راديوي	llm	llm	llm			
+756	rain barrel	barril de lluvia	бочка для дождевой воды	برميل مياه المطر	llm	llm	llm			
+757	recreational vehicle	autocaravana	автодом	عربة ترفيهية	llm	llm	llm			
+759	reflex camera	cámara réflex	зеркальный фотоаппарат	كاميرا انعكاسية	llm	llm	llm			
+760	refrigerator	refrigerador	холодильник	ثلاجة	llm	llm	llm	frigorífico	холодильник	ثلاجة
+761	remote control	control remoto	пульт	ريموت	llm	llm	llm			
+765	rocking chair	mecedora	кресло-качалка	كرسي هزاز	llm	llm	llm			
+766	rotisserie	asador giratorio	вертел	شواية دوارة	llm	llm	llm			
+767	rubber eraser	goma de borrar	ластик	ممحاة	llm	llm	llm			
+768	rugby ball	pelota de rugby	регбийный мяч	كرة رغبي	llm	llm	llm			
+769	rule	regla	линейка	مسطرة	llm	llm	llm	regla	правило	القاعدة
+770	running shoe	zapatilla de running	кроссовок	حذاء ركض	llm	llm	llm			
+771	safe	caja fuerte	сейф	خزنة	llm	llm	llm	seguro	безопасно	امان
+772	safety pin	imperdible	английская булавка	دبوس أمان	llm	llm	llm			
+773	saltshaker	salero	солонка	ملحية	llm	llm	llm			
+774	sandal	sandalia	сандалия	صندل	llm	llm	llm	sandalia		صندل
+775	sarong	pareo	саронг	سارونغ	llm	llm	llm	pareo		
+777	scabbard	vaina	ножны	غمد	llm	llm	llm		ножны	
+779	school bus	autobús escolar	школьный автобус	باص مدرسي	llm	llm	llm			
+781	scoreboard	marcador	табло	لوحة نتائج	llm	llm	llm	marcador	табло	
+783	screw	tornillo	шуруп	برغي	llm	llm	llm	tornillos		
+784	screwdriver	destornillador	отвёртка	مفك براغي	llm	llm	llm	destornillador		مفك
+785	seat belt	cinturón de seguridad	ремень безопасности	حزام أمان	llm	llm	llm			
+787	shield	escudo	щит	درع	llm	llm	llm	escudo	щит	شيلد
+788	shoe shop	zapatería	обувной магазин	محل أحذية	llm	llm	llm			
+789	shoji	biombo japonés	сёдзи	شوجي	llm	llm	llm		сёдзи	
+790	shopping basket	cesta de compras	корзина для покупок	سلة تسوق	llm	llm	llm			
+791	shopping cart	carrito de compras	тележка для покупок	عربة تسوق	llm	llm	llm			
+793	shower cap	gorro de ducha	шапочка для душа	قبعة استحمام	llm	llm	llm			
+794	shower curtain	cortina de ducha	шторка для душа	ستارة استحمام	llm	llm	llm			
+795	ski	esquí	лыжа	زلاجة ثلجية	llm	llm	llm	esquiar	ски	تزلج
+796	ski mask	pasamontañas	лыжная маска	قناع تزلج	llm	llm	llm			
+797	sleeping bag	saco de dormir	спальный мешок	كيس نوم	llm	llm	llm			
+798	slide rule	regla de cálculo	логарифмическая линейка	مسطرة حسابية	llm	llm	llm			
+799	sliding door	puerta corredera	раздвижная дверь	باب منزلق	llm	llm	llm			
+800	slot	tragamonedas	игровой автомат	آلة قمار	llm	llm	llm	tragamonedas	слот	الفتحة
+801	snorkel	tubo de buceo	трубка для подводного плавания	أنبوب غطس	llm	llm	llm			
+802	snowmobile	moto de nieve	снегоход	عربة ثلجية	llm	llm	llm		снегоход	
+803	snowplow	quitanieves	снегоуборочная машина	كاشحة ثلج	llm	llm	llm	quitanieves		
+804	soap dispenser	dispensador de jabón	дозатор для мыла	موزع صابون	llm	llm	llm			
+805	soccer ball	balón de fútbol	футбольный мяч	كرة قدم	llm	llm	llm			
+807	solar dish	colector solar	солнечный коллектор	طبق شمسي	llm	llm	llm			
+808	sombrero	sombrero mexicano	сомбреро	سومبريرو	llm	llm	llm			
+809	soup bowl	plato hondo	суповая тарелка	سلطانية حساء	llm	llm	llm			
+810	space bar	barra espaciadora	пробел	مفتاح المسافة	llm	llm	llm			
+811	space heater	calefactor eléctrico	обогреватель	سخان محمول	llm	llm	llm			
+812	space shuttle	transbordador espacial	шаттл	مكوك فضائي	llm	llm	llm			
+813	spatula	espátula	лопатка	ملعقة تقليب	llm	llm	llm	espátula		
+814	speedboat	lancha rápida	гоночный катер	قارب سريع	llm	llm	llm	lancha	катер	
+815	spider web	telaraña	паутина	شبكة عنكبوت	llm	llm	llm			
+817	sports car	coche deportivo	спорткар	سيارة رياضية	llm	llm	llm			
+818	spotlight	foco	прожектор	كشاف	llm	llm	llm	foco		
+820	steam locomotive	locomotora de vapor	паровоз	قاطرة بخارية	llm	llm	llm			
+821	steel arch bridge	puente de arco de acero	стальной арочный мост	جسر مقوس فولاذي	llm	llm	llm			
+822	steel drum	tambor metálico	стальной барабан	طبل فولاذي	llm	llm	llm			
+823	stethoscope	estetoscopio	стетоскоп	سماعة الطبيب	llm	llm	llm	estetoscopio		سماعة
+824	stole	estola	палантин	شال	llm	llm	llm	robó	украли	سرقت
+825	stone wall	muro de piedra	каменная стена	جدار حجري	llm	llm	llm			
+826	stopwatch	cronómetro	секундомер	ساعة إيقاف	llm	llm	llm	cronómetro	секундомер	
+827	stove	estufa	плита	موقد	llm	llm	llm	estufa	плита	موقد
+828	strainer	colador	сито	مصفاة	llm	llm	llm			
+829	streetcar	tranvía	трамвай	ترام	llm	llm	llm	tranvía	трамвай	
+831	studio couch	sofá cama	диван-кровать	سرير نهاري	llm	llm	llm			
+832	stupa	estupa	ступа	ستوبا	llm	llm	llm	estupa	ступа	
+835	sundial	reloj de sol	солнечные часы	ساعة شمسية	llm	llm	llm			
+836	sunglass	lente de sol	солнцезащитная линза	نظارة شمسية	llm	llm	llm			
+837	sunglasses	gafas de sol	солнечные очки	نظارات شمسية	llm	llm	llm	gafas	очки	
+838	sunscreen	protector solar	солнцезащитный крем	واقي شمس	llm	llm	llm			
+839	suspension bridge	puente colgante	висячий мост	جسر معلق	llm	llm	llm			
+840	swab	trapeador	швабра	ممسحة	llm	llm	llm		мазок	
+844	switch	interruptor	выключатель	مفتاح كهربائي	llm	llm	llm	interruptor	переключатель	التبديل
+846	table lamp	lámpara de mesa	настольная лампа	مصباح طاولة	llm	llm	llm			
+848	tape player	reproductor de cintas	кассетный плеер	مشغل أشرطة	llm	llm	llm			
+849	teapot	tetera	заварочный чайник	إبريق شاي	llm	llm	llm	tetera	чайник	
+852	tennis ball	pelota de tenis	теннисный мяч	كرة تنس	llm	llm	llm			
+853	thatch	techo de paja	соломенная крыша	سقف من القش	llm	llm	llm			
+854	theater curtain	telón	театральный занавес	ستارة المسرح	llm	llm	llm			
+855	thimble	dedal	напёрсток	مصفوفة	llm	llm	llm	dedal		
+858	tile roof	tejado de tejas	черепичная крыша	سقف قرميدي	llm	llm	llm			
+860	tobacco shop	estanco	табачная лавка	محل تبغ	llm	llm	llm			
+861	toilet seat	tapa del inodoro	сиденье унитаза	مقعد المرحاض	llm	llm	llm			
+863	totem pole	tótem	тотемный столб	عمود الطوطم	llm	llm	llm			
+864	tow truck	grúa	эвакуатор	شاحنة سحب	llm	llm	llm			
+865	toyshop	juguetería	магазин игрушек	محل ألعاب	llm	llm	llm			
+868	tray	bandeja	поднос	صينية	llm	llm	llm	bandeja	поднос	الصينية
+869	trench coat	gabardina	тренчкот	معطف خندقي	llm	llm	llm			
+870	tricycle	triciclo	трёхколёсный велосипед	دراجة ثلاثية	llm	llm	llm	triciclo		
+871	trimaran	trimarán	тримаран	قارب ثلاثي الهيكل	llm	llm	llm			
+873	triumphal arch	arco del triunfo	триумфальная арка	قوس النصر	llm	llm	llm			
+874	trolleybus	trolebús	троллейбус	باص كهربائي	llm	llm	llm	trolebús	троллейбус	
+875	trombone	trombón	тромбон	ترومبون	llm	llm	llm	trombón	тромбон	
+877	turnstile	torniquete	турникет	بوابة دوارة	llm	llm	llm			
+878	typewriter keyboard	teclado de máquina de escribir	клавиатура пишущей машинки	لوحة مفاتيح الآلة الكاتبة	llm	llm	llm			
+880	unicycle	monociclo	одноколёсный велосипед	دراجة أحادية	llm	llm	llm	monociclo		
+884	vault	bóveda	склеп	قبو	llm	llm	llm	bóveda	хранилище	قبو
+887	vestment	vestidura	облачение	ثوب كهنوتي	llm	llm	llm			
+888	viaduct	viaducto	виадук	جسر عالٍ	llm	llm	llm	viaducto	виадук	
+890	volleyball	balón de voleibol	волейбольный мяч	كرة طائرة	llm	llm	llm	voleibol	волейбол	
+891	waffle iron	waflera	вафельница	آلة وافل	llm	llm	llm			
+892	wall clock	reloj de pared	настенные часы	ساعة حائط	llm	llm	llm			
+895	warplane	avión de guerra	военный самолёт	طائرة حربية	llm	llm	llm			
+896	washbasin	lavabo	умывальник	مغسلة	llm	llm	llm			
+898	water bottle	botella de agua	бутылка для воды	زجاجة مياه	llm	llm	llm			
+899	water jug	jarra de agua	кувшин для воды	إبريق مياه	llm	llm	llm			
+900	water tower	torre de agua	водонапорная башня	برج مياه	llm	llm	llm			
+901	whiskey jug	botella de whisky	кувшин для виски	إبريق ويسكي	llm	llm	llm			
+902	whistle	silbato	свисток	صافرة	llm	llm	llm	silbato	свисток	صافرة
+904	window screen	mosquitero	москитная сетка	شبكة نافذة	llm	llm	llm			
+905	window shade	persiana	рулонная штора	ستارة نافذة	llm	llm	llm			
+906	Windsor tie	corbata	галстук	ربطة عنق وندسور	llm	llm	llm			
+907	wine bottle	botella de vino	винная бутылка	زجاجة نبيذ	llm	llm	llm			
+908	wing	ala	крыло	جناح	llm	llm	llm	ala	крыло	وينج
+909	wok	wok	вок	مقلاة ووك	llm	llm	llm		вок	
+910	wooden spoon	cuchara de madera	деревянная ложка	ملعقة خشبية	llm	llm	llm			
+912	worm fence	cerca de zigzag	зигзагообразный забор	سياج خشبي متعرج	llm	llm	llm			
+914	yawl	velero	иол	قارب شراعي	llm	llm	llm			
+915	yurt	yurta	юрта	خيمة مغولية	llm	llm	llm		юрт	
+916	web site	sitio web	сайт	موقع إلكتروني	llm	llm	llm			
+917	comic book	cómic	комикс	قصة مصورة	llm	llm	llm			
+918	crossword puzzle	crucigrama	кроссворд	كلمات متقاطعة	llm	llm	llm			
+919	street sign	señal de tráfico	дорожный знак	لافتة شارع	llm	llm	llm			
+921	book jacket	sobrecubierta	суперобложка	غلاف كتاب	llm	llm	llm			
+922	menu	menú	меню	قائمة طعام	llm	llm	llm	menú	меню	قائمة
+923	plate	plato	тарелка	طبق	llm	llm	llm	placa	тарелку	صفيحة
+924	guacamole	guacamole	гуакамоле	جواكامولي	llm	llm	llm			
+925	consomme	consomé	консоме	شوربة مرق	llm	llm	llm			
+926	hot pot	estofado	хотпот	حساء ساخن	llm	llm	llm			
+927	trifle	trifle	трайфл	ترايفل	llm	llm	llm			
+928	ice cream	helado	мороженое	آيس كريم	llm	llm	llm			
+929	ice lolly	paleta helada	эскимо	مصاصة مثلجة	llm	llm	llm			
+930	French loaf	pan francés	багет	خبز فرنسي	llm	llm	llm			
+932	pretzel	pretzel	крендель	بريتزل	llm	llm	llm	pretzels		
+933	cheeseburger	hamburguesa con queso	чизбургер	تشيز برجر	llm	llm	llm			
+934	hotdog	perro caliente	хот-дог	هوت دوج	llm	llm	llm			
+935	mashed potato	puré de patata	картофельное пюре	بطاطس مهروسة	llm	llm	llm			
+936	head cabbage	repollo	кочан капусты	رأس ملفوف	llm	llm	llm			
+938	cauliflower	coliflor	цветная капуста	قرنبيط	llm	llm	llm	coliflor		القرنبيط
+939	zucchini	calabacín	кабачок	كوسا	llm	llm	llm	calabacín		كوسة
+940	spaghetti squash	calabaza espagueti	спагетти-тыква	قرع السباغيتي	llm	llm	llm			
+942	butternut squash	calabaza butternut	мускатная тыква	قرع الجوز	llm	llm	llm			
+944	artichoke	alcachofa	артишок	خرشوف	llm	llm	llm	alcachofa		الخرشوف
+946	cardoon	cardo	кардун	خرشوف بري	llm	llm	llm			
+948	Granny Smith	manzana Granny Smith	яблоко Грэнни Смит	تفاح غراني سميث	llm	llm	llm			
+955	jackfruit	jaca	джекфрут	جاك فروت	llm	llm	llm			
+956	custard apple	chirimoya	сахарное яблоко	قشطة	llm	llm	llm			
+957	pomegranate	granada	гранат	رمان	llm	llm	llm	granada	гранат	الرمان
+959	carbonara	carbonara	паста карбонара	كاربونارا	llm	llm	llm			
+960	chocolate sauce	salsa de chocolate	шоколадный соус	صوص الشوكولاتة	llm	llm	llm			
+962	meat loaf	pastel de carne	мясной рулет	كعكة اللحم	llm	llm	llm			
+964	potpie	empanada	пирог с мясом	فطيرة اللحم	llm	llm	llm			
+966	red wine	vino tinto	красное вино	نبيذ أحمر	llm	llm	llm			
+969	eggnog	ponche de huevo	эгг-ног	إيغ نوج	llm	llm	llm	ponche		
+970	alp	Alpes	альпийский луг	جبل عالٍ	llm	llm	llm			
+973	coral reef	arrecife de coral	коралловый риф	شعاب مرجانية	llm	llm	llm			
+974	geyser	géiser	гейзер	نافورة ساخنة	llm	llm	llm	géiser	гейзер	
+976	promontory	promontorio	мыс	رأس	llm	llm	llm	promontorio		
+977	sandbar	banco de arena	песчаная отмель	حاجز رملي	llm	llm	llm			
+981	ballplayer	jugador de béisbol	бейсболист	لاعب بيسبول	llm	llm	llm		бейсболист	
+982	groom	novio	жених	عريس	llm	llm	llm	novio	жених	العريس
+983	scuba diver	buzo	дайвер	غواص	llm	llm	llm			
+984	rapeseed	colza	рапс	كانولا	llm	llm	llm	colza	рапс	
+986	yellow lady's slipper	zapatilla de dama amarilla	венерин башмачок	سحلية صفراء	llm	llm	llm			
+989	hip	escaramujo	шиповник	ثمر الورد	llm	llm	llm	cadera	хип	ورك
+990	buckeye	castaña de indias	конский каштан	كستناء الحصان	llm	llm	llm			
+991	coral fungus	hongo coralino	рогатик	فطر مرجاني	llm	llm	llm			
+992	agaric	agárico	шампиньон	عيش الغراب	llm	llm	llm			
+993	gyromitra	falsa colmenilla	строчок	فطر الدماغ	llm	llm	llm			
+994	stinkhorn	hongo hediondo	веселка	فطر نتن	llm	llm	llm			
+995	earthstar	estrella de tierra	звездовик	نجمة الأرض	llm	llm	llm			
+996	hen-of-the-woods	políporo frondoso	грифола курчавая	فطر مايتاكي	llm	llm	llm			
+997	bolete	boleto	боровик	فطر بوليت	llm	llm	llm			
+998	ear	espiga	колос	سنبلة	llm	llm	llm	oreja	ухо	الاذن
+999	toilet tissue	papel higiénico	туалетная бумага	ورق تواليت	llm	llm	llm			

@@ -1,5 +1,5 @@
 # Q04 — Port the SatIR LLM client
-REPO: this · Depends: — · Status: blocked (live smoke only; Uffe)
+REPO: this · Depends: — · Status: done
 Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
@@ -66,7 +66,7 @@ test in this repo.
       max_tokens 1024) and `translate` (glm-5.3-flash, max_tokens 2048); drop the `patient` stage.
 - [x] Add `requests`, `certifi`, `pydantic>=2`, `pyyaml` to `requirements.txt`; install into `.venv`.
 - [x] Run the ported tests; fix only import or path issues, never test expectations.
-- [ ] Live smoke (only after the owner's gateway answer and key): list models, then one `smoke` stage
+- [x] Live smoke (only after the owner's gateway answer and key): list models, then one `smoke` stage
       call ("Reply with the word ok."), then the same call again and confirm it came from the cache.
 - [x] Hygiene: check `git status --porcelain`: no `.env`, `cache/`, weights, adapters or `*.npz` staged (the `verify-data-hygiene` skill was removed on 2026-11-25, PR #6).
 
@@ -115,3 +115,6 @@ and record the exact command in `## Notes`.
   then the two live commands under Verification (signature matches: `complete(messages)` returns an
   `LLMResult`; with `schema=` it returns the parsed model). Run the second one twice; the second run must
   return at once (cache hit). Then tick the live step, set Status to done, record the model list here.
+- 2026-11-26 (Ahmet's Mac, owner's own key as `NLP_LLM_API_KEY` in `.env`, never printed): live smoke passed.
+  `list_models` → deepseek-flash, deepseek-v4-pro, glm-5.3, glm-5.3-flash; `complete` "Reply with the word ok."
+  → 'ok' in 3.98 s, rerun 0.11 s (cache hit).

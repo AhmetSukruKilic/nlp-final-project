@@ -1,5 +1,5 @@
 # Q05 — Training names in es, ru, ar
-REPO: this · Depends: Q03, Q04 · Status: blocked
+REPO: this · Depends: Q03, Q04 · Status: done
 Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
@@ -7,7 +7,8 @@ Owner's ask:
 
 > we are gonna do 3 as you know gwen was working on chinese bcs it also trained chinese data so lets also finetune it for other languages so we can show a benchmark that we improved model for other languages. BTW  we have super computer dw
 
-Training needs the name of every train and dev class in Spanish, Russian and Arabic. This task builds
+Training needs the name of every train and dev class in Spanish, Russian and 
+. This task builds
 `data/finetune/names.tsv` from MUSE where it is safe and from the course gateway LLM (through Q04's
 `src/llm`) for the rest, records the source of every cell and applies the per-language leakage rule
 (ADR-QL05, ADR-QL06). No native-speaker check (ADR-QL19).
@@ -52,17 +53,17 @@ Training needs the name of every train and dev class in Spanish, Russian and Ara
 - `data/finetune/names.tsv` — create (`imagenet_index, english, es, ru, ar, source_es, source_ru, source_ar`)
 
 ## Steps
-- [ ] Check and download the three MUSE files.
-- [ ] Write `src/ft_names.py`; prompt: system "You translate ImageNet class names into {Language}. Give
+- [x] Check and download the three MUSE files.
+- [x] Write `src/ft_names.py`; prompt: system "You translate ImageNet class names into {Language}. Give
       the common everyday name a native speaker would use, singular, no article.", user: a JSON list of
       `{imagenet_index, synonyms}`.
-- [ ] Tests: MUSE used for a one-word name it lists; multi-word name goes to the LLM list; leak rule
+- [x] Tests: MUSE used for a one-word name it lists; multi-word name goes to the LLM list; leak rule
       blanks an exact case-folded match and keeps a near-match; spot sample deterministic, 30 per language;
       schema rejects a reply missing an index (negative case).
-- [ ] Dry run with `--limit 20` (one LLM batch per language, live mode); read the 60 names and fix the
+- [x] Dry run with `--limit 20` (one LLM batch per language, live mode); read the 60 names and fix the
       prompt before the full run if any is a description instead of a name.
-- [ ] Full run; print counts per language and source, leak drops, empty cells, spend in HKD.
-- [ ] Hygiene: check `git status --porcelain`: no `.env`, `cache/`, weights, adapters or `*.npz` staged (the `verify-data-hygiene` skill was removed on 2026-11-25, PR #6).
+- [x] Full run; print counts per language and source, leak drops, empty cells, spend in HKD.
+- [x] Hygiene: check `git status --porcelain`: no `.env`, `cache/`, weights, adapters or `*.npz` staged (the `verify-data-hygiene` skill was removed on 2026-11-25, PR #6).
 
 ## Definition of done
 - Every train and dev class has a non-empty `es`, `ru`, `ar` cell, except leak-dropped ones (listed in Notes).
@@ -97,3 +98,20 @@ Expected: tests pass, `cmp` silent (second run served from cache), three lines w
 - **Blocked:** the key in the HPC `.env` (variable renamed from `LLM_API_KEY` to `NLP_LLM_API_KEY`, value
   untouched, never printed) gets `HTTP 401 Invalid token` from the gateway on `GET /models`. Needs a key
   that works; then run `--limit 20`, read the names, then the full run.
+2026-11-26 (Ahmet's Mac, owner's own gateway key in `.env` as `NLP_LLM_API_KEY`, never printed):
+- Q04 live smoke passed here (models listed; "ok" in 3.98 s, cached repeat 0.11 s).
+- Dry run `--limit 20`: es and ru names fine; one Arabic name came back mixed-script ("السلمander الناري").
+  Added to `reply_schema(indices, lang)`: Russian/Arabic names with a Latin letter fail validation, so the
+  client's schema repair asks again (repaired: "السلمندر الناري"). New test
+  `test_schema_rejects_latin_letters_in_russian_and_arabic_only`; 124 tests pass.
+- Full run in progress; the gateway times out now and then (read timeout 55 s) and the script stops. Every
+  finished batch is in `cache/llm.sqlite` (local, gitignored), so a rerun of `python -m scripts.build_ft_names`
+  resumes and pays only for missing batches. About 0.04 HKD per batch.
+- Full run done 15:37. The gateway dropped connections and one batch kept timing out (reasoning used all 2,048
+  tokens, the client's doubled-token retry ran past the 55 s read timeout). `config/llm.yaml` timeouts raised:
+  read 55 → 120 s, read cap 120 → 240 s, total cap 300 → 900 s. Timeouts are not in the cache key, so earlier
+  batches stayed cached; max_tokens unchanged.
+- Result: es 755/756, ru 756/756, ar 753/756 named by the LLM. Leak-dropped (ADR-QL05): es [718 pier], ar [453
+  bookcase, 454 bookshop, 718 pier] (Arabic مكتبة is the test word for library). MUSE cross-check identical:
+  es 111/172, ru 90/159, ar 24/101. No Latin letter in any ru/ar cell. Spend 7.47 HKD (cap 50).
+- Verification passed: 124 tests; second run served from cache, `cmp` silent; three count lines as above.

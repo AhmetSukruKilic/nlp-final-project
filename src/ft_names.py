@@ -9,6 +9,8 @@ test word (ADR-QL05). No native-speaker check (ADR-QL19).
 
 from __future__ import annotations
 
+import re
+
 import json
 from pathlib import Path
 
@@ -30,8 +32,12 @@ class Reply(BaseModel):
     translations: list[Item]
 
 
-def reply_schema(indices: list[int]) -> type[Reply]:
-    """A Reply model that also rejects a reply missing, adding or repeating an index of this batch."""
+NON_LATIN = ("ru", "ar")  # scripts with no Latin letters: a Latin letter in a name is a broken reply
+
+
+def reply_schema(indices: list[int], lang: str | None = None) -> type[Reply]:
+    """A Reply model that also rejects a reply missing, adding or repeating an index of this batch, and,
+    for Russian and Arabic, a name containing a Latin letter (seen in a dry run: "السلمander الناري")."""
     want = sorted(indices)
 
     class BatchReply(Reply):
@@ -42,6 +48,11 @@ def reply_schema(indices: list[int]) -> type[Reply]:
                 raise ValueError(f"expected indices {want}, got {got}")
             if any(not t.name.strip() for t in self.translations):
                 raise ValueError("empty name")
+            if lang in NON_LATIN:
+                mixed = [t.imagenet_index for t in self.translations if re.search(r"[A-Za-z]", t.name)]
+                if mixed:
+                    raise ValueError(f"names for indices {mixed} contain Latin letters; write them only in the "
+                                     f"{lang} script")
             return self
 
     return BatchReply

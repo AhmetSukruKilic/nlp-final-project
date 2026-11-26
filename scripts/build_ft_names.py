@@ -53,7 +53,7 @@ def main() -> None:
         if args.limit:
             llm_rows = llm_rows[:args.limit]
         for batch in batches(llm_rows):
-            schema = reply_schema([int(r["imagenet_index"]) for r in batch])
+            schema = reply_schema([int(r["imagenet_index"]) for r in batch], lang)
             reply = client.complete(messages(LANG_NAMES[lang], batch), schema=schema)
             for t in reply.translations:
                 names[lang][t.imagenet_index], source[lang][t.imagenet_index] = t.name.strip(), "llm"
