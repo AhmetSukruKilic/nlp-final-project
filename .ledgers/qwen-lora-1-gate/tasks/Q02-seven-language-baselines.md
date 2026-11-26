@@ -101,3 +101,33 @@ Expected: tests pass, then two `ok:` lines.
   hits out of 50 should not move, but a near-tie can flip. If the check fails, compare the differing rows
   before calling it a bug.
 - Next: copy back `results/uffe0520/core/vlm_*` from the cluster, run Verification, record fr/ar/ja numbers.
+
+### Run record (HPClaude, 2026-11-26)
+
+**No training.** Q02 is inference only: the unchanged base model, no fine-tuning, no adapters
+(those start in `.ledgers/qwen-lora-3-training/`). Nothing below is a training run.
+
+| | |
+|---|---|
+| Model | `Qwen/Qwen2.5-VL-3B-Instruct`, base weights, float32 (`src/vlm.py`), 37 layers incl. embeddings, width 2048, 64 image tokens per image |
+| Data | 50 concepts (fixed sample, seed 0), 7 languages (en, es, fr, ru, ar, ja, zh), 20 photos per concept; inputs are rendered words ("pixels"), typed words ("text") and photos |
+| Hardware | DTU HPC, LSF job 30369382, queue `gpua100`, host n-62-12-22, 1x NVIDIA A100-PCIE-40GB, 4 CPU cores, 12 GB RAM per core requested |
+| Software | Python 3.11.9, torch 2.15.0+cu132 (CUDA 13.2), transformers 5.24.1, `HF_HUB_OFFLINE=1` |
+| When | submitted 2026-11-25 15:17, started 15:30:02, finished 15:40:57 CET |
+| Duration | 655 s wall (about 11 min), 1409 s including queue wait; peak host memory 11.2 GB |
+| Script | `hpc/q02.lsf` unchanged, started by a 3-queue race wrapper (`~/q02_work/q02_race.lsf`, outside the repo) |
+| Log | `hpc/logs/q02_30369382.out` / `.err` (on the cluster; `.err` has only weight-loading progress bars) |
+
+Stages (each full run preceded by a `--smoke` run that writes nothing):
+
+| Stage | Size | Time | Outputs in `results/uffe0520/core/` |
+|---|---|---|---|
+| `run_vlm` (Part V) | 1700 inputs, 1000 permutations | 160 s (hidden states 109 s) | `vlm_layers.*`, `vlm_logit_lens.*`, `vlm_meta.json` |
+| `run_conflict` (V+1, cache for V+3) | 50 pairs, en and zh | 42 s | `vlm_conflict*`, `nearest/vlm_conflict_examples.png` |
+| `run_behaviour` (V+3) | 1100 replies (50 x 22 route/ask/lang) | 210 s | `vlm_behaviour*` |
+
+Reproducibility against `main` (Ahmet's MPS run): `vlm_behaviour_summary.csv` 13/13 en/es/ru/zh rows
+identical; `vlm_layers.csv` 22 of 1036 rows differ by exactly 0.02 (one hit in 50, MPS vs CUDA near-ties),
+which moves two best layers (ru pixels_photo last 36→32 at 0.50; ru text_photo mean 18→27, 0.86→0.88).
+The Verification as written therefore fails; decision on tolerance pending with Uffe. Results committed
+to `main` in 0240f10.
