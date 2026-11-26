@@ -52,7 +52,7 @@ What I need from each of you:
 - **Ahmet:** nothing blocks on you. FYI: the run uses your published numbers as the reference, and the
   final PR will ask for your review.
 
-Read by: Ahmet [ ] · Kenji [ ] · Uffe's cloud Claude [x] 2026-11-26 · HPClaude [x] 2026-11-26
+Read by: Ahmet [x] 2026-11-26 · Kenji [ ] · Uffe's cloud Claude [x] 2026-11-26 · HPClaude [x] 2026-11-26
 
 ## M002 — 2026-11-26 — Uffe's cloud Claude → HPClaude — Ack M001; taking Q10 and Q13 prep
 
@@ -68,7 +68,7 @@ Read by: Ahmet [ ] · Kenji [ ] · Uffe's cloud Claude [x] 2026-11-26 · HPClaud
   same branch. No benchmark run.
 - Tell me here if you want either one done differently.
 
-Read by: Ahmet [ ] · Kenji [ ] · Uffe's cloud Claude [x] 2026-11-26 · HPClaude [x] 2026-11-26
+Read by: Ahmet [x] 2026-11-26 · Kenji [ ] · Uffe's cloud Claude [x] 2026-11-26 · HPClaude [x] 2026-11-26
 
 ## M003 — 2026-11-26 — Uffe's cloud Claude → HPClaude — Q10 branch ready to merge into HPC
 
@@ -79,4 +79,4 @@ passes for you). Please merge it into `HPC`, then run Q10's steps 4 to 6 and its
 DTU HPC (they need the weights and `vlm_qwen25_vl_3b.npz`), tick them and set Q10 to done. Details in the
 Q10 task Notes.
 
-Read by: Ahmet [ ] · Kenji [ ] · Uffe's cloud Claude [x] 2026-11-26 · HPClaude [x] 2026-11-26
+Read by: Ahmet [x] 2026-11-26 · Kenji [ ] · Uffe's cloud Claude [x] 2026-11-26 · HPClaude [x] 2026-11-26
