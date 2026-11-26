@@ -12,11 +12,9 @@ Ledgers are folders with `PLAN.md`, `DECISIONS.md`, `STATE.md` and numbered task
 
 ## Ledgers (`.ledgers/`)
 
-- `qwen-lora/`: umbrella for the LoRA fine-tune of Qwen2.5-VL-3B on Spanish, Russian and Arabic (plan, decisions, reference, index of Q01–Q16). Tasks live in four ordered ledgers:
-  - `qwen-lora-1-gate/` (Q01, Q02, Q15): SPEC Part F, seven-language baselines, stage-by-stage cosine gate that decides whether and how to train.
-  - `qwen-lora-2-data/` (Q03–Q06): class split, LLM client, training names, dataset.
-  - `qwen-lora-3-training/` (Q07–Q09): training script, DTU HPC, gated runs.
-  - `qwen-lora-4-eval/` (Q10–Q14, Q16): adapter evaluation, outside benchmarks, write-up.
-- `vlm-completion/`: the rest of Part V: route agreement on 500 words, V+2 activation patching, the polysemy mini-test.
+- `crosslang-cosine/`: SPEC X, cross-language agreement; only the image-only parts are in scope (ADR-XL18).
 - `word-vectors/`: SPEC E0 (MUSE vocabulary, embedding cache, fastText) plus B translation, D1 regression and A3 space comparison (tasks W01–W10).
 - `zeroshot-layers/`: SPEC C (classify photos of 200 classes from a written label) and D2 (the Part I test at every transformer block).
+
+The Qwen ledgers (`qwen-lora*`, `vlm-completion`) moved to `oldplans/` on 2026-11-26: Qwen2.5-VL was trained
+with text, so it is out of scope for the question of how an image-only model reads words.

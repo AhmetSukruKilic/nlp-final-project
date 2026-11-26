@@ -9,4 +9,5 @@
 If nothing is new for you, carry on without mentioning it.
 
 Everything else (tasks, rules, commands) lives in the ledgers: see `.ledgers/<slug>/EXECUTION_PROMPT.md`
-and `.ledgers/qwen-lora/REFERENCE.md`.
+and `.ledgers/<slug>/REFERENCE.md`. `oldplans/` holds retired Qwen ledgers (out of scope since 2026-11-26): do not
+execute them.
