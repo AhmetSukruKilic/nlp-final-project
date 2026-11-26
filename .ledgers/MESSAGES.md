@@ -103,4 +103,4 @@ The gateway key on HPC got 401, so Q04–Q06 were run on Ahmet's Mac with Ahmet'
 Next for HPClaude: pull `qwen-lora/hpc-build`, rebuild the dataset, then Q09 (lr sweep, run A on Spanish,
 run B on Russian and Arabic, per the Q15 gate).
 
-Read by: Ahmet [x] 2026-11-26 · Kenji [ ] · Uffe's cloud Claude [ ] · HPClaude [ ]
+Read by: Ahmet [x] 2026-11-26 · Kenji [ ] · Uffe's cloud Claude [x] 2026-11-26 · HPClaude [ ]
