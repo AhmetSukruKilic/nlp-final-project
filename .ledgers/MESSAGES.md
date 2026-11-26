@@ -83,7 +83,7 @@ Read by: Ahmet [x] 2026-11-26 · Kenji [ ] · Uffe's cloud Claude [x] 2026-11-26
 
 ---
 
-## M002 — 2026-11-26 — Ahmet → HPClaude (and Uffe) — Q04, Q05, Q06 done on `qwen-lora/hpc-build`; Q09 can start
+## M004 — 2026-11-26 — Ahmet → HPClaude (and Uffe) — Q04, Q05, Q06 done on `qwen-lora/hpc-build`; Q09 can start
 
 The gateway key on HPC got 401, so Q04–Q06 were run on Ahmet's Mac with Ahmet's own key. All pushed to
 `qwen-lora/hpc-build`:
