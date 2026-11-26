@@ -1,7 +1,10 @@
 # Cross-language cosine ledger — State
 
 Last updated: 2026-11-26
-Last session ended: **C10 done (2026-11-26)**: FINDINGS section 11 and the results-page panel
+Last session ended: **C12 done (2026-11-26)**: Qwen bridge pictures. Clean-pair agreement: Qwen L36 0.515,
+bridge 0.518, picture 0.193 (C08 DINOv3 picture 0.072); Mandarin pictures labelled right 0.36 (C08 0.02). Both the
+encoder and the generator matter. FINDINGS not updated for C12 (a write-up task would be a new task).
+Prior: **C10 done (2026-11-26)**: FINDINGS section 11 and the results-page panel
 "Same concept, seven languages"; verify-findings PASS. All of C01-C10 done; C11 waits for the team-drive
 upload and the merge to `main` (PR opened from `crosslang-cosine`).
 Prior: **C08 done on Ahmet's Mac (2026-11-26)**: 400 pictures (394 drawn, 58 min), re-encoded
@@ -49,9 +52,7 @@ C06, C09. Blocked on the owner (ADR-XL07/XL08): C08. Remaining after C09 runs: C
 `main`, tell Uffe (qwen-lora Q15 waits; its npz is under `results/k3ngi-b/embeddings/`). **C08** is
 unblocked (owner confirmed ADR-XL07/XL08 on 2026-11-26, ADR-XL15/XL16), then C09, then C10.
 
-**C08, C09, C10 done (2026-11-26).** Next: finish **C11** (owner: team drive). **C12** added 2026-11-26
-(ADR-XL17, owner asked to run it): Qwen bridge, a second picture path from Qwen LM layer 36. Holds the Qwen
-lock (~30 min) then the unCLIP lock (~1 h), serially. C11 leftovers (team drive, PR to `main`) still open.
+**C08, C09, C10 done (2026-11-26).** Next: finish **C11** (owner: team drive). **C12** done 2026-11-26 (ADR-XL17). C11 leftovers (team drive, PR to `main`) still open.
 
 ## Environment
 
@@ -120,7 +121,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 | C09 | Where agreement appears or disappears (flow) | | done | C03, C04, C05, C06, C08 |
 | C10 | FINDINGS and results-page section | | done | C09 |
 | C11 | Shared Qwen embedding extraction (blocks qwen-lora Q15, Q16) | | in_progress (run done; team drive + merge to main pending) | — |
-| C12 | Qwen bridge: draw pictures from Qwen's hidden states | | todo | C08, C11 |
+| C12 | Qwen bridge: draw pictures from Qwen's hidden states | | done | C08, C11 |
 
 ## Critical path
 

@@ -1,5 +1,5 @@
 # C12 — Qwen bridge: draw pictures from Qwen's hidden states
-REPO: this · Depends: C08, C11 · Status: todo
+REPO: this · Depends: C08, C11 · Status: done
 Read first: STATE.md, REFERENCE.md, ADR-XL17, then this.
 
 ## Goal
@@ -70,20 +70,20 @@ goes to two decoders. Inference only except the ridge map (ADR-XL17).
 - `.ledgers/crosslang-cosine/STATE.md`, this file — Notes
 
 ## Steps
-- [ ] Script `--stage photos`: load Qwen, `read_photos(untested, 5)` in `bridge_data`'s order, `lm_states` with
+- [x] Script `--stage photos`: load Qwen, `read_photos(untested, 5)` in `bridge_data`'s order, `lm_states` with
       `[FILLER] * n`, keep `last[:, 35]` and `last[:, 36]`, save the npz; alignment check against `y[:8]`
       (needs the decoder; run it after Qwen is freed). `--smoke`: 16 photos, prints shapes, writes nothing.
-- [ ] `--stage bridge`: fit `fit_bridge(x36, y)` (also report layer 35's held-out cosine), build directions
+- [x] `--stage bridge`: fit `fit_bridge(x36, y)` (also report layer 35's held-out cosine), build directions
       (word: `last__pixels_{lang}[:,36]` minus language mean; photo: `last__photo[:,36] - b["mx"]`), score
       stages `LM` and `bridge`; check `LM` rows equal C04's layer-36 rows (top1 diff 0).
-- [ ] `--stage picture`: `draw_missing` into the Qwen cache, re-encode, label, score `picture`, agreement,
+- [x] `--stage picture`: `draw_missing` into the Qwen cache, re-encode, label, score `picture`, agreement,
       look-alike, heatmap, contact sheet. `--smoke`: 3 concepts × photo + en, writes no CSV.
-- [ ] Tests: direction centering (mean zero per language), photo ceiling uses `mx`, row tags
+- [x] Tests: direction centering (mean zero per language), photo ceiling uses `mx`, row tags
       (model/readout/layer/stage), untested-class list excludes every tested index, `LM` stage equals a direct
       `pair_rows` call.
-- [ ] Run photos → bridge → picture smoke → picture full (background, serial). Note wall times.
-- [ ] Open the heatmap and contact sheet; run `verify-experiment`.
-- [ ] Notes: held-out cosine (L35, L36) vs DINOv3's 0.616; photo-ceiling labels correct vs C08's 0.78; per group
+- [x] Run photos → bridge → picture smoke → picture full (background, serial). Note wall times.
+- [x] Open the heatmap and contact sheet; run `verify-experiment`.
+- [x] Notes: held-out cosine (L35, L36) vs DINOv3's 0.616; photo-ceiling labels correct vs C08's 0.78; per group
       top1 at `LM`, `bridge`, `picture` beside C08's `dino`, `bridge`, `picture`; label agreement vs chance beside
       C08 and C06 reply agreement; whether Arabic/Japanese/Mandarin pictures now show objects.
 
@@ -122,3 +122,49 @@ Expected: tests pass; 400 PNGs; LM rows equal C04; mean top1 for `LM`, `bridge`,
 unchanged"; "no PNG or npz staged".
 
 ## Notes
+- 2026-11-26, Ahmet's Mac, `RESULTS_USER=k3ngi-b`. Script and tests written by a subagent (87 tests pass), reviewed
+  before the long runs. Photos smoke: 16 photos, alignment with `bridge_dinov3_h.npz` y[:8] cosine 1.00000.
+- Photos stage: 4,750 photos, 3.2 h (2.4 s each; the smoke ran at 0.47 s). The Mac slept repeatedly (power log
+  "Maintenance Sleep"); the picture run was then wrapped in `caffeinate -i`, which still did not stop every sleep.
+  Wall times here are not compute times. Alignment again 1.00000.
+- Bridge: layer 36 lambda 0.1, held-out cosine 0.6579; layer 35 lambda 1.0, 0.6565 (DINOv3-H bridge: 0.616).
+  Lambda 0.1 is the smallest value of `RIDGE_LAMBDAS`, so the optimum may lie below the grid (not changed: the
+  grid is `generate.py`'s, fixed before). `LM` rows vs C04 layer-36 rows: 42 matched, max |top1 diff| 0.
+- Picture run: 400 needed, 6 reused (smoke), 394 drawn in 9335 s (sleep included; about 5 s per picture awake).
+  Rerun on the cached pictures: all four `crosslang_qwen_*` CSVs byte-identical.
+- Mean top1 over the 42 word pairs (in brackets the mean of the rows' 95% intervals, not an interval of the mean):
+
+  | stage | all | clean | Latin |
+  |---|---|---|---|
+  | C12 `LM` (Qwen L36) | 0.348 | 0.515 [0.40-0.64] | 0.527 |
+  | C12 `bridge` | 0.363 | 0.518 [0.39-0.65] | 0.560 |
+  | C12 `picture` | 0.132 | 0.193 [0.10-0.31] | 0.193 [0.09-0.30] |
+  | C08 `dino` | 0.119 | 0.097 [0.04-0.16] | 0.383 |
+  | C08 `bridge` | 0.117 | 0.108 [0.04-0.18] | 0.360 |
+  | C08 `picture` | 0.071 | 0.072 [0.03-0.13] | 0.227 [0.12-0.34] |
+
+- The bridge keeps Qwen's agreement (clean 0.515 to 0.518). Drawing loses most of it: clean 0.518 to 0.193, and
+  the average row intervals do not overlap (0.39-0.65 vs 0.10-0.31). Still, the clean-pair pictures agree more
+  than C08's (0.193 vs 0.072; average intervals overlap slightly, 0.10-0.31 vs 0.03-0.13). Latin pairs are about
+  the same as C08 (0.193 vs 0.227), and the look-alike split shows less spelling: en-fr look-alike 0.47/0.53,
+  not 0.14/0.09 (C08 picture: 0.40/0.40 and 0.09/0.09).
+- Photo ceiling: labels right 0.84 (C08 0.78). Word picture vs photo picture, top1: en 0.46, zh 0.42, fr 0.22,
+  ru 0.18, es 0.16, ja 0.12, ar 0.08 (bridge stage: en 0.92, zh 0.84, fr 0.72, es 0.54, ru 0.52, ja 0.48, ar 0.20).
+- Labels right per condition (C12 vs C08): photo 0.84/0.78, en 0.50/0.40, zh 0.36/0.02, fr 0.20/0.18,
+  ru 0.14/0.16, es 0.12/0.28, ar 0.10/0.04, ja 0.06/0.02. Mandarin pictures now show objects (backpack, castle,
+  bathtub, accordion on the contact sheet); Japanese stays mostly textures; Spanish got worse.
+- Label agreement: clean pairs 0.14 vs chance 0.034 (C08 0.05), 9 of 21 pairs p < 0.05 (C08 6). en-zh 0.30
+  [0.18-0.42], p 0.001 (C08 0.00); en-ar 0.14, p 0.003; en-ja 0.08, p 0.11; en-ru 0.04, p 0.44.
+  Against text from the same model and layer: reply agreement (C06) clean 0.33 vs chance 0.007. C06's vector is
+  layer 36 after the question prompt; C12's is layer 36 under the Part V template, so same model and layer, not
+  the identical vector.
+- Answer: both encoder and generator matter. With Qwen's vector, Mandarin and Arabic pictures carry the concept
+  in a way DINOv3's never did, so C08's grey grids were mostly the encoder. But unCLIP (with a linear bridge)
+  keeps only about a third of the agreement Qwen's vector has, while Qwen's own text head keeps it. Not
+  separated here: unCLIP itself vs the linear bridge vs the word-image/photo gap (the bridge is fitted on photo
+  states; photo pictures are labelled right 0.84, so the bridge+decoder work for photos).
+- verify-experiment: PASS (tests; real run; outputs and figures opened; `LM` = C04 exactly; rerun identical;
+  docstring lists commands and gitignored outputs). Verification command passed: 87 tests, "C08/C09 files
+  unchanged", "no PNG or npz staged".
+- Not committed (ADR-XL16): 400 PNGs under `results/k3ngi-b/core/generated/qwen25_vl_3b/nn_decode/`;
+  `qwen_bridge_photos_qwen25_vl_3b.npz`, `crosslang_qwen_pictures_qwen25_vl_3b.npz` (gitignored).
