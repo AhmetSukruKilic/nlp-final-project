@@ -1,7 +1,9 @@
 # Qwen LoRA 4 — Evaluation and write-up — State
 
 Last updated: 2026-11-25
-Last session ended: **Ledger split from `.ledgers/qwen-lora/` (ADR-QL15), no task started.** Tasks keep
+Last session ended: **Q11 done: ADR-QL18 picks MTVQA and MMStar (VLMEvalKit).**
+
+Prior: Ledger split from `.ledgers/qwen-lora/` (ADR-QL15), no task started. Tasks keep
 their Q-numbers. Shared plan, decisions (ADR-QL log) and reference stay in `.ledgers/qwen-lora/`.
 
 ## Execution protocol (follow exactly)
@@ -14,7 +16,7 @@ and "Last session ended" line, and the row in `.ledgers/qwen-lora/STATE.md` (umb
 
 ## Current task
 
-**Q11 — Pick the outside benchmarks** (no dependencies; research only). Q10 follows once 1-gate Q02 and 3-training Q07 are done. Trap: Q11 appends an ADR to the shared `.ledgers/qwen-lora/DECISIONS.md` — take the next free ADR-QL number.
+**Q10 — Adapter option in the evaluation scripts** (waits for 1-gate Q02 run and 3-training Q07). Q11 is done (ADR-QL18: MTVQA + MMStar). Q13 reads ADR-QL18 and its open items before the first benchmark run.
 
 ## Blocked by other ledgers
 
@@ -40,7 +42,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 | ID | Title | Repo | Status | Depends on |
 |----|-------|------|--------|------------|
 | Q10 | Adapter option in the evaluation scripts | | todo | Q02 (1-gate), Q07 (3-training) |
-| Q11 | Pick the outside benchmarks | | todo | — |
+| Q11 | Pick the outside benchmarks | | done | — |
 | Q12 | Evaluate every adapter, base vs fine-tuned tables | | todo | Q09 (3-training), Q10 |
 | Q13 | Run the outside benchmarks | | todo | Q09 (3-training), Q11 |
 | Q16 | Stage diagnostic on the adapters | | todo | Q10, Q12, Q15 (1-gate), C11 (crosslang-cosine) |

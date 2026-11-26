@@ -11,3 +11,7 @@ timm>=1.0.20
 pyarrow>=15.0
 diffusers>=0.30
 accelerate>=1.0
+requests
+certifi
+pydantic>=2
+pyyaml

@@ -1,7 +1,12 @@
 # Qwen LoRA fine-tune — State (umbrella index)
 
 Last updated: 2026-11-25
-Last session ended: **Ledger split into four ordered ledgers (ADR-QL15); cosine gate added (ADR-QL14).**
+Last session ended: **Cloud session: Q01 and Q11 done; Q03 and Q04 code done, waiting on Uffe's Mac.**
+Q03: run `scripts.build_ft_split` against the parquet (Hugging Face blocked in the cloud). Q04: live smoke
+with `NLP_LLM_API_KEY` in `.env`. Q02 run on DTU HPC still pending. 83 tests pass (5 font tests skip
+without `data/fonts/`).
+
+Prior: **Ledger split into four ordered ledgers (ADR-QL15); cosine gate added (ADR-QL14).**
 No task started. Task IDs are unchanged; task files moved into the sub-ledgers below. This folder keeps the
 shared PLAN, DECISIONS (one ADR-QL log), REFERENCE and the split-run plan. Starting point: `main` with
 Part V, V+1, V+3, V+4, Uffe's nearest-photo figures and diffusion decode, and the owner's PR #6/#7
@@ -49,18 +54,18 @@ gate. 4-eval's Q11 can start any time; Q10 after Q02 and Q07; the rest after Q09
 
 | ID | Title | Ledger | Status | Depends on |
 |----|-------|--------|--------|------------|
-| Q01 | SPEC Part F and the out-of-scope change | 1-gate | todo | — |
+| Q01 | SPEC Part F and the out-of-scope change | 1-gate | done | — |
 | Q02 | Part V and V+3 on seven languages, base baselines | 1-gate | in_progress (HPC setup done; GPU job queued 2026-11-25, see 1-gate STATE "Q02 run status") | — |
 | Q15 | Stage diagnostic on the base model (cosine gate) | 1-gate | todo | Q02, C11 (crosslang-cosine) |
-| Q03 | Leakage-proof class split | 2-data | todo | — |
-| Q04 | Port the SatIR LLM client | 2-data | todo | — |
+| Q03 | Leakage-proof class split | 2-data | in_progress (code done; run on Mac pending) | — |
+| Q04 | Port the SatIR LLM client | 2-data | blocked (live smoke only, Uffe's key) | — |
 | Q05 | Training names in es, ru, ar | 2-data | todo | Q03, Q04 |
 | Q06 | Dataset builder | 2-data | todo | Q03, Q05 |
 | Q07 | LoRA training script and Mac smoke run | 3-training | todo | Q06 |
 | Q08 | DTU HPC setup and smoke job | 3-training | todo | Q07 |
 | Q09 | Learning-rate sweep and final runs (gated) | 3-training | todo | Q08, Q15 |
 | Q10 | Adapter option in the evaluation scripts | 4-eval | todo | Q02, Q07 |
-| Q11 | Pick the outside benchmarks | 4-eval | todo | — |
+| Q11 | Pick the outside benchmarks | 4-eval | done | — |
 | Q12 | Evaluate every adapter, base vs fine-tuned tables | 4-eval | todo | Q09, Q10 |
 | Q13 | Run the outside benchmarks | 4-eval | todo | Q09, Q11 |
 | Q16 | Stage diagnostic on the adapters | 4-eval | todo | Q10, Q12, Q15, C11 (crosslang-cosine) |
@@ -80,7 +85,9 @@ Q02 + crosslang C11 (Kenji) → Q15 (gate) and Q03 + Q04 → Q05 → Q06 → Q07
 
 ## Open blockers / decisions for the user
 
-- None. (The native-speaker spot check was dropped 2026-11-26, ADR-QL19.)
+- **Uffe, on the Mac:** Q03 builder run (writes `data/finetune/split.tsv`), Q04 live smoke (key in `.env`).
+  Both unblock Q05.
+- The native-speaker spot check was dropped 2026-11-26 (ADR-QL19).
 
 Resolved 2026-11-25 (ADR-QL17): Uffe has his own access to the course LLM gateway (key in his `.env`) and
 to DTU HPC; the SatIR client source is in `.ledgers/qwen-lora-2-data/reference/satir-llm/`.

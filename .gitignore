@@ -37,6 +37,6 @@ data/photos/*
 hpc/logs/*
 !hpc/logs/.gitkeep
 
-# secrets and caches (also added in PR #9)
+# LLM gateway key and response cache (Q04, ADR-QL12): never committed
 .env
 cache/

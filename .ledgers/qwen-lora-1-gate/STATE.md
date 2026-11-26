@@ -21,6 +21,8 @@ Last session ended: **2026-11-25, HPClaude (Claude Code on DTU HPC, for Uffe): Q
 - **Next:** when `q02 done`, Uffe runs `bash hpc/fetch_q02.sh` on the Mac; on "Q02 check passed" an agent
   finishes Q02 (Verification, Notes, ledger rows) per the execution protocol.
 
+Prior (cloud session, 2026-11-25): Q01 done (SPEC Part F written, out-of-scope lines amended).
+
 ## Execution protocol (follow exactly)
 
 Read this file → read `.ledgers/qwen-lora/REFERENCE.md` once → read only the current task's file → check
@@ -31,7 +33,7 @@ and "Last session ended" line, and the row in `.ledgers/qwen-lora/STATE.md` (umb
 
 ## Current task
 
-**Q02 — Part V and V+3 on seven languages** (Q01 can run in parallel). Q02 is first because Q15, the gate, needs its 7-language behaviour summary (and Kenji's crosslang C11 for the embeddings); the gate is what `.ledgers/qwen-lora-3-training/` Q09 waits for. Trap: Q02 rewrites the shared `vlm_qwen25_vl_3b.npz`; no other ledger's Qwen job may run at the same time.
+**Q02 — Part V and V+3 on seven languages** (code done; HPC run pending, Uffe). Q01 is done. Q02 is first because Q15, the gate, needs its 7-language behaviour summary (and Kenji's crosslang C11 for the embeddings); the gate is what `.ledgers/qwen-lora-3-training/` Q09 waits for. Trap: Q02 rewrites the shared `vlm_qwen25_vl_3b.npz`; no other ledger's Qwen job may run at the same time.
 
 ## Blocked by other ledgers
 
@@ -61,7 +63,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 
 | ID | Title | Repo | Status | Depends on |
 |----|-------|------|--------|------------|
-| Q01 | SPEC Part F and the out-of-scope change | | todo | — |
+| Q01 | SPEC Part F and the out-of-scope change | | done | — |
 | Q02 | Part V and V+3 on seven languages, base baselines | | in_progress | — |
 | Q15 | Stage diagnostic on the base model (cosine gate) | | todo | Q02, C11 (crosslang-cosine) |
 
