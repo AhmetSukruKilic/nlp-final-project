@@ -27,6 +27,7 @@ from PIL import Image
 from scripts.run_core import load_photos, tile
 from src.concepts import load_translations
 from src.config import CORE_DIR, EMBEDDINGS_DIR, LANG_NAMES, PHOTO_MANIFEST, SEED
+from src.outputs import adapter_meta, check_adapter_args, tagged
 from src.conflict import conflict_rows, derangement, leave_one_out, nonword, overlay_word
 from src.render import render_words
 from src.vlm import FILLER, N_PERM_LAYER, READOUTS, VLM, VLM_ID, VLM_KEY
@@ -100,13 +101,20 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--smoke", action="store_true", help="4 concepts; prints checks, writes nothing")
     ap.add_argument("--from-cache", action="store_true", help="reuse saved hidden states; no model")
+    ap.add_argument("--adapter", help="Q07 LoRA adapter folder; merged into the model; photo means from run_vlm's states of the same --tag")
+    ap.add_argument("--tag", help="suffix for every output name (needed with --adapter), e.g. lm_seed0")
     args = ap.parse_args()
+    try:
+        check_adapter_args(args.adapter, args.tag, loads_model=not args.from_cache)
+    except ValueError as e:
+        ap.error(str(e))
     t0 = time.time()
+    out = lambda name: CORE_DIR / tagged(name, args.tag)  # noqa: E731
 
     manifest = json.loads(PHOTO_MANIFEST.read_text())
     concepts, photos = manifest["concepts"], load_photos(manifest)
     words = [c["word"] for c in concepts]
-    with np.load(EMBEDDINGS_DIR / f"vlm_{VLM_KEY}.npz") as z:
+    with np.load(EMBEDDINGS_DIR / tagged(f"vlm_{VLM_KEY}.npz", args.tag)) as z:
         if list(z["words"]) != words:
             raise ValueError("Part V hidden states hold other concepts; rerun python -m scripts.run_vlm")
         means = {r: z[f"{r}__photo"] for r in READOUTS}
@@ -118,7 +126,7 @@ def main() -> None:
     pick = np.random.default_rng(SEED).integers(0, [len(p) for p in photos])
     images, strings = build_inputs(photos, labels, written, pick, SEED)
 
-    cache = EMBEDDINGS_DIR / f"vlm_conflict_{VLM_KEY}.npz"
+    cache = EMBEDDINGS_DIR / tagged(f"vlm_conflict_{VLM_KEY}.npz", args.tag)
     replies = {}
     if args.from_cache:
         with np.load(cache) as z:
@@ -126,8 +134,9 @@ def main() -> None:
                 raise ValueError(f"{cache} was made with other concepts or pairs; rerun without --from-cache")
             H = {k: z[k] for k in z.files if "__" in k}
     else:
-        vlm = VLM()
-        print(f"loaded {VLM_ID} on {vlm.device}: {time.time() - t0:.0f} s", flush=True)
+        vlm = VLM(adapter=args.adapter)
+        print(f"loaded {VLM_ID}{' + ' + args.adapter if args.adapter else ''} on {vlm.device}: {time.time() - t0:.0f} s",
+              flush=True)
         H = {}
         for key, ims in images.items():
             states = vlm.states(ims, [FILLER] * n)
@@ -152,20 +161,22 @@ def main() -> None:
     CORE_DIR.mkdir(parents=True, exist_ok=True)
     if not args.from_cache:
         np.savez(cache, words=words, written=written, pick=pick, **H)
-    df.to_csv(CORE_DIR / "vlm_conflict.csv", index=False, float_format="%.4f")
-    plot(df, CORE_DIR / "vlm_conflict.png")
+    df.to_csv(out("vlm_conflict.csv"), index=False, float_format="%.4f")
+    plot(df, out("vlm_conflict.png"))
     show = list(range(10))
     grid = np.concatenate([tile(images[k][show], per_row=10) for k in ("none", "word_en", "word_zh",
                                                                        "nonword_en", "nonword_zh")])
     (CORE_DIR / "nearest").mkdir(exist_ok=True)
-    Image.fromarray(grid).save(CORE_DIR / "nearest" / "vlm_conflict_examples.png")
+    Image.fromarray(grid).save(out("nearest/vlm_conflict_examples.png"))
     meta = {"model": VLM_ID, "n": n, "seed": SEED, "n_perm": N_PERM_LAYER, "filler": FILLER,
             "pairs": [{"pictured": words[i], "written": words[j], "photo": int(k),
                        **{key: s[i] for key, s in strings.items()}} for i, (j, k) in enumerate(zip(written, pick))],
             "examples": "nearest/vlm_conflict_examples.png rows: none, word_en, word_zh, nonword_en, nonword_zh; first 10 pairs"}
     if replies:
         meta["replies_first_pair"] = replies
-    (CORE_DIR / "vlm_conflict_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
+    if args.adapter:
+        meta["adapter"] = adapter_meta(args.adapter)
+    out("vlm_conflict_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
 
     for readout in READOUTS:
         d = df[df.readout == readout]

@@ -1,5 +1,5 @@
 # Q10 — Adapter option in the evaluation scripts
-REPO: this · Depends: Q02, Q07 · Status: todo
+REPO: this · Depends: Q02, Q07 · Status: in_progress (code and tests done; real-model checks on DTU HPC pending)
 Read first: this ledger's STATE.md, `.ledgers/qwen-lora/REFERENCE.md`, then this.
 
 ## Goal
@@ -52,13 +52,13 @@ output file, `VLM_KEY`.
 - `tests/test_vlm.py` — edit (adapter merge test on a tiny random config)
 
 ## Steps
-- [ ] Write `src/outputs.py` with `tagged`; tests: no tag → unchanged name; tag inserted before the
+- [x] Write `src/outputs.py` with `tagged`; tests: no tag → unchanged name; tag inserted before the
       extension; `nearest/x.png` keeps its folder; empty or unsafe tags (`/`, spaces) rejected.
-- [ ] Add `adapter` to `VLM.__init__`; test on a tiny random Qwen config that merging a zero-initialised
+- [x] Add `adapter` to `VLM.__init__`; test on a tiny random Qwen config that merging a zero-initialised
       LoRA leaves logits unchanged and a trained one changes them, and that 3 hooked states appear for a
       2-layer LM (negative case: hooks registered before merge would point at wrapped modules — assert the
       class names of hooked modules are the plain decoder layer).
-- [ ] Add `--adapter` and `--tag` to the three scripts; `--adapter` without `--tag` exits with an error.
+- [x] Add `--adapter` and `--tag` to the three scripts; `--adapter` without `--tag` exits with an error.
 - [ ] Run `run_vlm --smoke` with no flags and confirm output identical to before (smoke prints checks).
 - [ ] Run `run_vlm --smoke --adapter <Q07 smoke adapter> --tag smoke` (writes nothing in smoke mode) to
       check loading works.
@@ -75,3 +75,38 @@ output file, `VLM_KEY`.
 Expected: tests pass, `untagged output unchanged`, `adapter without tag refused`.
 
 ## Notes
+2026-11-26 (Uffe's cloud Claude, branch `claude/q10-adapter-option` cut from `origin/HPC` at `7a3a7a5`, so
+Q07's `src/ft_train.py` is there). No model weights and no Hugging Face in the cloud.
+
+- `src/outputs.py`: `tagged(name, tag)` (no tag: name unchanged; tag before the extension; folder kept;
+  str or Path kept), `check_tag` (letters, digits, `_`, `-`; must start with a letter or digit, so `/`,
+  spaces, dots and `..` are rejected), `check_adapter_args`, `adapter_meta` (path + sha256 of
+  `adapter_config.json`).
+- `src/vlm.py`: `VLM(adapter=None)`. With an adapter: base model in float32, then `merge_adapter`
+  (`load_adapter` of Q07, so the vision run's `merger.safetensors` is loaded too, then
+  `merge_and_unload()`), then the hooks (`VLM._attach`, split out of `__init__`). `adapter_target` reads
+  the target from the saved `target_modules` (must equal Q07's `LM_REGEX` or `VISION_REGEX`) and refuses a
+  vision adapter without its merger file. With no adapter the code path is the old one.
+- Scripts: `--adapter` and `--tag` on `run_vlm`, `run_behaviour`, `run_conflict`. `--adapter` without
+  `--tag` exits with an argparse error. Choice made here: `--tag` without `--adapter` is refused too when a
+  model is loaded (it would label base-model numbers with an adapter tag); it is allowed with
+  `run_vlm --layers-only` and `run_conflict --from-cache`, which only rebuild tables from tagged states.
+  Every output, the npz caches and `nearest/vlm_conflict_examples.png` go through `tagged`;
+  `run_behaviour --tag T` reads `vlm_qwen25_vl_3b_T.npz` and `vlm_conflict_qwen25_vl_3b_T.npz`.
+  Tagged meta files get an `adapter` key; untagged meta has no new key. `run_behaviour` had no meta file;
+  a tagged run now writes `vlm_behaviour_meta_T.json` (model + adapter), an untagged run writes nothing new.
+- Tests: `tests/test_outputs.py` (7, incl. unsafe tags) and 5 new in `tests/test_vlm.py` on Q07's tiny
+  random Qwen config: an untrained adapter merges to the same logits (lm and vision), a trained one
+  changes them and matches the unmerged PEFT model (lm and vision), hooks on the merged model give 3
+  states for a 2-layer LM and sit on plain `Qwen2_5_VLDecoderLayer`s with no `lora_` modules (negative
+  case: the unmerged PEFT model has `lora_` modules inside the layers), unknown `target_modules` refused.
+- Verification (verbatim, `RESULTS_USER=uffe0520`): pytest 169 passed, 8 skipped, **1 failed**:
+  `tests/test_ft_dataset.py::test_word_images_render_in_every_style_and_script` (Q06, `OSError: cannot open
+  resource`: `data/fonts/` is not in the cloud checkout; it fails the same with my changes stashed). Then
+  `run_vlm --layers-only` stops: `results/uffe0520/embeddings/vlm_qwen25_vl_3b.npz` is gitignored and only
+  on DTU HPC. The refusal part was checked on its own: all three scripts exit with
+  "--adapter needs --tag" and "--tag without --adapter would label base-model results ...".
+- **Left for HPClaude on DTU HPC** (steps 4 to 6, then the Verification block verbatim): `run_vlm --smoke`
+  with no flags (same checks as before), `run_vlm --smoke --adapter <Q07 smoke adapter> --tag smoke`, and
+  `run_vlm --layers-only` with `git diff --exit-code` on `results/uffe0520/core/vlm_layers.csv`. Then tick
+  steps 4 to 6 and set Status to done.

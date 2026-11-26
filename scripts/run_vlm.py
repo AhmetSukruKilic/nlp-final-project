@@ -26,6 +26,7 @@ import pandas as pd
 from scripts.run_core import load_photos
 from src.concepts import load_translations
 from src.config import CORE_DIR, EMBEDDINGS_DIR, LANG_NAMES, PHOTO_MANIFEST
+from src.outputs import adapter_meta, check_adapter_args, tagged
 from src.render import render_words
 from src.vlm import FILLER, N_PERM_LAYER, READOUTS, VLM, VLM_ID, VLM_KEY, blank_images, layer_rows, token_ranks
 
@@ -148,16 +149,23 @@ def main() -> None:
     ap.add_argument("--from-cache", action="store_true", help="reuse saved hidden states (the logit lens still loads the model)")
     ap.add_argument("--layers-only", action="store_true",
                     help="rebuild vlm_layers.csv and vlm_layers.png from saved hidden states; no model, lens untouched")
+    ap.add_argument("--adapter", help="Q07 LoRA adapter folder; merged into the model before any hidden state is read")
+    ap.add_argument("--tag", help="suffix for every output name (needed with --adapter), e.g. lm_seed0")
     args = ap.parse_args()
+    try:
+        check_adapter_args(args.adapter, args.tag, loads_model=not args.layers_only)
+    except ValueError as e:
+        ap.error(str(e))
     t0 = time.time()
-    cache = EMBEDDINGS_DIR / f"vlm_{VLM_KEY}.npz"
+    out = lambda name: CORE_DIR / tagged(name, args.tag)  # noqa: E731
+    cache = EMBEDDINGS_DIR / tagged(f"vlm_{VLM_KEY}.npz", args.tag)
     if args.layers_only:
         with np.load(cache) as z:
             H = {k: z[k] for k in z.files if k != "words"}
         df = layers_table(H)
-        df.to_csv(CORE_DIR / "vlm_layers.csv", index=False, float_format="%.4f")
-        plot_layers(df, CORE_DIR / "vlm_layers.png")
-        print(f"vlm_layers.csv and vlm_layers.png rebuilt from {cache} in {time.time() - t0:.0f} s")
+        df.to_csv(out("vlm_layers.csv"), index=False, float_format="%.4f")
+        plot_layers(df, out("vlm_layers.png"))
+        print(f"{out('vlm_layers.csv').name} and {out('vlm_layers.png').name} rebuilt from {cache} in {time.time() - t0:.0f} s")
         return
 
     manifest = json.loads(PHOTO_MANIFEST.read_text())
@@ -172,8 +180,9 @@ def main() -> None:
         labels[lang] = [tr[w] for w in words]
     word_images = {lang: render_words(labels[lang], lang) for lang in LANGS}
 
-    vlm = VLM()
-    print(f"loaded {VLM_ID} on {vlm.device}: {time.time() - t0:.0f} s", flush=True)
+    vlm = VLM(adapter=args.adapter)
+    print(f"loaded {VLM_ID}{' + ' + args.adapter if args.adapter else ''} on {vlm.device}: {time.time() - t0:.0f} s",
+          flush=True)
     n_image_tokens = vlm.image_token_count()
     replies = {"pixels_en": vlm.reply(word_images["en"][0], FILLER), "pixels_zh": vlm.reply(word_images["zh"][0], FILLER),
                "text_en": vlm.reply(blank_images(1)[0], labels["en"][0]), "photo": vlm.reply(photos[0][0], FILLER)}
@@ -214,15 +223,17 @@ def main() -> None:
     vocab = vlm.model.lm_head.out_features
     del vlm
     df = layers_table(H)
-    df.to_csv(CORE_DIR / "vlm_layers.csv", index=False, float_format="%.4f")
-    lens.to_csv(CORE_DIR / "vlm_logit_lens.csv", index=False)
-    plot_layers(df, CORE_DIR / "vlm_layers.png")
-    plot_lens(lens, CORE_DIR / "vlm_logit_lens.png")
+    df.to_csv(out("vlm_layers.csv"), index=False, float_format="%.4f")
+    lens.to_csv(out("vlm_logit_lens.csv"), index=False)
+    plot_layers(df, out("vlm_layers.png"))
+    plot_lens(lens, out("vlm_logit_lens.png"))
     meta = {"model": VLM_ID, "key": VLM_KEY, "template": template, "filler": FILLER,
             "image_tokens": n_image_tokens, "vocab": vocab, "layers": int(shape[1]), "width": int(shape[2]), "n": len(words),
             "langs": list(LANGS), "readouts": list(READOUTS), "n_perm": N_PERM_LAYER, "replies": replies,
             "photos_per_concept": manifest["photos_per_concept"]}
-    (CORE_DIR / "vlm_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
+    if args.adapter:
+        meta["adapter"] = adapter_meta(args.adapter)
+    out("vlm_meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=1))
 
     for readout in READOUTS:
         d = df[df.readout == readout]

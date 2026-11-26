@@ -42,3 +42,97 @@ def test_layer_rows_gives_nan_when_a_set_is_constant():
     row = layer_rows(Q, C, n_perm=50)[0]
     assert np.isnan(row["top1"]) and np.isnan(row["median_rank"]) and np.isnan(row["p"])
     assert np.isnan(row["ci_low"]) and np.isnan(row["ci_high"])
+
+
+# Q10: VLM(adapter=...) merges a Q07 adapter before the hooks are registered.
+
+def _tiny_vlm_parts():
+    from tests.test_ft_train import tiny_inputs, tiny_model
+
+    x = {k: v for k, v in tiny_inputs().items() if k != "labels"}
+    return tiny_model, x
+
+
+def _saved_adapter(tmp_path, target, trained):
+    import torch
+
+    from src.ft_train import apply_lora, save_adapter
+
+    tiny_model, _ = _tiny_vlm_parts()
+    model = apply_lora(tiny_model(), target)
+    if trained:
+        with torch.no_grad():
+            for _, p in model.named_parameters():
+                if p.requires_grad:
+                    p.add_(0.05 * torch.randn_like(p))
+    save_adapter(model, target, tmp_path / target)
+    return tmp_path / target
+
+
+def _hooked_vlm(model):
+    from src.vlm import VLM
+
+    vlm = VLM.__new__(VLM)
+    vlm._attach(model)
+    return vlm
+
+
+@pytest.mark.parametrize("target", ["lm", "vision"])
+def test_untrained_adapter_merges_to_same_logits(tmp_path, target):
+    import torch
+
+    from src.vlm import adapter_target, merge_adapter
+
+    tiny_model, x = _tiny_vlm_parts()
+    path = _saved_adapter(tmp_path, target, trained=False)
+    assert adapter_target(path) == target
+    merged = merge_adapter(tiny_model(), path)
+    with torch.no_grad():
+        assert torch.allclose(tiny_model()(**x).logits, merged(**x).logits, atol=1e-6)
+
+
+@pytest.mark.parametrize("target", ["lm", "vision"])
+def test_trained_adapter_changes_logits_and_matches_peft(tmp_path, target):
+    import torch
+
+    from src.ft_train import load_adapter
+    from src.vlm import merge_adapter
+
+    tiny_model, x = _tiny_vlm_parts()
+    path = _saved_adapter(tmp_path, target, trained=True)
+    merged = merge_adapter(tiny_model(), path)
+    with torch.no_grad():
+        got = merged(**x).logits
+        assert not torch.allclose(tiny_model()(**x).logits, got, atol=1e-5)
+        want = load_adapter(tiny_model(), target, path)(**x).logits   # unmerged PEFT model, same weights
+    assert torch.allclose(want, got, atol=1e-5)
+
+
+def test_hooks_on_merged_model_sit_on_plain_layers(tmp_path):
+    import torch
+
+    from src.ft_train import load_adapter
+    from src.vlm import merge_adapter
+
+    tiny_model, x = _tiny_vlm_parts()
+    path = _saved_adapter(tmp_path, "lm", trained=True)
+    vlm = _hooked_vlm(merge_adapter(tiny_model(), path))
+    assert vlm.n_layers == 3                                     # 2-layer LM: input of layer 0 + 2 outputs
+    assert {type(b).__name__ for b in vlm._lm.layers} == {"Qwen2_5_VLDecoderLayer"}
+    assert not any("lora_" in n for n, _ in vlm.model.named_modules())
+    with torch.no_grad():
+        vlm.model(**x)
+    assert len(vlm._captured) == 3
+    # negative case: hooking the unmerged PEFT model would put LoRA-wrapped projections inside the layers
+    unmerged = load_adapter(tiny_model(), "lm", path)
+    assert any("lora_" in n for n, _ in unmerged.get_base_model().model.language_model.layers.named_modules())
+
+
+def test_adapter_target_rejects_unknown_modules(tmp_path):
+    import json
+
+    from src.vlm import adapter_target
+
+    (tmp_path / "adapter_config.json").write_text(json.dumps({"target_modules": ["q_proj"]}))
+    with pytest.raises(ValueError, match="neither Q07 target"):
+        adapter_target(tmp_path)

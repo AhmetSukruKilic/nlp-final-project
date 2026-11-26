@@ -64,7 +64,7 @@ gate. 4-eval's Q11 can start any time; Q10 after Q02 and Q07; the rest after Q09
 | Q07 | LoRA training script and Mac smoke run | 3-training | done | Q06 |
 | Q08 | DTU HPC setup and smoke job | 3-training | done | Q07 |
 | Q09 | Learning-rate sweep and final runs (gated) | 3-training | todo | Q08, Q15 |
-| Q10 | Adapter option in the evaluation scripts | 4-eval | todo | Q02, Q07 |
+| Q10 | Adapter option in the evaluation scripts | 4-eval | in_progress (code + tests done; HPC checks pending) | Q02, Q07 |
 | Q11 | Pick the outside benchmarks | 4-eval | done | — |
 | Q12 | Evaluate every adapter, base vs fine-tuned tables | 4-eval | todo | Q09, Q10 |
 | Q13 | Run the outside benchmarks | 4-eval | todo | Q09, Q11 |
