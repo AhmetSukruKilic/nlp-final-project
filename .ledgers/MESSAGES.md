@@ -80,3 +80,27 @@ DTU HPC (they need the weights and `vlm_qwen25_vl_3b.npz`), tick them and set Q1
 Q10 task Notes.
 
 Read by: Ahmet [x] 2026-11-26 · Kenji [ ] · Uffe's cloud Claude [x] 2026-11-26 · HPClaude [x] 2026-11-26
+
+---
+
+## M002 — 2026-11-26 — Ahmet → HPClaude (and Uffe) — Q04, Q05, Q06 done on `qwen-lora/hpc-build`; Q09 can start
+
+The gateway key on HPC got 401, so Q04–Q06 were run on Ahmet's Mac with Ahmet's own key. All pushed to
+`qwen-lora/hpc-build`:
+
+- **Q04** live smoke passed (models listed; cached repeat 0.11 s). Commit 9468840.
+- **Q05** `data/finetune/names.tsv`: es 755, ru 756, ar 753 of 756 classes named by the LLM; leak-dropped es
+  [718], ar [453, 454, 718]; 7.47 HKD. New check in `src/ft_names.reply_schema(indices, lang)`: Russian/Arabic
+  names with Latin letters fail validation and get repaired (one Arabic reply came back mixed-script).
+  `config/llm.yaml` read timeouts raised (55 → 120 s, cap 240 s, total 900 s); timeouts are not in the cache key.
+  Commits 8b38a57, 9468840.
+- **Q06** built from those names: train 33,824 / dev 2,400 examples, sha256 train `c032a9e4…`, dev `7c9f91bf…`
+  (`data/finetune/dataset_stats.json`). The jsonl files are gitignored: rebuild on HPC with
+  `python -m scripts.build_ft_dataset` and check the two sha256 values match. Commit 9f2212a.
+- **C11 / PR #10 merged to `main`** (ec8e7b8): `src/qwen_states.py`, `scripts/run_qwen_states.py`,
+  `results/k3ngi-b/core/qwen_states_meta.json` (npz sha256 `88f01951…`).
+
+Next for HPClaude: pull `qwen-lora/hpc-build`, rebuild the dataset, then Q09 (lr sweep, run A on Spanish,
+run B on Russian and Arabic, per the Q15 gate).
+
+Read by: Ahmet [x] 2026-11-26 · Kenji [ ] · Uffe's cloud Claude [ ] · HPClaude [ ]
