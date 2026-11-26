@@ -73,3 +73,52 @@ EOF
 Expected: tests pass; a summary with 2 benchmarks and base + lm + vision (3 seeds each).
 
 ## Notes
+2026-11-26, prep only (Uffe's cloud Claude, M001/M002). No benchmark run, no install on HPC. Status stays
+`todo`. Read from VLMEvalKit `main` on GitHub on 2026-11-26 (`run.py`, `vlmeval/config.py`,
+`vlmeval/dataset/image_vqa.py`, `image_mcq.py`, `vlmeval/smp/file.py`); pin the commit you install.
+
+**Setup on DTU HPC (separate venv, so this repo's pins stay untouched):**
+
+```bash
+git clone https://github.com/open-compass/VLMEvalKit.git ~/q13_work/VLMEvalKit
+cd ~/q13_work/VLMEvalKit && git rev-parse HEAD     # record this commit in ft_benchmarks meta
+python -m venv ~/q13_work/venv && ~/q13_work/venv/bin/pip install -e .
+export LMUData=~/q13_work/LMUData                 # where VLMEvalKit puts the benchmark TSVs
+```
+
+- Data: `MTVQA_TEST.tsv` and `MMStar.tsv` download from `opencompass.openxlab.space` on first use
+  (md5 checked by VLMEvalKit). If that host is blocked on the compute nodes, download on a login node
+  first: the first `run.py` call with `--mode infer` on a tiny GPU job also fetches them.
+- Model key `Qwen2.5-VL-3B-Instruct` exists in `vlmeval/config.py` (`Qwen2VLChat`,
+  `min_pixels=1280*28*28`, `max_pixels=16384*28*28`, `use_custom_prompt=False`). Keep those pixel limits
+  for base and adapters alike.
+
+**Base model (run first; ADR-QL18 open item (a) before adapters):**
+
+```bash
+python run.py --data MTVQA_TEST MMStar --model Qwen2.5-VL-3B-Instruct --judge exact_matching --work-dir <WORK>/base --verbose
+```
+
+- MTVQA scoring needs no judge: `MTVQADataset.evaluate` is a substring match (answer lower-cased, dots
+  removed, inside the lower-cased reply), x 100 per category and `Average`. Output
+  `<work>/..._acc.json`.
+- MMStar is a multiple-choice set (`ImageMCQDataset`); its `evaluate` falls back to `exact_matching`
+  when no judge model is set. Passing `--judge exact_matching` makes that explicit, so no paid API judge
+  is called (ADR-QL18 open item (d)). Check the run log says exact matching before trusting the score.
+
+**Adapters (Q09 outputs):** VLMEvalKit loads a model folder, not a PEFT adapter. Export each adapter as a
+merged checkpoint with the same merge as Q10, then point a config entry at it:
+
+```python
+from transformers import AutoModelForImageTextToText, AutoProcessor
+from src.vlm import VLM_ID, merge_adapter
+model = merge_adapter(AutoModelForImageTextToText.from_pretrained(VLM_ID, dtype="bfloat16"), ADAPTER)
+model.save_pretrained(OUT); AutoProcessor.from_pretrained(VLM_ID).save_pretrained(OUT)
+```
+
+Then in `vlmeval/config.py` (local edit, not committed anywhere) add one entry per adapter, a copy of
+`Qwen2.5-VL-3B-Instruct` with `model_path=OUT`, named e.g. `Qwen2.5-VL-3B-lm_seed0`. About 7.5 GB per
+merged checkpoint; delete after scoring (home quota is 30 GB, see 1-gate Q02 notes).
+
+Still open for Q13 itself: (b) MMStar licence on its dataset card, (c) MTVQA per-language counts from
+the TSV (`category` column), `scripts/run_ft_benchmarks.py` and `hpc/eval.lsf MODE=bench`.
