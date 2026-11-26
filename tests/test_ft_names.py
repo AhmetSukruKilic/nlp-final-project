@@ -54,3 +54,13 @@ def test_schema_rejects_a_reply_missing_an_index():
     with pytest.raises(ValidationError):
         schema.model_validate({"translations": [{"imagenet_index": 5, "name": "a"},
                                                 {"imagenet_index": 7, "name": " "}]})
+
+
+def test_schema_rejects_latin_letters_in_russian_and_arabic_only():
+    bad = {"translations": [{"imagenet_index": 25, "name": "السلمander الناري"}]}
+    with pytest.raises(ValidationError):
+        reply_schema([25], "ar").model_validate(bad)
+    with pytest.raises(ValidationError):
+        reply_schema([25], "ru").model_validate({"translations": [{"imagenet_index": 25, "name": "саламandra"}]})
+    assert reply_schema([25], "ar").model_validate({"translations": [{"imagenet_index": 25, "name": "سمندل ناري"}]})
+    assert reply_schema([25], "es").model_validate({"translations": [{"imagenet_index": 25, "name": "salamandra"}]})

@@ -7,7 +7,8 @@ Owner's ask:
 
 > we are gonna do 3 as you know gwen was working on chinese bcs it also trained chinese data so lets also finetune it for other languages so we can show a benchmark that we improved model for other languages. BTW  we have super computer dw
 
-Training needs the name of every train and dev class in Spanish, Russian and Arabic. This task builds
+Training needs the name of every train and dev class in Spanish, Russian and 
+. This task builds
 `data/finetune/names.tsv` from MUSE where it is safe and from the course gateway LLM (through Q04's
 `src/llm`) for the rest, records the source of every cell and applies the per-language leakage rule
 (ADR-QL05, ADR-QL06). No native-speaker check (ADR-QL19).
@@ -97,3 +98,12 @@ Expected: tests pass, `cmp` silent (second run served from cache), three lines w
 - **Blocked:** the key in the HPC `.env` (variable renamed from `LLM_API_KEY` to `NLP_LLM_API_KEY`, value
   untouched, never printed) gets `HTTP 401 Invalid token` from the gateway on `GET /models`. Needs a key
   that works; then run `--limit 20`, read the names, then the full run.
+2026-11-26 (Ahmet's Mac, owner's own gateway key in `.env` as `NLP_LLM_API_KEY`, never printed):
+- Q04 live smoke passed here (models listed; "ok" in 3.98 s, cached repeat 0.11 s).
+- Dry run `--limit 20`: es and ru names fine; one Arabic name came back mixed-script ("السلمander الناري").
+  Added to `reply_schema(indices, lang)`: Russian/Arabic names with a Latin letter fail validation, so the
+  client's schema repair asks again (repaired: "السلمندر الناري"). New test
+  `test_schema_rejects_latin_letters_in_russian_and_arabic_only`; 124 tests pass.
+- Full run in progress; the gateway times out now and then (read timeout 55 s) and the script stops. Every
+  finished batch is in `cache/llm.sqlite` (local, gitignored), so a rerun of `python -m scripts.build_ft_names`
+  resumes and pays only for missing batches. About 0.04 HKD per batch.
