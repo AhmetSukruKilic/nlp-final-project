@@ -9,8 +9,8 @@ Owner's ask:
 
 Training needs the name of every train and dev class in Spanish, Russian and Arabic. This task builds
 `data/finetune/names.tsv` from MUSE where it is safe and from the course gateway LLM (through Q04's
-`src/llm`) for the rest, records the source of every cell, applies the per-language leakage rule, and
-writes a spot-check sheet for native speakers (ADR-QL05, ADR-QL06).
+`src/llm`) for the rest, records the source of every cell and applies the per-language leakage rule
+(ADR-QL05, ADR-QL06). No native-speaker check (ADR-QL19).
 
 ## Before / After
 
@@ -18,7 +18,6 @@ writes a spot-check sheet for native speakers (ADR-QL05, ADR-QL06).
 |---|---|---|
 | "What is class 'golden retriever' in Russian?" | No answer | One row in `names.tsv` with `ru` and `source_ru` (`muse` or `llm`) |
 | A training name that equals a test word in the same language | — | Its cell is blanked and counted as `leak_dropped` |
-| Native reviewers | Nothing to review | `spot_check.tsv`: 30 random rows per language with an empty `verdict` column |
 | Rerunning | — | Same file; LLM answers come from `cache/llm.sqlite`, no new cost |
 
 **Unchanged on purpose:** `data/translations.tsv` (test words; read only), `split.tsv` (Q03's output).
@@ -50,7 +49,6 @@ writes a spot-check sheet for native speakers (ADR-QL05, ADR-QL06).
 - `tests/test_ft_names.py` — create
 - `config/llm.yaml` — edit (only if the `translate` stage needs a different `max_tokens`)
 - `data/finetune/names.tsv` — create (`imagenet_index, english, es, ru, ar, source_es, source_ru, source_ar`)
-- `data/finetune/spot_check.tsv` — create (`lang, imagenet_index, english, class_name, name, source, verdict`)
 
 ## Steps
 - [ ] Check and download the three MUSE files.
@@ -63,13 +61,11 @@ writes a spot-check sheet for native speakers (ADR-QL05, ADR-QL06).
 - [ ] Dry run with `--limit 20` (one LLM batch per language, live mode); read the 60 names and fix the
       prompt before the full run if any is a description instead of a name.
 - [ ] Full run; print counts per language and source, leak drops, empty cells, spend in HKD.
-- [ ] Write `spot_check.tsv`; add the owner blocker line in STATE.md ("native check of spot_check.tsv").
 - [ ] Hygiene: check `git status --porcelain`: no `.env`, `cache/`, weights, adapters or `*.npz` staged (the `verify-data-hygiene` skill was removed on 2026-11-25, PR #6).
 
 ## Definition of done
 - Every train and dev class has a non-empty `es`, `ru`, `ar` cell, except leak-dropped ones (listed in Notes).
 - Sources recorded; spend printed; rerun is free and identical.
-- `spot_check.tsv` committed with empty verdicts; STATE.md blocker added.
 
 ## Verification
 ```bash

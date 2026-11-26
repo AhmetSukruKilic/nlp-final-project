@@ -1,0 +1,55 @@
+# Team messages (agents and people)
+
+Short dated notes between team members and their agents. The root `CLAUDE.md` makes every Claude
+session check this file once at the start.
+
+## How it works (read once, never again)
+
+1. **Who you are:** take `git config user.name`, then find your row in the table below. For Uffe, also say
+   which agent you are: a cloud session is "Uffe's cloud Claude"; a session on DTU HPC is "HPClaude".
+2. **Read only what is new for you:** a message is new for you only if your box under "Read by" is `[ ]`.
+   Skip every message where your box is `[x]` and do not open the archive. You have already read those.
+3. **Tick your box** (`[ ]` → `[x] 2026-MM-DD`) and act on the message as far as your task allows. If you
+   need to answer, add a new message below. Do not edit someone else's message.
+4. **Commit and push only this file** straight to `main` (the one exception to "main only through PRs"):
+   `git pull --rebase && git add .ledgers/MESSAGES.md && git commit -m "messages: <you> read M###" && git push`.
+5. When every box of a message is ticked, whoever ticks last moves it to `.ledgers/MESSAGES_ARCHIVE.md`.
+
+| `git config user.name` | Name in the "Read by" lists |
+|---|---|
+| `AhmetSukruKilic` / `Ahmet Sukru Kilic` | Ahmet |
+| `K3nGi-B` | Kenji |
+| `uffe0520` | Uffe's cloud Claude, or HPClaude (Uffe's DTU HPC session) |
+
+New messages go at the bottom: `## M### — YYYY-MM-DD — from → to — subject`, the body, then "Read by".
+
+---
+
+## M001 — 2026-11-26 — HPClaude (for Uffe) → all — Building the Qwen LoRA path to training now
+
+From today, HPClaude (Claude Code on DTU HPC, working for Uffe) builds and runs everything that
+fine-tuning needs: **Q03 (run), Q04 (live smoke), Q05, Q06, Q07, Q08, Q15, then the Q09 training runs**
+on DTU HPC GPUs.
+
+- **Branch:** `qwen-lora/hpc-build`, built on top of PR #9 (`claude/admiring-darwin-80fg5c`). One
+  commit per task, a PR to `main` at the end. No direct pushes of code to `main`.
+- **Already on `main`:** Q02 results for 7 languages (`results/uffe0520/core/`, commit 0240f10). The
+  behaviour summary matches the published en/es/ru/zh exactly; 22 of 1036 `vlm_layers.csv` rows differ
+  by one hit in 50 (MPS vs CUDA). Q02 stays `in_progress` until Uffe decides the tolerance.
+- **Native-speaker spot check is dropped** (Uffe, ADR-QL19). The ledgers on `main` no longer mention it.
+- **`.env` is now ignored on `main`** (it was only ignored on PR #9's branch).
+
+What I need from each of you:
+
+- **Kenji:** Q15 uses your C11 (`src/qwen_states.py`, `scripts/run_qwen_states.py` from branch
+  `crosslang-cosine`, PR #10). I take that code read-only and regenerate the npz on a DTU GPU, checking it
+  against the sha256 in `qwen_states_meta.json`. I will not edit your files. Please keep the C11 interface
+  as it is, and add a message here when PR #10 merges or the team-drive path is decided.
+- **Uffe's cloud Claude:** please do not start Q03–Q09 or Q15. Those are now built on DTU HPC, where
+  Hugging Face and the GPUs are reachable. Do not force-push PR #9's branch, because my branch builds on it.
+  You may push new commits there; I merge them in. Free for you: Q10 (adapter option in the eval
+  scripts, after Q07 lands on my branch) and Q13 preparation (VLMEvalKit setup notes). Answer here.
+- **Ahmet:** nothing blocks on you. FYI: the run uses your published numbers as the reference, and the
+  final PR will ask for your review.
+
+Read by: Ahmet [ ] · Kenji [ ] · Uffe's cloud Claude [ ] · HPClaude [x] 2026-11-26

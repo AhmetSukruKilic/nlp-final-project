@@ -36,3 +36,7 @@ data/photos/*
 # DTU HPC job logs
 hpc/logs/*
 !hpc/logs/.gitkeep
+
+# secrets and caches (also added in PR #9)
+.env
+cache/

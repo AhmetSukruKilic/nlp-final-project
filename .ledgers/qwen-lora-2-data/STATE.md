@@ -18,7 +18,7 @@ and "Last session ended" line, and the row in `.ledgers/qwen-lora/STATE.md` (umb
 
 ## Blocked by other ledgers
 
-Nothing in code. Gateway access and key: Uffe's own (ADR-QL17); the client source to port is in `reference/satir-llm/`; endpoint examples (curl, Python, models, prices) in `reference/llm-gateway.md`. People blocker: native spot check of `spot_check.tsv` after Q05 (blocks 3-training Q09's final seeds). This ledger blocks:
+Nothing in code. Gateway access and key: Uffe's own (ADR-QL17); the client source to port is in `reference/satir-llm/`; endpoint examples (curl, Python, models, prices) in `reference/llm-gateway.md`. This ledger blocks:
 - Q06 → `.ledgers/qwen-lora-3-training/` Q07 (training reads the dataset).
 
 ## Shared files (do not run in parallel)

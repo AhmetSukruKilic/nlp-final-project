@@ -52,7 +52,7 @@ No file is edited by two lanes that run at the same time.
 | Lane | Tasks (in order) | Worktree | Branch | Owns |
 |------|------------------|----------|--------|------|
 | 0 (hour zero) | none — no surface is shared by concurrent lanes | integration | `integration/qwen-lora` | — |
-| A (data → training) | Q04 → Q05 → Q06 → Q07 → Q08 → Q09 | `.worktrees/qwen-lora-a` | `qwen-lora-a` | `src/llm/`, `config/llm.yaml`, `src/ft_names.py`, `src/ft_dataset.py`, `src/ft_train.py`, `scripts/build_ft_names.py`, `scripts/build_ft_dataset.py`, `scripts/train_lora.py`, `scripts/collect_ft_runs.py`, `hpc/`, `data/finetune/names.tsv`, `spot_check.tsv`, `dataset_stats.json`, `.gitignore`, `requirements.txt`, `README.md`, `scripts/setup.sh`, their tests |
+| A (data → training) | Q04 → Q05 → Q06 → Q07 → Q08 → Q09 | `.worktrees/qwen-lora-a` | `qwen-lora-a` | `src/llm/`, `config/llm.yaml`, `src/ft_names.py`, `src/ft_dataset.py`, `src/ft_train.py`, `scripts/build_ft_names.py`, `scripts/build_ft_dataset.py`, `scripts/train_lora.py`, `scripts/collect_ft_runs.py`, `hpc/`, `data/finetune/names.tsv`, `dataset_stats.json`, `.gitignore`, `requirements.txt`, `README.md`, `scripts/setup.sh`, their tests |
 | B (split) | Q03 | `.worktrees/qwen-lora-b` | `qwen-lora-b` | `src/ft_split.py`, `scripts/build_ft_split.py`, `tests/test_ft_split.py`, `data/finetune/split.tsv` |
 | C (evaluation code) | Q02 → Q15 → Q10 | `.worktrees/qwen-lora-c` | `qwen-lora-c` | `scripts/run_vlm.py`, `scripts/run_behaviour.py`, `scripts/run_conflict.py`, `src/vlm.py`, `src/outputs.py`, `tests/test_vlm.py`, `tests/test_outputs.py`, `src/vlm_stages.py`, `scripts/run_stages.py`, `tests/test_vlm_stages.py`, `scripts/build_site.py` + `site/*` (Q02 only), base `vlm_*` and `vlm_stages*` result files |
 | D (docs and research) | Q01 → Q11 | `.worktrees/qwen-lora-d` | `qwen-lora-d` | `SPEC.md`, the Q11 task file's Notes |
@@ -133,7 +133,6 @@ Changing one needs the controller's ADR.
 |---|---|---|
 | `NLP_LLM_API_KEY` in lane A's `.env` (Uffe's own key) | Q04 live smoke, Q05 | Uffe |
 | DTU HPC host, queues, `hpc/setup.sh` run, job submissions | Q08, Q09, Q12 (HPC part), Q13 | owner |
-| Native spot check of `spot_check.tsv` | Q09 seeds 1–2 | native speakers |
 | Team OK on lifting "no training" (PR review of Q01) | merging integration into `main` | team |
 
 Lane A will park at Q04 (live part) and Q08. While it waits, lanes B, C, D and the controller continue.

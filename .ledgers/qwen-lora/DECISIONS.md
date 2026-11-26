@@ -267,3 +267,14 @@ closed.
 
 **Consequences:** ADR-QL12's port and ADR-QL07's LSF setup stand; only who holds the key and the account
 changes. The owner is no longer a blocker for the Qwen ledgers; the native spot check remains.
+
+## ADR-QL19 — 2026-11-26 — No native-speaker spot check
+
+**Context:** ADR-QL06 had native speakers review 30 machine-translated training names per language
+(es, ru, ar) before Q09's final runs, which made people a blocker for seeds 1 and 2.
+
+**Decision:** Uffe (2026-11-26): drop the spot check, "it does not matter". Q05 writes no
+`spot_check.tsv`; Q09's final runs wait only for the gate (Q15) and the sweep.
+
+**Consequences:** Supersedes the spot-check parts of ADR-QL06 and ADR-QL17 (their text stays as history).
+The write-up (Q14) states that training names are machine translations not checked by native speakers.
