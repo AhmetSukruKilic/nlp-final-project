@@ -62,7 +62,7 @@ gate. 4-eval's Q11 can start any time; Q10 after Q02 and Q07; the rest after Q09
 | Q05 | Training names in es, ru, ar | 2-data | blocked (code and tests done; run needs a gateway key that works: HTTP 401) | Q03, Q04 |
 | Q06 | Dataset builder | 2-data | in_progress (code, tests and smoke build done; real build waits for Q05 names.tsv) | Q03, Q05 |
 | Q07 | LoRA training script and Mac smoke run | 3-training | done | Q06 |
-| Q08 | DTU HPC setup and smoke job | 3-training | todo | Q07 |
+| Q08 | DTU HPC setup and smoke job | 3-training | done | Q07 |
 | Q09 | Learning-rate sweep and final runs (gated) | 3-training | todo | Q08, Q15 |
 | Q10 | Adapter option in the evaluation scripts | 4-eval | todo | Q02, Q07 |
 | Q11 | Pick the outside benchmarks | 4-eval | done | — |
