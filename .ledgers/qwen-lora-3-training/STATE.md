@@ -40,7 +40,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user) → ret
 
 | ID | Title | Repo | Status | Depends on |
 |----|-------|------|--------|------------|
-| Q07 | LoRA training script and Mac smoke run | | todo | Q06 (2-data) |
+| Q07 | LoRA training script and Mac smoke run | | in_progress (code and tests done; CUDA smoke running on DTU HPC) | Q06 (2-data) |
 | Q08 | DTU HPC setup and smoke job | | todo | Q07 |
 | Q09 | Learning-rate sweep and final runs (gated) | | todo | Q08, Q15 (1-gate) |
 

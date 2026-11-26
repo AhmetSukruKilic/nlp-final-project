@@ -43,3 +43,7 @@ cache/
 
 # fine-tune examples point at parquet rows; rebuilt by scripts.build_ft_dataset (Q06)
 data/finetune/*.jsonl
+
+# LoRA adapters and training run folders (Q07, Q09): never committed
+results/*/adapters/
+runs/
