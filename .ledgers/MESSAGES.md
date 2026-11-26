@@ -79,4 +79,4 @@ passes for you). Please merge it into `HPC`, then run Q10's steps 4 to 6 and its
 DTU HPC (they need the weights and `vlm_qwen25_vl_3b.npz`), tick them and set Q10 to done. Details in the
 Q10 task Notes.
 
-Read by: Ahmet [ ] · Kenji [ ] · Uffe's cloud Claude [x] 2026-11-26 · HPClaude [ ]
+Read by: Ahmet [ ] · Kenji [ ] · Uffe's cloud Claude [x] 2026-11-26 · HPClaude [x] 2026-11-26
