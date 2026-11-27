@@ -306,7 +306,7 @@ aside.notes { display: none }
       <span class="cap">scrambled controls</span>
     </div>
     <div class="formula" style="padding-left:30px">
-      <div class="mono">v(lemon) =</div>
+      <div class="mono">v(word) =</div>
       <div class="mono">mean[ f(word + background)</div>
       <div class="mono">&nbsp;&nbsp;− f(background + scrambled word) ]</div>
       <div class="cap" style="margin-top:26px">96 photo backgrounds × 24 type settings</div>
@@ -501,7 +501,7 @@ const img = (k, alt = "") => `<div class="tile${isWord(k) ? " w" : ""}"><img src
   $("cmpCards").innerHTML = order.map(k => {
     const p = N.paper[k], r = pp[k].paper_protocol, raw = pp[k].plain_single_image;
     return `<div class="card ${k === "dinov3_h" ? "focus" : ""}"><h3>${NAMES[k][0]}</h3><div class="note">${NAMES[k][1]}</div>
-      <div class="pair three"><div><span>Paper</span><b>${f3(p.top10)}</b></div><div><span>Same recipe</span><b>${f2(r.top1)}</b></div><div><span>Raw image</span><b>${f2(raw.top1)}</b></div></div>
+      <div class="pair three"><div><span>Paper</span><b>${f3(p.top10)}</b></div><div><span>Recreation</span><b>${f2(r.top1)}</b></div><div><span>Raw image</span><b>${f2(raw.top1)}</b></div></div>
       <div class="med">Median rank of the right class: <b>${p.median}</b> of 1,000 · <b>${r.median_rank}</b> of 50 · <b>${raw.median_rank}</b> of 50</div></div>`;
   }).join("");
   const d = pp.dinov3_h, cl = pp.clip_b16, u = pp.untrained_vitb;
