@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can an Image Model Read</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #14213d; --deep: #3d5fa8; --peri: #a9c1ec; --soft: #e9effb; --paper: #ffffff;
+  --muted: #5d6782; --line: #dfe5f1; --hit: #1f7a55; --hit-soft: #dcf0e6; --miss: #b4493b; --miss-soft: #f7e3df;
+}
+* { box-sizing: border-box; margin: 0 }
+html, body { height: 100%; background: #0b1120; overflow: hidden }
+body { font-family: "Proxima Nova", "proxima-nova", Figtree, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, "PingFang SC", sans-serif;
+  color: var(--navy); -webkit-font-smoothing: antialiased }
+#stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0 }
+.slide { position: absolute; inset: 0; background: var(--paper); padding: 72px 96px; display: none; flex-direction: column; overflow: hidden }
+.slide.on { display: flex }
+.slide.dark { background: var(--navy); color: #fff }
+h1 { font-size: 92px; line-height: 1; font-weight: 900; letter-spacing: -.025em }
+h2 { font-size: 52px; line-height: 1.08; font-weight: 800; letter-spacing: -.02em; margin-bottom: 44px; max-width: 1300px }
+.kicker { font-size: 22px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--peri) }
+.sub { font-size: 34px; font-weight: 500; color: var(--muted); text-wrap: balance }
+.dark .sub { color: var(--peri) }
+.cap { font-size: 22px; color: var(--muted); font-weight: 500 }
+.src { position: absolute; left: 96px; bottom: 34px; font-size: 16px; color: var(--muted) }
+.num { position: absolute; z-index: 2; right: 48px; bottom: 30px; font-size: 16px; color: var(--muted); font-variant-numeric: tabular-nums }
+.dark .num, .dark .src { color: var(--peri) }
+.tile { background: #fff; overflow: hidden }
+.tile.w { border: 1.5px solid #c9d3e6 }  /* word images only (white on white); photos never get a border */
+.tile img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: auto }
+.row { display: flex; align-items: center }
+.grow { flex: 1 }
+.center { display: flex; align-items: center; justify-content: center }
+.op { font-size: 110px; font-weight: 300; color: var(--deep) }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace }
+.badge { display: inline-block; padding: 4px 14px; font-weight: 800; font-size: 20px }
+.badge.hit { background: var(--hit-soft); color: var(--hit) } .badge.miss { background: var(--miss-soft); color: var(--miss) }
+
+/* section statement: full periwinkle, one centred line */
+.slide.section { background: var(--peri); align-items: center; justify-content: center }
+.statement { font-size: 64px; font-weight: 300; color: #000; text-align: center; letter-spacing: -.005em }
+
+.link-out { font-size: 46px; text-decoration: none; border-bottom: 2px solid rgba(0,0,0,.35); padding-bottom: 4px }
+
+/* title */
+.title-grid { display: grid; grid-template-columns: 1fr 420px; gap: 80px; align-items: center; flex: 1 }
+.title-grid .tile { width: 420px; height: 420px; transform: rotate(-3deg) }
+
+/* question */
+.q { gap: 70px; flex: 1; justify-content: center }
+.q .tile { width: 430px; height: 430px }
+
+/* vit */
+.vit { flex: 1; display: flex; align-items: center; justify-content: center }
+.vit img { width: 1150px; max-height: 620px; object-fit: contain;}
+
+/* recipe */
+.recipe { display: grid; grid-template-columns: auto auto 1fr; gap: 32px; align-items: center; flex: 1 }
+.grid2 { display: grid; grid-template-columns: repeat(2, 220px); gap: 16px }
+.grid2 .tile, .ctrl .tile { width: 220px; height: 220px;}
+.arrow { font-size: 64px; color: var(--deep) }
+.ctrl { display: flex; flex-direction: column; gap: 14px; align-items: center }
+.ctrls { position: relative; display: grid; grid-template-rows: 220px 220px; row-gap: 16px; justify-items: end }
+.crow { display: flex; align-items: center; gap: 22px }
+.crow .tile { width: 220px; height: 220px }
+.ctrls .cap { position: absolute; top: 100%; right: 0; width: 220px; text-align: center; margin-top: 12px }
+.formula { font-size: 34px; line-height: 1.5; font-weight: 700 }
+.formula .mono { font-size: 25px; color: var(--deep); white-space: nowrap }
+
+/* bars */
+.bars { display: flex; flex-direction: column; gap: 30px; flex: 1; justify-content: center }
+.bar { display: grid; grid-template-columns: 360px 1fr 140px; gap: 28px; align-items: center }
+.bar .lab b { display: block; font-size: 34px; font-weight: 800 }
+.bar .lab span { font-size: 22px; color: var(--muted); font-weight: 500 }
+.bar .track { height: 64px; background: var(--soft); position: relative; overflow: visible }
+.bar .fill { position: absolute; inset: 0 auto 0 0; background: var(--peri) }
+.bar.focus .fill { background: var(--deep) }
+.bar .val { font-size: 46px; font-weight: 900; font-variant-numeric: tabular-nums; text-align: right }
+.chance { position: absolute; top: -14px; bottom: -14px; border-left: 3px dashed var(--miss) }
+.chance span { position: absolute; bottom: -34px; left: 8px; font-size: 18px; color: var(--miss); font-weight: 700; white-space: nowrap }
+
+/* our test */
+.test { display: grid; grid-template-columns: 300px 1fr 372px; gap: 56px; align-items: center; flex: 1 }
+.test .word { width: 300px; height: 300px }
+.avg { display: flex; flex-direction: column; gap: 12px }
+.avg .r { display: grid; grid-template-columns: 1fr 90px; gap: 14px; align-items: center; font-size: 26px }
+.avg .t { height: 52px; background: var(--soft); position: relative; overflow: hidden }
+.avg .f { position: absolute; inset: 0 auto 0 0; background: var(--peri) }
+.avg .n { position: absolute; left: 18px; top: 0; line-height: 52px; font-weight: 700 }
+.avg .right .f { background: var(--hit-soft) } .avg .right .n { color: var(--hit); font-weight: 900 }
+.avg .v { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; font-size: 22px }
+.photos { display: grid; grid-template-columns: repeat(3, 116px); gap: 12px }
+.photos .tile { width: 116px; height: 116px;}
+.colhead { font-size: 18px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px }
+
+/* paper vs ours */
+.cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; flex: 1; align-items: stretch }
+.card { background: var(--soft); padding: 36px 36px 32px; display: flex; flex-direction: column; gap: 22px }
+.card.focus { background: var(--navy); color: #fff }
+.card h3 { font-size: 34px; font-weight: 800 }
+.card .note { font-size: 20px; color: var(--muted); margin-top: -14px }
+.card.focus .note { color: var(--peri) }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px }
+.pair.three { grid-template-columns: 1.2fr 1fr 1fr; gap: 22px }
+.pair.three div b { font-size: 42px }
+.pair.three div span { font-size: 15px; letter-spacing: .05em; white-space: nowrap }
+.pair div b { display: block; font-size: 60px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums }
+.pair div span { font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted) }
+.card.focus .pair div span { color: var(--peri) }
+.med { font-size: 22px; border-top: 1px solid rgba(61,95,168,.25); padding-top: 18px; margin-top: auto }
+.foot { margin-top: 26px; font-size: 20px; color: var(--muted) }
+
+/* languages */
+.langs { display: grid; grid-template-columns: 250px repeat(6, 1fr); gap: 12px; align-items: center }
+.langs .tile { aspect-ratio: 1;}
+.langs .h { text-align: center; font-size: 20px; font-weight: 700; color: var(--muted) }
+.langs .m { font-size: 26px; font-weight: 800 }
+.langs .m span { display: block; font-size: 17px; font-weight: 500; color: var(--muted) }
+.cell { height: 84px; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums }
+
+/* russian */
+.ru { display: grid; grid-template-columns: 1fr 520px; gap: 70px; flex: 1; align-items: center }
+.ruw { display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px }
+.ruw figure { display: flex; flex-direction: column; gap: 10px; align-items: center }
+.ruw .tile { width: 100%; aspect-ratio: 1;}
+.ruw figcaption { font-size: 22px; color: var(--muted); font-weight: 600 }
+.big { display: flex; flex-direction: column; gap: 26px }
+.big .s { display: grid; grid-template-columns: 250px 1fr; align-items: baseline; gap: 20px }
+.big .s b { font-size: 84px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums }
+.big .s span { font-size: 26px; font-weight: 600 }
+.big .s span small { display: block; font-size: 20px; color: var(--muted); font-weight: 500 }
+.big .s.focus b { color: var(--deep) }
+
+/* fool us */
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; flex: 1; align-items: stretch }
+.trio .card b { white-space: nowrap; font-size: 76px; font-weight: 900; line-height: 1; color: var(--deep) }
+.trio .card p { font-size: 26px; line-height: 1.35; font-weight: 600 }
+.trio .card p small { display: block; font-size: 21px; color: var(--muted); font-weight: 500; margin-top: 10px }
+
+/* pipeline: input -> encoder -> embedding -> ridge bridge -> embedding -> diffusion -> output */
+.pipe { flex: 1; display: flex; align-items: center; justify-content: space-between }
+.pipe > * { align-self: center }
+.node { display: grid; grid-template-rows: 240px 80px; justify-items: center; align-items: center; row-gap: 14px; text-align: center }
+.node .lab { align-self: start; white-space: nowrap }
+.node .tile { width: 210px; height: 210px }
+.node .lab { font-size: 26px; font-weight: 800; line-height: 1.15 }
+.node .lab small { display: block; font-size: 19px; font-weight: 400; color: var(--muted); margin-top: 6px }
+.box { width: 200px; height: 210px; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 30px; font-weight: 800; line-height: 1.15; padding: 16px }
+.box.ridge { background: var(--deep) }
+.vec { display: grid; grid-template-columns: 26px; gap: 3px }
+.vec i { display: block; width: 26px; height: 11px; background: var(--deep) }
+.link { font-size: 46px; color: var(--peri); font-weight: 300; height: 334px; padding-bottom: 94px; display: flex; align-items: center }
+
+/* model diagrams (CLIP, DINOv3-H, untrained ViT-B) */
+.dg { flex: 1; display: flex; align-items: center; justify-content: center; gap: 34px }
+.dg .col { display: flex; flex-direction: column; gap: 40px; align-items: center }
+.dg .col.rows > * { height: 150px; display: flex; align-items: center; justify-content: center }
+.dg .ph { width: 190px; height: 190px }
+.dg .ph.sm { width: 150px; height: 150px }
+.crop { overflow: hidden } .crop img { transform: scale(1.9) }
+.crop.b img { transform: scale(1.6) translate(14%, 12%) }
+.enc { width: 230px; height: 150px; background: var(--navy); color: #fff; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; font-size: 28px; font-weight: 800; text-align: center; line-height: 1.15 }
+.enc small { font-size: 18px; font-weight: 400; color: var(--peri); margin-top: 6px }
+.enc.alt { background: var(--deep) }
+.enc.noise { background-size: cover; image-rendering: pixelated; text-shadow: 0 0 10px var(--navy) }
+.caption-chip { width: 190px; height: 150px; background: var(--soft); display: flex; align-items: center; justify-content: center;
+  font-size: 26px; font-weight: 600; text-align: center; padding: 14px; color: var(--navy) }
+.hvec { display: flex; gap: 3px } .hvec i { display: block; width: 14px; height: 30px; background: var(--deep) }
+.arr { font-size: 44px; color: var(--peri); font-weight: 300 }
+.mat { display: grid; grid-template-columns: repeat(4, 54px); gap: 4px }
+.mat i { display: block; height: 54px; background: var(--soft) } .mat i.d { background: var(--deep) }
+.tag { font-size: 24px; font-weight: 700; color: var(--deep); text-align: center; max-width: 260px; line-height: 1.25 }
+.tag.big { font-size: 30px; color: var(--navy) }
+.match { font-size: 30px; font-weight: 800; color: var(--deep); display: flex; flex-direction: column; align-items: center; gap: 6px }
+.match b { font-size: 56px; font-weight: 300; line-height: .8 }
+
+.full { flex: 1; display: flex; align-items: center; justify-content: center }
+.full img { width: 100%; max-height: 760px; object-fit: contain }
+.full.tall img { height: 760px; width: auto }
+
+
+/* accuracy chart: one panel per language, three model bars, shared 0-1 axis */
+.acc { flex: 1; display: grid; grid-template-columns: 70px repeat(6, 1fr); grid-template-rows: auto 1fr auto; column-gap: 18px; padding-top: 6px }
+.acc .legend { grid-column: 2 / -1; display: flex; gap: 32px; font-size: 20px; color: var(--muted); margin-bottom: 18px }
+.acc .legend i { display: inline-block; width: 16px; height: 16px; margin-right: 8px; vertical-align: -2px }
+.acc .yaxis { position: relative; grid-row: 2; grid-column: 1 }
+.acc .yaxis span { position: absolute; right: 8px; transform: translateY(50%); font-size: 17px; color: var(--muted); font-variant-numeric: tabular-nums }
+.acc .panel { grid-row: 2; position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 8px; border-bottom: 2px solid #8c95a8 }
+.acc .grid { position: absolute; left: 0; right: 0; border-top: 1px solid #e6eaf2 }
+.acc .chl { position: absolute; left: -9px; right: -9px; border-top: 2px dashed var(--miss); z-index: 3 }
+.acc .legend .dash { display: inline-block; width: 26px; border-top: 2px dashed var(--miss); margin-right: 8px; vertical-align: 5px }
+.acc .b { position: relative; width: 30%; z-index: 2 }
+.acc .b b { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 6px; font-size: 21px; font-weight: 800; color: var(--navy); font-variant-numeric: tabular-nums; white-space: nowrap }
+.acc .lang { grid-row: 3; text-align: center; font-size: 24px; font-weight: 800; padding-top: 12px }
+
+/* demo */
+.gen { display: grid; grid-template-columns: repeat(5, 1fr); gap: 24px; flex: 1; align-items: center }
+.gen figure { display: flex; flex-direction: column; gap: 16px; align-items: center }
+.gen .tile { width: 100%; aspect-ratio: 1;}
+.gen figcaption { font-size: 30px; font-weight: 800 }
+.gen figcaption small { display: block; font-size: 18px; font-weight: 600; color: var(--muted); text-align: center }
+.gen figure.photo figcaption { color: var(--deep) }
+
+/* answer */
+.answer { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 56px }
+.answer h1 { font-size: 76px; max-width: 1300px }
+.chips { display: flex; gap: 18px; flex-wrap: wrap }
+.chip { padding: 18px 26px; background: rgba(169,193,236,.14); min-width: 150px }
+.chip b { display: block; font-size: 26px; font-weight: 800 }
+.chip span { font-size: 40px; font-weight: 900; font-variant-numeric: tabular-nums }
+.chip.yes { background: var(--peri); color: var(--navy) }
+
+/* the "???" meme, peeking in from the lower right as in the draft deck */
+.meme { position: absolute; left: 1229px; top: 724px; width: 396px; height: 333px; object-fit: cover; transform: rotate(-4deg) }
+
+/* notes + chrome */
+aside.notes { display: none }
+#notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 42vh; overflow: auto; background: rgba(11,17,32,.96); color: #e8edf8;
+  font-size: 19px; line-height: 1.55; padding: 18px 28px 22px; display: none; border-top: 2px solid var(--peri) }
+#notes.on { display: block }
+#notes .meta { color: var(--peri); font-size: 14px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; display: flex; gap: 24px }
+#help { position: fixed; right: 14px; top: 10px; color: #6b7798; font-size: 12px; font-family: -apple-system, sans-serif }
+</style>
+</head>
+<body>
+<div id="help">← → move · N notes · F full screen · T timer reset</div>
+<div id="stage">
+
+<!-- 1 -->
+<section class="slide dark" data-time="0:15">
+  <div class="title-grid">
+    <div>
+      <div class="kicker" style="margin-bottom:30px">NLP final project · 27 November 2026</div>
+      <h1>Can an image model read?</h1>
+      <p class="sub" style="margin-top:28px">Investigating ViT's ability to inherently understand word meanings</p>
+      <p class="cap" style="margin-top:60px;color:var(--peri)">Ahmet · Kenji · Uffe</p>
+    </div>
+    <div class="tile"><img data-img="word_en" alt="The word lemon, rendered as an image"></div>
+  </div>
+  <aside class="notes">Hi, we are Ahmet, Kenji and Uffe. Our project asks one question: can a vision model that only ever saw photos, never text, still know what a written word means?</aside>
+</section>
+
+<!-- 2 -->
+<section class="slide" data-time="0:30">
+  <h2>Trained on photos only. Does it know this word?</h2>
+  <div class="row q">
+    <div class="tile"><img data-img="word_en" alt="The word lemon as an image"></div>
+    <div class="op">=?</div>
+    <div class="tile"><img data-img="near_en_1" alt="A photo of lemons"></div>
+  </div>
+  <img class="meme" data-img="meme" alt="Confused face with question marks">
+  <aside class="notes">Show the model a picture of the letters L-E-M-O-N. To the model this is just pixels, the same as any photo. Nobody ever told it that these shapes mean the yellow fruit. The question is whether its vector for this picture still ends up close to its vector for real lemon photos. If it does, the model has learned something about what the word means, from images alone.</aside>
+</section>
+
+<!-- 3 -->
+<section class="slide" data-time="0:20">
+  <h2>A vision transformer turns an image into one vector</h2>
+  <div class="vit"><img data-img="vit" alt="Vision transformer diagram: image patches, patch embeddings, transformer encoder"></div>
+  <div class="src">Source: en.wikipedia.org/wiki/Vision_transformer</div>
+  <aside class="notes">Quick background. A vision transformer cuts the image into small patches, embeds each patch, and runs them through a transformer. Out comes one vector for the whole image. Similar images get similar vectors, and we compare vectors with cosine similarity. Everything in this talk is a comparison between two such vectors.</aside>
+</section>
+
+<!-- 4 -->
+<section class="slide" data-time="0:40">
+  <h2>The paper's word vector: an average over many versions</h2>
+  <div class="recipe">
+    <div class="grid2">
+      <div class="tile"><img data-img="recipe_word_1_36" alt=""></div>
+      <div class="tile"><img data-img="recipe_word_1_52" alt=""></div>
+      <div class="tile"><img data-img="recipe_word_2_36" alt=""></div>
+      <div class="tile"><img data-img="recipe_word_2_52" alt=""></div>
+    </div>
+    <div class="ctrls">
+      <div class="crow"><div class="arrow">−</div><div class="tile"><img data-img="recipe_control_1" alt="Control: photo 1 with the letters phase-scrambled"></div></div>
+      <div class="crow"><div class="arrow">−</div><div class="tile"><img data-img="recipe_control_2" alt="Control: photo 2 with the letters phase-scrambled"></div></div>
+      <span class="cap">scrambled controls</span>
+    </div>
+    <div class="formula" style="padding-left:30px">
+      <div class="mono">v(lemon) =</div>
+      <div class="mono">mean[ f(word + background)</div>
+      <div class="mono">&nbsp;&nbsp;− f(background + scrambled word) ]</div>
+      <div class="cap" style="margin-top:26px">96 photo backgrounds × 24 type settings</div>
+    </div>
+  </div>
+  <aside class="notes">This is how Gjølbye and colleagues (2026) build a word's vector. They print the word on many photo backgrounds, in different fonts, sizes and colours; here are four. For each one they also make a control: the same image with the letters scrambled. Word minus control keeps only what the letters add. Averaging over 96 backgrounds and 24 settings gives one clean vector per word.</aside>
+</section>
+
+<!-- model: CLIP -->
+<section class="slide" data-time="0:15">
+  <h2>CLIP</h2>
+  <div class="dg">
+    <div class="col rows">
+      <div class="tile ph sm"><img data-img="near_en_1" alt="A photo of lemons"></div>
+      <div class="caption-chip">"a photo of a lemon"</div>
+    </div>
+    <div class="col rows"><div class="arr">→</div><div class="arr">→</div></div>
+    <div class="col rows">
+      <div class="enc">Image encoder<small>ViT-B/16</small></div>
+      <div class="enc alt">Text encoder<small>Transformer</small></div>
+    </div>
+    <div class="col rows"><div class="arr">→</div><div class="arr">→</div></div>
+    <div class="col rows"><div><div class="hvec" data-vec="8"></div></div><div><div class="hvec" data-vec="8"></div></div></div>
+    <div class="arr">→</div>
+    <div class="col" style="gap:22px"><div class="mat" data-mat="4"></div><div class="tag">matching photo and caption pulled together</div></div>
+  </div>
+  <aside class="notes">Our three models. First CLIP, from OpenAI. It learns from photos together with their captions, about 400 million pairs: an image encoder and a text encoder are trained so that a photo and its own caption end up close. So CLIP has seen language. We use only its image side.</aside>
+</section>
+
+<!-- model: DINOv3-H -->
+<section class="slide" data-time="0:15">
+  <h2>DINOv3-H</h2>
+  <div class="dg">
+    <div class="tile ph"><img data-img="near_en_4" alt="A photo of lemons"></div>
+    <div class="arr">→</div>
+    <div class="col rows">
+      <div class="tile ph sm crop"><img data-img="near_en_4" alt="Crop 1"></div>
+      <div class="tile ph sm crop b"><img data-img="near_en_4" alt="Crop 2"></div>
+    </div>
+    <div class="col rows"><div class="arr">→</div><div class="arr">→</div></div>
+    <div class="col rows">
+      <div class="enc">Student<small>ViT-H+</small></div>
+      <div class="enc alt">Teacher<small>average of the student</small></div>
+    </div>
+    <div class="col rows"><div class="arr">→</div><div class="arr">→</div></div>
+    <div class="col rows"><div><div class="hvec" data-vec="8"></div></div><div><div class="hvec" data-vec="8"></div></div></div>
+    <div class="match"><b>=</b>match</div>
+    <div class="col" style="margin-left:30px"><div class="tag big">1.7 billion images</div><div class="tag big">no text<br>no labels</div></div>
+  </div>
+  <aside class="notes">Second, DINOv3-H from Meta, the model the paper is about. It never sees a caption or a label: it learns by showing two crops of the same photo to a student and a teacher network and making their outputs agree. 1.7 billion images, no text at all.</aside>
+</section>
+
+<!-- model: untrained ViT-B -->
+<section class="slide" data-time="0:15">
+  <h2>Untrained ViT-B</h2>
+  <div class="dg">
+    <div class="tile ph"><img data-img="near_en_7" alt="A photo of lemons"></div>
+    <div class="arr">→</div>
+    <div class="enc noise" id="noiseEnc">ViT-B/16<small>random weights</small></div>
+    <div class="arr">→</div>
+    <div class="hvec" data-vec="8"></div>
+    <div class="col" style="margin-left:40px"><div class="tag big">never trained</div></div>
+  </div>
+  <aside class="notes">Third, the same transformer with random weights, never trained. It still turns a picture into a vector, but nothing in it has learned anything. Whatever it scores is what plain letter shapes give us: our floor.</aside>
+</section>
+
+<!-- 5 -->
+<section class="slide" data-time="0:35">
+  <h2>The paper: an image-only model finds the right class</h2>
+  <div class="bars" id="paperBars"></div>
+  <aside class="notes" id="n5"></aside>
+</section>
+
+<!-- 7 -->
+<section class="slide" data-time="0:45">
+  <h2>Comparison on a reduced dataset</h2>
+  <div class="cards" id="cmpCards"></div>
+  <aside class="notes" id="n7"></aside>
+</section>
+
+<!-- section: languages -->
+<section class="slide section" data-time="0:05">
+  <p class="statement">Does the model understand other languages?</p>
+  <aside class="notes">So far, English. But the model never learned English on purpose either. So does it read other languages too?</aside>
+</section>
+
+<!-- 8 -->
+<section class="slide" data-time="0:50">
+  <div class="langs" id="langGrid" style="margin: auto 0"></div>
+  <aside class="notes" id="n8"></aside>
+</section>
+
+<!-- accuracy by language and model -->
+<section class="slide" data-time="0:40">
+  <h2>Rank-1 accuracy by language</h2>
+  <div class="acc" id="accChart"></div>
+  <aside class="notes" id="nAcc"></aside>
+</section>
+
+<!-- cross-language: DINOv3-H word images against each other -->
+<section class="slide" data-time="0:30">
+  <div class="full"><img data-img="crosslang_dino" alt="DINOv3-H: each language's word images ranked against every other language's, rank-1 share and centered gap"></div>
+  <aside class="notes" id="nCross"></aside>
+</section>
+
+<!-- nearest photos: 'mosque' in every language, CLIP-B/16 (Arabic row removed) -->
+<section class="slide" data-time="0:30">
+  <div class="full tall"><img data-img="mosque_clip" alt="CLIP-B/16: the word mosque in six languages, the class it picks and its 6 nearest photos"></div>
+  <aside class="notes">One word, six languages, CLIP. For English and French "mosque" lands on mosque photos. Spanish mezquita lands on flies, Russian on socks, Japanese and Mandarin on volcanoes. Green frame: a photo of the right thing; red: wrong.</aside>
+</section>
+
+<!-- section: diffusion -->
+<section class="slide section" data-time="0:05">
+  <p class="statement">Adding a diffusion model</p>
+  <aside class="notes">One more step: can we see what the model reads? We add a diffusion model that draws its vectors.</aside>
+</section>
+
+<!-- pipeline -->
+<section class="slide" data-time="0:35">
+  <h2>From word image to picture</h2>
+  <div class="pipe">
+    <div class="node"><div class="tile w"><img data-img="word_en" alt="Input: the word lemon as an image"></div><div class="lab">Input<small>word image</small></div></div>
+    <div class="link">→</div>
+    <div class="node"><div class="box">DINOv3-H</div><div class="lab">Encoder<small>images only, frozen</small></div></div>
+    <div class="link">→</div>
+    <div class="node"><div class="vec" id="vecA"></div><div class="lab">Embedding<small>1,280 numbers</small></div></div>
+    <div class="link">→</div>
+    <div class="node"><div class="box ridge">Ridge</div><div class="lab">Bridge<small>linear map</small></div></div>
+    <div class="link">→</div>
+    <div class="node"><div class="vec" id="vecB"></div><div class="lab">CLIP space<small>768 numbers</small></div></div>
+    <div class="link">→</div>
+    <div class="node"><div class="box">Stable unCLIP</div><div class="lab">Diffusion<small>20 steps, frozen</small></div></div>
+    <div class="link">→</div>
+    <div class="node"><div class="tile"><img data-img="gen_en" alt="Output: picture drawn from the vector"></div><div class="lab">Output<small>picture</small></div></div>
+  </div>
+  <aside class="notes">How the demo works. The word image goes into DINOv3-H, the same frozen image-only model, which gives 1,280 numbers. An image generator cannot read those numbers, so we fit a simple linear map, ridge regression, into the 768-number space of CLIP that Stable unCLIP understands. The map is fitted on photos only, 4,750 photos of classes we never test, so it never sees a word. Then the diffusion model draws whatever the vector holds.</aside>
+</section>
+
+<!-- 11 -->
+<section class="slide" data-time="1:30">
+  <h2>Demo: what does the model see?</h2>
+  <div class="gen" id="gen"></div>
+  <aside class="notes" id="n11"></aside>
+</section>
+
+<!-- section: demo -->
+<section class="slide section" data-time="0:05">
+  <p class="statement">Demo</p>
+  <aside class="notes">Now the demo.</aside>
+</section>
+
+<!-- live demo link -->
+<section class="slide section" data-time="0:05">
+  <a class="statement link-out" href="https://unison-tattling-nursery.ngrok-free.dev/" target="_blank" rel="noopener">unison-tattling-nursery.ngrok-free.dev</a>
+  <aside class="notes">Live demo: click the link (opens in a new tab). If the link is down, go back two slides to the pictures already drawn.</aside>
+</section>
+
+<!-- questions -->
+<section class="slide section" data-time="0:05">
+  <p class="statement">Questions?</p>
+  <aside class="notes">Thank you. Happy to take questions.</aside>
+</section>
+
+</div>
+<div id="notes"><div class="meta"><span id="nMeta"></span><span id="nClock"></span></div><div id="nText"></div></div>
+<script>
+const D = /*DATA*/;
+const N = D.num, $ = id => document.getElementById(id);
+const f2 = v => v.toFixed(2), f3 = v => v.toFixed(3), hits = v => Math.round(v * N.n);
+const LANG_ORDER = ["en", "es", "fr", "ru", "ar", "ja", "zh"];
+const NAMES = { dinov3_h: ["DINOv3-H", "images only"], clip_b16: ["CLIP-B/16", "trained with English captions"], untrained_vitb: ["Untrained ViT-B", "random weights"] };
+const isWord = k => /^(word_|ru_)/.test(k);
+document.querySelectorAll("[data-img]").forEach(i => { i.src = D.img[i.dataset.img]; if (isWord(i.dataset.img)) i.parentElement.classList.add("w"); });
+const img = (k, alt = "") => `<div class="tile${isWord(k) ? " w" : ""}"><img src="${D.img[k]}" alt="${alt}"></div>`;
+
+// 5: paper bars
+(function () {
+  const order = ["clip_b16", "dinov3_h", "untrained_vitb"], max = 1;
+  $("paperBars").innerHTML = order.map(k => `
+    <div class="bar ${k === "dinov3_h" ? "focus" : ""}"><div class="lab"><b>${NAMES[k][0]}</b><span>${NAMES[k][1]}</span></div>
+      <div class="track"><div class="fill" style="width:${N.paper[k].top10 / max * 100}%"></div>
+        ${k === "untrained_vitb" ? `<div class="chance" style="left:${0.01 * 100}%"><span>chance 0.01</span></div>` : ""}</div>
+      <div class="val">${f3(N.paper[k].top10)}</div></div>`).join("");
+  $("n5").textContent = `Their headline result. For each of 200 class names, is the right ImageNet class among the 10 nearest of 1,000? CLIP, trained with captions, gets ${f3(N.paper.clip_b16.top10)}, as you would expect. The surprise is DINOv3-H: trained on images only, it gets ${f3(N.paper.dinov3_h.top10)}. An untrained network gets ${f3(N.paper.untrained_vitb.top10)}, which is chance. So the paper's claim: a big image-only model has learned to read, at least a little.`;
+})();
+
+// 7: paper vs ours (paper's recipe on our data, and the raw single image)
+(function () {
+  const order = ["dinov3_h", "clip_b16", "untrained_vitb"], pp = N.paper_protocol;
+  $("cmpCards").innerHTML = order.map(k => {
+    const p = N.paper[k], r = pp[k].paper_protocol, raw = pp[k].plain_single_image;
+    return `<div class="card ${k === "dinov3_h" ? "focus" : ""}"><h3>${NAMES[k][0]}</h3><div class="note">${NAMES[k][1]}</div>
+      <div class="pair three"><div><span>Paper</span><b>${f3(p.top10)}</b></div><div><span>Same recipe</span><b>${f2(r.top1)}</b></div><div><span>Raw image</span><b>${f2(raw.top1)}</b></div></div>
+      <div class="med">Median rank of the right class: <b>${p.median}</b> of 1,000 · <b>${r.median_rank}</b> of 50 · <b>${raw.median_rank}</b> of 50</div></div>`;
+  }).join("");
+  const d = pp.dinov3_h, cl = pp.clip_b16, u = pp.untrained_vitb;
+  $("n7").textContent = `Paper against us. First column: the paper, the right class in the top 10 of 1,000. Second: the paper's own recipe run on our 50 words, word minus scrambled control averaged over 96 versions, right class first among 50. Third: our single raw word image. The ranking is the same everywhere: CLIP ${f2(cl.paper_protocol.top1)}, DINOv3-H ${f2(d.paper_protocol.top1)}, untrained ${f2(u.paper_protocol.top1)}. And the raw image gives almost the same as the full recipe, ${f2(d.plain_single_image.top1)} against ${f2(d.paper_protocol.top1)}: the simple version is enough. DINOv3-H's matched cosine with the recipe is ${f3(d.paper_protocol.matched_cos)}, against ${f3(N.paper.dinov3_h.cos)} in the paper.`;
+})();
+
+// 8: languages (Arabic left out on the slides, as on the heatmaps)
+(function () {
+  const L = N.langs, LANG_ORDER = ["en", "es", "fr", "ru", "ja", "zh"];
+  let h = `<div></div>` + LANG_ORDER.map(l => `<div class="h">${L[l].name}</div>`).join("");
+  h += `<div></div>` + LANG_ORDER.map(l => img(`word_${l}`, N.labels_lemon[l])).join("");
+  for (const k of ["clip_b16", "dinov3_h", "untrained_vitb"]) {
+    h += `<div class="m">${NAMES[k][0]}<span>${NAMES[k][1]}</span></div>`;
+    h += LANG_ORDER.map(l => {
+      const v = N.top1[`${k}_${l}`], a = Math.min(1, v / 0.9);
+      const bg = `color-mix(in srgb, #3d5fa8 ${Math.round(a * 92)}%, #e9effb)`;
+      return `<div class="cell" style="background:${bg};color:${a > .45 ? "#fff" : "#14213d"}">${f2(v)}</div>`;
+    }).join("");
+  }
+  $("langGrid").innerHTML = h;
+  const t = N.top1;
+  $("n8").textContent = `Now the extension: the same 50 words in other languages, hand-translated. DINOv3-H reads English (${f2(t.dinov3_h_en)}), Spanish (${f2(t.dinov3_h_es)}), French (${f2(t.dinov3_h_fr)}) and Russian (${f2(t.dinov3_h_ru)}). Japanese and Mandarin are at chance, for every model. And notice CLIP: trained with English captions, it is best at English but falls to ${f2(t.clip_b16_ru)} on Russian. The model that never saw text reads more languages than the one trained on captions. Chance is 0.02 everywhere.`;
+})();
+
+// model diagrams: horizontal vectors, the CLIP matching matrix, the untrained model's noise (all decoration, not data)
+(function () {
+  document.querySelectorAll("[data-vec]").forEach(v => { let h = ""; for (let k = 0; k < +v.dataset.vec; k++) h += `<i style="opacity:${(0.25 + 0.75 * ((k * 53 + 7) % 13) / 12).toFixed(2)}"></i>`; v.innerHTML = h; });
+  document.querySelectorAll("[data-mat]").forEach(m => { const n = +m.dataset.mat; let h = ""; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) h += `<i class="${r === c ? "d" : ""}"></i>`; m.innerHTML = h; });
+  const cv = document.createElement("canvas"); cv.width = 46; cv.height = 30; const g = cv.getContext("2d"); let x = 12345;
+  for (let i = 0; i < 46 * 30; i++) { x = (x * 1103515245 + 12345) % 2147483648; const v = 20 + (x >> 16) % 70; g.fillStyle = `rgb(${v * .6},${v * .75},${v * 1.4})`; g.fillRect(i % 46, Math.floor(i / 46), 1, 1); }
+  $("noiseEnc").style.backgroundImage = `url(${cv.toDataURL()})`;
+})();
+
+// accuracy by language and model (rank-1 share from metrics.csv; chance 0.02)
+(function () {
+  const LG = ["en", "es", "fr", "ru", "ja", "zh"];
+  const MS = [["clip_b16", "CLIP-B/16", "#7fa0e6"], ["dinov3_h", "DINOv3-H", "#3d5fa8"], ["untrained_vitb", "Untrained ViT-B", "#8c95a8"]];
+  const pct = v => `${(1 - v) * 100}%`;
+  let h = `<div class="legend">${MS.map(([, n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("")}<span><span class="dash"></span>chance (${N.chance.toFixed(2)})</span></div>`;
+  h += `<div class="yaxis">${[0, .25, .5, .75, 1].map(v => `<span style="bottom:${v * 100}%">${v.toFixed(2)}</span>`).join("")}</div>`;
+  LG.forEach((l, k) => {
+    h += `<div class="panel" style="grid-column:${k + 2}">${[.25, .5, .75, 1].map(v => `<div class="grid" style="top:${pct(v)}"></div>`).join("")}`;
+    h += `<div class="chl" style="top:${pct(N.chance)}"></div>`;
+    h += MS.map(([m, n, c]) => { const v = N.top1[`${m}_${l}`]; return `<div class="b" title="${n}, ${N.langs[l].name}: ${v.toFixed(2)}" style="height:${v * 100}%;background:${c}"><b>${v.toFixed(2)}</b></div>`; }).join("");
+    h += `</div>`;
+  });
+  h += LG.map((l, k) => `<div class="lang" style="grid-column:${k + 2}">${N.langs[l].name}</div>`).join("");
+  $("accChart").innerHTML = h;
+  const t = N.top1;
+  $("nAcc").textContent = `All three models in one picture, word image against the 50 photo averages. English: CLIP ${t.clip_b16_en.toFixed(2)}, DINOv3-H ${t.dinov3_h_en.toFixed(2)}. Beyond English the image-only model is ahead: Spanish ${t.dinov3_h_es.toFixed(2)} against ${t.clip_b16_es.toFixed(2)}, Russian ${t.dinov3_h_ru.toFixed(2)} against ${t.clip_b16_ru.toFixed(2)}. Japanese and Mandarin sit on the chance line for everyone, and the untrained network never gets off it.`;
+})();
+
+// cross-language heatmap notes (numbers from crosslang_embeddings.csv via en_ru_cross)
+$("nCross").textContent = `Here we skip the photos and compare languages directly: DINOv3-H's word image in one language against the same 50 words in another. English, Spanish, French and Russian find each other, English to Russian ${N.en_ru_cross.dinov3_h.toFixed(2)} where the untrained network gets ${N.en_ru_cross.untrained_vitb.toFixed(2)}. Arabic, Japanese and Mandarin match nothing, except Mandarin to Japanese, which share some characters.`;
+
+// pipeline: vector strips, 20 cells for 1,280 numbers and 12 for 768 (shades are decoration, not data)
+(function () {
+  const strip = (id, n) => { let h = ""; for (let k = 0; k < n; k++) h += `<i style="opacity:${(0.25 + 0.75 * ((k * 37 + 11) % 17) / 16).toFixed(2)}"></i>`; $(id).innerHTML = h; };
+  strip("vecA", 20); strip("vecB", 12);
+})();
+
+// 11: demo
+(function () {
+  const L = N.labels_lemon, items = [["photo", "photo average", "20 lemon photos"], ["en", L.en, "English"], ["es", L.es, "Spanish"], ["ru", L.ru, "Russian"], ["zh", L.zh, "Mandarin"]];
+  $("gen").innerHTML = items.map(([k, t, s]) => `<figure class="${k === "photo" ? "photo" : ""}">${img(`gen_${k}`, `Picture drawn from the ${s} vector`)}<figcaption>${t}<small>${s}</small></figcaption></figure>`).join("");
+  $("n11").textContent = `Finally: what does the model see? We take DINOv3-H's vector and let an image generator, Stable unCLIP, draw it. From the photo average it draws lemons, so the decoder works. From the English word it draws a round fruit; from Spanish limón a sliced citrus fruit. Russian лимон gives a fruit too. And Mandarin 柠檬 gives piano keys: the model has no idea, which matches its rank of ${N.lemon_rank.zh} of 50 for this word. Each picture is one random seed, so treat it as an illustration. Next slide: the live demo.`;
+})();
+
+// engine
+const slides = [...document.querySelectorAll(".slide")];
+slides.forEach((s, i) => { const n = document.createElement("div"); n.className = "num"; n.textContent = `${i + 1} / ${slides.length}`; s.append(n); });
+let cur = Math.min(slides.length - 1, Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1)), t0 = Date.now();
+function fit() { const s = Math.min(innerWidth / 1600, innerHeight / 900), st = $("stage"); st.style.transform = `scale(${s}) translate(-50%, -50%)`; }
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle("on", k === cur));
+  history.replaceState(null, "", "#" + (cur + 1));
+  const s = slides[cur];
+  $("nText").textContent = s.querySelector(".notes")?.textContent || "";
+  $("nMeta").textContent = `Slide ${cur + 1} of ${slides.length} · aim ${s.dataset.time || ""}`;
+}
+function clock() { const t = Math.floor((Date.now() - t0) / 1000); $("nClock").textContent = `talk ${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")} of 8:00`; }
+document.addEventListener("keydown", e => {
+  $("help").style.display = "none";
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+  else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+  else if (e.key === "n" || e.key === "N") $("notes").classList.toggle("on");
+  else if (e.key === "f" || e.key === "F") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  else if (e.key === "t" || e.key === "T") t0 = Date.now();
+  else if (e.key === "Home") show(0); else if (e.key === "End") show(slides.length - 1);
+});
+document.addEventListener("click", e => { if (!e.target.closest("#notes, a")) show(cur + (e.clientX > innerWidth / 3 ? 1 : -1)); });
+addEventListener("resize", fit); setInterval(clock, 1000);
+fit(); show(cur); clock();
+</script>
+</body>
+</html>
