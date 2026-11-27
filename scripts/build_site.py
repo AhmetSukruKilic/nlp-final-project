@@ -80,6 +80,31 @@ def crosslang() -> dict | None:
     return {"source": str(core.relative_to(ROOT)), "rows": rows, "figure": None}
 
 
+NEAREST_WIDTH = 1800  # px; the figures are wide (two halves of 9 tiles), so keep detail for zooming
+
+
+def nearest() -> dict | None:
+    """Right/wrong nearest-photo figures from scripts/nn_examples.py, one per model and language, as inline JPEGs."""
+    folder, csv = CORE_DIR / "nearest" / "examples", CORE_DIR / "nn_examples.csv"
+    if not folder.exists() or not csv.exists():
+        return None
+    df = pd.read_csv(csv)
+    img: dict[str, dict[str, str]] = {}
+    for model, lang in df[df.view == "language"][["model", "lang"]].drop_duplicates().itertuples(index=False):
+        path = folder / f"{model}_{lang}.png"
+        if not path.exists():
+            continue
+        im = Image.open(path).convert("RGB")
+        if im.width > NEAREST_WIDTH:
+            im = im.resize((NEAREST_WIDTH, round(im.height * NEAREST_WIDTH / im.width)), Image.LANCZOS)
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=80)
+        img.setdefault(model, {})[lang] = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+    if not img:
+        return None
+    return {"k": int(df.k.iloc[0]), "img": img}
+
+
 def main() -> None:
     data = json.loads((CORE_DIR / "site_data.json").read_text())
     seeds = CORE_DIR / "seed_check.csv"
@@ -87,6 +112,7 @@ def main() -> None:
     data["generated"] = None  # diffusion pictures are out of scope since 2026-11-26; generated() kept for the record
     data["vlm"] = None  # Qwen2.5-VL (Part V) is out of scope since 2026-11-26; vlm() kept for the record
     data["crosslang"] = crosslang()
+    data["nearest"] = nearest()
     template = (ROOT / "site" / "template.html").read_text()
     if template.count("/*DATA*/") != 1:
         raise ValueError("site/template.html must contain the /*DATA*/ marker exactly once")

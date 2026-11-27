@@ -30,8 +30,8 @@ and we ask whether the model puts matching views closest together.
 - Languages: English, Spanish, French (Latin script), Russian (Cyrillic), Arabic, Japanese, Mandarin.
   Translations made by hand (`data/translations.tsv`).
 - Languages per section (numbers are only comparable within the same language set): sections 1 to 3
-  and 7 use all seven languages; section 4 the six non-English ones against English; section 5 English
-  only; section 6 (fonts) four: English, Spanish, Russian, Mandarin.
+  and 7 use all seven languages; sections 4 and 8 the six non-English ones against English; section 5
+  English only; section 6 (fonts) four: English, Spanish, Russian, Mandarin.
 - For each query (say the word image "hormiga"), the 50 candidates (say the 50 photo averages) are ranked
   by cosine similarity, after subtracting each set's own mean. A hit is the correct concept at rank 1.
   Guessing gives 1 in 50, which is 2%.
@@ -226,6 +226,37 @@ interval for the mean; `crosslang_flow.csv`):
 - Limits: translations made by one person and not reviewed; Japanese katakana loanwords that sound like
   English (アコーディオン) are not caught by the spelling split; 50 concepts per pair and 8 or 6 rows per group.
 
+### 8. Nearest single photos: does each language land where English lands?
+
+Sections 1 to 3 use the mean of each concept's 20 photos. Here every word image is matched against all
+1,000 single photos, and each language is compared with English: does the translated word pick the same
+concept at rank 1 as its English word, and does it share its 6 nearest photos? `scripts/nn_examples.py`;
+`results/ahmetsukrukilic/core/nn_vs_english.csv` (identical to `results/uffe0520/core/nn_vs_english.csv`);
+figures in `results/ahmetsukrukilic/core/nearest/examples/` (they show ImageNet photos: not for slides).
+
+Same rank-1 concept as the English word (chance from the models' own picks, in brackets after the share):
+
+| language | DINOv3-H | CLIP-B/16 | untrained ViT-B |
+|---|---|---|---|
+| Spanish | 0.42 [0.28–0.56] (0.02) | 0.24 [0.12–0.36] (0.02) | 0.18 [0.08–0.30] (0.08) |
+| French | 0.28 [0.16–0.42] (0.02) | 0.22 [0.10–0.34] (0.02) | 0.14 [0.04–0.24] (0.06) |
+| Russian | 0.30 [0.18–0.42] (0.02) | 0.02 [0.00–0.06] (0.02) | 0.04 [0.00–0.10] (0.06) |
+| Arabic | 0.00 (0.02) | 0.04 (0.03) | 0.08 (0.05) |
+| Japanese | 0.04 (0.02) | 0.02 (0.02) | 0.06 (0.10) |
+| Mandarin | 0.00 (0.02) | 0.02 (0.02) | 0.12 (0.10) |
+
+- For DINOv3-H, agreeing with English almost always means both are right: Spanish agrees 0.42 and both are
+  right 0.40; Russian 0.30 and 0.28. A word right in its language while English is wrong is rare (0.00 to
+  0.02). The translated word reaches the concept through the same photos: Spanish words share 0.33 of their
+  6 nearest photos with the English word, Russian 0.22, Arabic, Japanese and Mandarin 0.01 to 0.02.
+- Russian again separates meaning from spelling: DINOv3-H 0.30 against CLIP 0.02 and the untrained model
+  0.04 (intervals do not overlap with DINOv3-H's).
+- The untrained model also "agrees" with English for Spanish and French (0.18, 0.14), but never with both
+  right (0.00): it sends look-alike spellings to the same wrong photos. Its chance level is higher (0.06 to
+  0.10) because its picks pile up on a few concepts.
+- Limits: 50 concepts per language; single photos are noisier than the class means; the example figures
+  show 3 right and 3 wrong words per language, chosen by rank, not all 50.
+
 ## What this means
 
 - An image-only model has linked the shapes of written words to the look of the objects they name.
@@ -273,4 +304,5 @@ bash scripts/setup.sh
 .venv/bin/python -m scripts.run_paired        # from ranks.csv, no model, seconds
 .venv/bin/python -m scripts.run_rendering --models dinov3_h clip_b16 untrained_vitb   # section 6, needs run_core
 .venv/bin/python -m scripts.run_crosslang_embed --sources partI   # section 7, seconds, from saved arrays
+.venv/bin/python -m scripts.nn_examples --models dinov3_h clip_b16 untrained_vitb   # section 8, needs nearest_photos
 ```
