@@ -1,0 +1,7 @@
+model,word_vector,versions_per_word,n,top1,top5,top10,median_rank,matched_cos,c2w_top1,c2w_top10
+untrained_vitb,plain single image,1,50,0.04,0.18,0.28,26.0,-0.0075,0.02,0.16
+untrained_vitb,"word minus control, averaged",96,50,0.0,0.1,0.24,25.0,-0.0037,0.04,0.16
+clip_b16,plain single image,1,50,0.9,0.96,1.0,1.0,0.2693,0.76,0.98
+clip_b16,"word minus control, averaged",96,50,0.88,0.98,1.0,1.0,0.2627,0.68,1.0
+dinov3_h,plain single image,1,50,0.7,0.78,0.84,1.0,0.3109,0.74,0.82
+dinov3_h,"word minus control, averaged",96,50,0.68,0.78,0.82,1.0,0.2381,0.7,0.8
