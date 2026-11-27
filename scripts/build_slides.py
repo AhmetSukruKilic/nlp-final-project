@@ -73,8 +73,10 @@ def images(site: dict) -> dict[str, str]:
         out[f"recipe_{p.stem}"] = data_url(Image.open(p), "PNG")
     out["vit"] = data_url(Image.open(ASSETS / "vit_wikipedia.png"), "PNG")
     out["meme"] = data_url(Image.open(ASSETS / "meme.png"))
+    out["monkey"] = data_url(Image.open(ASSETS / "monkey.png"), "PNG")  # green screen removed, transparent background
     out["mosque_clip"] = data_url(without_rows(MOSQUE, [(MOSQUE_AR_TOP, MOSQUE_AR_BOTTOM)]), "PNG")
-    out["crosslang_dino"] = data_url(Image.open(CROSS / "crosslang" / "heatmap_embedding_dinov3_h_pixels_final.png"), "PNG")
+    cross = Image.open(CROSS / "crosslang" / "heatmap_embedding_dinov3_h_pixels_final.png")
+    out["crosslang_dino"] = data_url(cross.crop((0, CROSS_TITLE_BOTTOM, cross.width, cross.height)), "PNG")  # figure title cut off
     return out
 
 
@@ -83,6 +85,7 @@ def images(site: dict) -> dict[str, str]:
 # The Arabic row is cut out between the middles of the white gaps around it (rows 711-735 and 876-901).
 MOSQUE = ASSETS / "clip_b16_concept_mosque.png"  # copy of Ahmet's results/ahmetsukrukilic/core/nearest/examples/ figure
 MOSQUE_AR_TOP, MOSQUE_AR_BOTTOM = 723, 888
+CROSS_TITLE_BOTTOM = 39  # crosslang heatmap: the suptitle ink spans rows 12-32, the panel titles start at 46
 
 
 def without_rows(path: Path, cuts: list[tuple[int, int]]) -> Image.Image:

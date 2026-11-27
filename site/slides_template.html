@@ -46,9 +46,18 @@ h2 { font-size: 52px; line-height: 1.08; font-weight: 800; letter-spacing: -.02e
 
 .link-out { font-size: 46px; text-decoration: none; border-bottom: 2px solid rgba(0,0,0,.35); padding-bottom: 4px }
 
+.monkey { position: absolute; left: -34px; bottom: -70px; height: 470px }  /* elbow just past the left edge */
+
+.src a { color: inherit; text-decoration: none }
+
 /* title */
 .title-grid { display: grid; grid-template-columns: 1fr 420px; gap: 80px; align-items: center; flex: 1 }
 .title-grid .tile { width: 420px; height: 420px; transform: rotate(-3deg) }
+
+.team { display: flex; gap: 48px; margin-top: 56px }
+.team div { display: flex; flex-direction: column; gap: 4px }
+.team b { font-size: 26px; font-weight: 700; color: #fff }
+.team span { font-size: 22px; color: var(--peri); font-variant-numeric: tabular-nums; letter-spacing: .02em }
 
 /* question */
 .q { gap: 70px; flex: 1; justify-content: center }
@@ -226,6 +235,17 @@ aside.notes { display: none }
 #notes.on { display: block }
 #notes .meta { color: var(--peri); font-size: 14px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; display: flex; gap: 24px }
 #help { position: fixed; right: 14px; top: 10px; color: #6b7798; font-size: 12px; font-family: -apple-system, sans-serif }
+
+/* print / PDF: every slide on its own 16:9 page, no chrome */
+@page { size: 1600px 900px; margin: 0 }
+@media print {
+  html, body { height: auto; overflow: visible; background: #fff }
+  #stage { position: static !important; transform: none !important; width: 1600px; height: auto }
+  .slide { display: flex !important; position: relative; width: 1600px; height: 900px; break-after: page; page-break-after: always }
+  .slide:last-child { break-after: auto; page-break-after: auto }
+  #help, #notes { display: none !important }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact }
+}
 </style>
 </head>
 <body>
@@ -239,7 +259,11 @@ aside.notes { display: none }
       <div class="kicker" style="margin-bottom:30px">NLP final project · 27 November 2026</div>
       <h1>Can an image model read?</h1>
       <p class="sub" style="margin-top:28px">Investigating ViT's ability to inherently understand word meanings</p>
-      <p class="cap" style="margin-top:60px;color:var(--peri)">Ahmet · Kenji · Uffe</p>
+      <div class="team">
+        <div><b>Uffe</b><span>3036713225</span></div>
+        <div><b>Ahmet</b><span>3036721492</span></div>
+        <div><b>Kenji</b><span>3036716916</span></div>
+      </div>
     </div>
     <div class="tile"><img data-img="word_en" alt="The word lemon, rendered as an image"></div>
   </div>
@@ -353,6 +377,7 @@ aside.notes { display: none }
 <section class="slide" data-time="0:35">
   <h2>The paper: an image-only model finds the right class</h2>
   <div class="bars" id="paperBars"></div>
+  <div class="src">Source: Gjølbye et al. (2026), <a href="https://arxiv.org/html/2610.13252v1" target="_blank" rel="noopener">arxiv.org/html/2610.13252v1</a></div>
   <aside class="notes" id="n5"></aside>
 </section>
 
@@ -443,6 +468,7 @@ aside.notes { display: none }
 <!-- questions -->
 <section class="slide section" data-time="0:05">
   <p class="statement">Questions?</p>
+  <img class="monkey" data-img="monkey" alt="Puzzled monkey puppet">
   <aside class="notes">Thank you. Happy to take questions.</aside>
 </section>
 
