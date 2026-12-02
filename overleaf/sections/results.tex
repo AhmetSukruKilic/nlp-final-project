@@ -1,4 +1,185 @@
 \section{Results}
 \label{sec:results}
 
-% TODO: results.
+\subsection{Image-only models read Latin and Cyrillic script, not Arabic or Han}
+\label{sec:res-core}
+
+\begin{table}[htbp]
+\centering
+\caption{Word image against photo means: share of the 50 concepts at rank~1 (chance 0.02).
+Bold: permutation $p = 0.0001$. 95\% bootstrap intervals in the second block.}
+\label{tab:core}
+\small
+\begin{tabular}{lccccccc}
+\toprule
+model & English & Spanish & French & Russian & Arabic & Japanese & Mandarin \\
+\midrule
+DINOv3-H        & \textbf{0.70} & \textbf{0.42} & \textbf{0.24} & \textbf{0.30} & 0.00 & 0.02 & 0.00 \\
+CLIP-B/16       & \textbf{0.90} & \textbf{0.24} & \textbf{0.22} & 0.06 & 0.02 & 0.02 & 0.02 \\
+untrained ViT-B & 0.04 & 0.00 & 0.00 & 0.08 & 0.02 & 0.04 & 0.02 \\
+\midrule
+DINOv3-H        & 0.58--0.82 & 0.30--0.56 & 0.12--0.36 & 0.18--0.42 & \multicolumn{3}{c}{all within 0.00--0.06} \\
+CLIP-B/16       & 0.82--0.98 & 0.12--0.36 & 0.10--0.34 & 0.00--0.14 & \multicolumn{3}{c}{all within 0.00--0.06} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{English.}
+DINOv3-H, which never saw a text label, matches 35 of 50 written English words to the right photos
+(Table~\ref{tab:core}, Figure~\ref{fig:heatmap}). CLIP matches 45 of 50; the untrained network 2 of 50,
+which is chance. This reproduces the direction of the paper's Table~2. The result does not depend on
+which 50 names are drawn: on two further random samples DINOv3-H scores 0.72 and 0.72, CLIP 0.88 and
+0.90, the untrained network 0.02 and 0.00. It also holds for single photos instead of class means: the
+nearest of all 1{,}000 photos is of the right class for 66\% of English words in DINOv3-H and 80\% in
+CLIP.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{heatmap_dinov3_h.png}
+\caption{DINOv3-H: centered cosine between word images (rows) and photo means (columns), one panel per
+language. A clean diagonal means each word lands on its own photos. Latin and Cyrillic panels show a
+diagonal; Arabic, Japanese and Mandarin do not.}
+\label{fig:heatmap}
+\end{figure}
+
+\paragraph{Spanish, French and Russian.}
+Here the two trained models part ways. A model could match \word{burrito} or \word{volcán} by shape alone,
+so Table~\ref{tab:spelling} splits Spanish and French words by spelling similarity to English. On
+look-alikes the two models are equal. On words that do not look like English, CLIP falls to 0.05 and 0.06,
+near chance, while DINOv3-H keeps 0.30 of Spanish words: \word{hormiga} (ant), \word{mosca} (fly),
+\word{cerdo} (pig), \word{calcetín} (sock), \word{lavadora} (washer), \word{cuna} (crib),
+\word{martillo} (hammer), \word{bañera} (bathtub). Russian shares no alphabet with English, and DINOv3-H
+still matches 15 of 50, including native words such as \ru{ванна} (bathtub), \ru{муха} (fly),
+\ru{носок} (sock) and \ru{кроватка} (crib); CLIP matches 3. A typical CLIP failure: the word
+\word{mosque} lands on mosque photos in English and French, but Spanish \word{mezquita} lands on flies,
+the Russian word on socks, and the Japanese and Mandarin words on volcanoes.
+
+\begin{table}[htbp]
+\centering
+\caption{Rank-1 share against photos, split by spelling similarity to the English name (number of words
+in brackets).}
+\label{tab:spelling}
+\small
+\begin{tabular}{llcc}
+\toprule
+model & language & looks like English & does not \\
+\midrule
+DINOv3-H  & Spanish & 0.77 (13) & \textbf{0.30} (37) \\
+DINOv3-H  & French  & 0.60 (15) & 0.09 (35) \\
+CLIP-B/16 & Spanish & 0.77 (13) & 0.05 (37) \\
+CLIP-B/16 & French  & 0.60 (15) & 0.06 (35) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A paired comparison on the same 50 concepts puts DINOv3-H ahead on Spanish ($+0.18$, 95\% interval
+$+0.08$ to $+0.32$) and Russian ($+0.24$, $+0.10$ to $+0.40$), and CLIP ahead on English ($-0.20$,
+$-0.34$ to $-0.04$); French is a tie. With 50 concepts, only the Russian difference (Russian word
+against English word image, $+0.22$, Holm-adjusted $p = 0.044$) survives correction for the 13 comparisons fixed in advance; no word-to-photo difference does (lowest Holm-adjusted $p = 0.09$).
+
+\paragraph{Arabic, Japanese and Mandarin.}
+No model matches Arabic, Japanese or Mandarin words to photos above chance (rank-1 shares 0.00 to 0.04; the one uncorrected $p < 0.05$ is CLIP on Arabic, 1 of 50, $p = 0.045$). For Mandarin and Japanese
+the correct concept sits at a median rank of 21 to 30 out of 50, which is what guessing gives. For Mandarin this is not a font artefact (the font test covers English, Spanish, Russian and Mandarin): with four styles (sans, serif, bold, handwriting) and two size rules, DINOv3-H
+stays between 0.00 and 0.04 on Mandarin, while its English score stays between 0.66 and 0.70 and its
+Spanish score between 0.42 and 0.48. Across all models and languages the widest spread over the eight
+renderings is 0.16, and most cells move by 0.06 or less.
+
+\subsection{Inside a vision-language model}
+\label{sec:res-vlm}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{vlm_layers.png}
+\caption{Qwen2.5-VL-3B: rank-1 share by layer for three route pairs, read at the last template token
+(top) and averaged over all tokens (bottom). Bands: 95\% bootstrap intervals; dotted line: chance.}
+\label{fig:vlm}
+\end{figure}
+
+\paragraph{The three routes meet, for Mandarin too.}
+In Qwen2.5-VL the image of a word, the typed word and photos of the object end up near each other
+(Figure~\ref{fig:vlm}). At the last token, word image to photos reaches 0.90 for English (layer~34) and
+0.84 for Mandarin (layer~36; layer~36 intervals: English 0.78--0.96, Mandarin 0.74--0.94); with the mean
+read-out both reach 0.96. Every image-only and English-caption model in Section~\ref{sec:res-core} was at
+chance on Mandarin; this model, trained on Chinese and English text, links the image of a Mandarin word to
+photos as well as it does for English. Spanish and Russian are weaker (0.48 and 0.50 at layer~36), and
+typed Spanish words are weak too, so this is not only a reading problem.
+
+\paragraph{Where they meet depends on where one reads.}
+Averaged over all tokens, the routes agree by about layer~12 and stay flat. At the last token, word image to photos stays low until about layer~28, then rises steeply. The information is in the sequence early and
+is moved late to the position that writes the reply. The vision tower has already done part of the
+work: at layer~0 with the mean read-out, before any language-model block, English word images already
+match photos at 0.56 and Mandarin at 0.74, while typed words are at chance (0.02) and need about 12
+blocks.
+
+\paragraph{No English detour for Mandarin.}
+With the logit lens at the last token, shown the image of a Mandarin word, the model reaches for the
+Mandarin word: its token is at median rank~4 among 151{,}936 by layer~34, while the English token never
+gets past rank~449. For English word images the picture is mirrored (English at rank~1, Mandarin no better
+than 102). Nothing is readable before layer~31, so this lens shows no sign of an English intermediate
+step, but it cannot rule one out.
+
+\paragraph{A word on the wrong photo.}
+When each photo carries the written name of a different concept, the written word competes with the
+picture at the last token. In the last layers 0.40 of the photos (English labels) and 0.42 (Mandarin
+labels) land nearest the written concept rather than the shown one, peaking at 0.46 (layer~35) and 0.52
+(layer~34); with no text or with a non-word of the same length this share stays at 0.00 to 0.04. It is
+therefore the meaning of the label, not ink covering the object. As in the route analysis, the effect
+appears only after about layer~27. Averaged over all tokens the photo wins throughout, since image tokens
+are most of the sequence.
+
+\paragraph{What the model says.}
+Asked to read the word back from the image, the model succeeds in all four scripts (Mandarin 50 of 50,
+Russian 0.96, English and Spanish 1.00). What fails is the step to meaning: asked for the English word,
+it gives the right name for 1.00 of English, 0.44 of Spanish, 0.54 of Russian and 0.58 of Mandarin word
+images. For Spanish and Russian, saying and retrieving go together: the concepts it translates are mostly
+those whose word image lands on its photos (agreement 0.72 to 0.80, Fisher $p \le 0.004$ for word images).
+Wrong replies are often a neighbour in meaning or form, such as ``lock'' for \ru{замок}, which means both
+castle and lock. For Mandarin the last layer holds more than the reply shows: 15 concepts are retrieved
+but not named, partly because of strict scoring (``cruise ship'' for \zh{邮轮} counts as wrong when the
+class is \emph{liner}).
+
+\subsection{From vectors back to pictures and words}
+\label{sec:res-gen}
+
+\paragraph{Decoding word vectors into pictures.}
+In a pilot on eight hand-picked concepts (Figure~\ref{fig:generated}), the decoder, fed DINOv3-H photo
+means, redraws the right class in ConvNeXt's top~5 of 1{,}000 for 7 of 8, so the pipeline works. Fed
+word images, it does so for 2 of 8 English, 3 of 8 Spanish, 1 of 8 Russian and 0 of 8 Mandarin words
+(chance 0.5\%). Some word images clearly decode to the thing they name: ``sock'' gives a foot in a sock,
+``pig'' a pig-like animal, and ``library'', \word{biblioteca} and \ru{библиотека} all give bookshelves.
+This illustrates the retrieval result; with eight concepts and one seed per picture it is not evidence
+on its own.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\linewidth]{generated_dinov3_h_subset.jpg}
+\caption{Pictures drawn by Stable unCLIP from DINOv3-H vectors (through a ridge map fitted on photos of
+other classes). Columns: the concept's photo mean, then its word image in four languages. Green frame:
+right class in ConvNeXt-Tiny's top~5 of 1{,}000. All images are generated.}
+\label{fig:generated}
+\end{figure}
+
+\paragraph{Where seven languages agree.}
+Figure~\ref{fig:flow} follows one concept's seven word images along both generators. On the text path,
+agreement across scripts with no shared letters (clean pairs) starts at chance at the patch embedding
+(0.03), rises through the vision encoder (0.11) and the merger (0.26), and reaches 0.52 inside the
+language model; the step from merger to language model is the largest gain. After a question it is 0.66,
+and the greedy replies are identical for 0.33 of clean-pair concepts against a shuffled chance of 0.007
+(en--zh 0.42, en--ru 0.40, en--ja 0.36, en--ar 0.14). On the picture path, DINOv3-H starts close to the
+untrained floor for clean pairs (0.10 against 0.02), the bridge keeps what there is (0.11), and the
+drawn pictures reach 0.07. Most of the picture path's Latin agreement is spelling: for en--fr, DINOv3-H
+matches 0.73 of look-alike words but only 0.09 and 0.11 of the others, while Qwen at layer~35 matches
+0.49 and 0.43 of the words that do not look alike. Drawn pictures of Arabic, Japanese and Mandarin words
+are mostly grey grids and textures, labelled correctly among the 50 for 0.04, 0.02 and 0.02 of concepts (chance 0.02). The text
+generator brings the seven versions of a concept together; the picture generator does not invent
+agreement that its encoder lacks.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{crosslang_flow.png}
+\caption{Cross-language agreement along the text path (Qwen2.5-VL-3B, left) and the picture path
+(DINOv3-H, ridge bridge, Stable unCLIP, right). Top: mean rank-1 share of word image $A \to B$ per step;
+shading is the mean of the per-pair 95\% intervals, not an interval for the mean. Bottom: share of
+concepts with the same final output, against shuffled chance.}
+\label{fig:flow}
+\end{figure}

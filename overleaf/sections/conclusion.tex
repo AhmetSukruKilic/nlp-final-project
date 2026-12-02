@@ -1,4 +1,16 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-% TODO: conclusion.
+Can an image model read? Partly. DINOv3-H, trained on images alone, matches 70\% of written English words
+to photos of what they name among 50 candidates, and it reads Spanish, French and Russian; on Spanish words that do not look like English and on Russian it is ahead of the caption-trained CLIP. Neither reads Arabic, Japanese or Mandarin, and for Mandarin this holds in every font we tried. A vision-language model closes that gap: in Qwen2.5-VL the
+image of a word, the typed word and photos of the object meet in the late layers for Mandarin as well as
+English, and translations of one concept come together in the language model rather than in the vision
+tower or an image generator.
+
+Natural next steps are a native review of the translations, a multilingual CLIP as a further reference,
+a test of whether hits follow word frequency, and a check of whether Arabic, Japanese and Mandarin word
+images are distinguishable from each other at all in the image-only models, which would separate ``cannot
+tell the words apart'' from ``tells them apart but links them to nothing''.
+
+\paragraph{Code and data.} All numbers in this report come from the project repository
+(\texttt{results/<user>/core/}); each experiment is one script (see the repository README).

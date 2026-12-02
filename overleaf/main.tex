@@ -2,16 +2,24 @@
 
 % ---------- preamble ----------
 \usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage{lmodern}
+\usepackage[T2A,T1]{fontenc}
+\usepackage[russian,english]{babel}
+\usepackage{CJKutf8}
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{multirow}
 \usepackage{xcolor}
+\usepackage{caption}
 \usepackage[numbers]{natbib}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{figures/}}
+
+% Non-Latin words in running text (pdfLaTeX).
+\newcommand{\ru}[1]{\foreignlanguage{russian}{#1}}
+\newcommand{\zh}[1]{\begin{CJK}{UTF8}{gbsn}#1\end{CJK}}
+\newcommand{\word}[1]{\textit{#1}}
 
 % ---------- title block ----------
 \title{Can an Image Model Read?\\[0.3em]

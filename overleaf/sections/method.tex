@@ -1,4 +1,83 @@
 \section{Method}
 \label{sec:method}
 
-% TODO: method.
+\subsection{Concepts, words and photos}
+We draw 50 class names at random (seed~0) from the 200 curated ImageNet class names of
+\citet{gjoelbye2026}. Each name is translated by hand into Spanish, French, Russian, Arabic, Japanese
+and Mandarin. Each word is rendered once, black on white, in one font per script, with long words drawn
+smaller so that they fit. Each concept also has 20 ImageNet validation photos; we use their mean vector
+as the concept's photo representation.
+
+This is a deliberately reduced version of the paper's protocol. The paper averages each word over 96
+photo backgrounds and 24 rendering settings and subtracts a scrambled-letter control; we use one plain
+rendering, and rank among 50 candidates rather than 1{,}000. Our scores are therefore not comparable with
+the paper's tables in absolute value, only in direction.
+
+\subsection{Retrieval score}
+Each set of vectors (for example, the 50 Spanish word images, or the 50 photo means) has its own mean
+subtracted, and vectors are compared by cosine similarity. For each query (the word image
+``\word{hormiga}'') the 50 candidates (the 50 photo means) are ranked, and a \emph{hit} is the correct
+concept at rank~1. The score is the share of hits among the 50 queries; guessing gives $1/50 = 0.02$.
+Centering matters: without it DINOv3-H drops from 0.70 to 0.48 on English.
+
+For claims about meaning we compare word images against \emph{photos}. Comparing a translated word
+against the English word image is contaminated by spelling: similar spellings are similar pictures, and
+the untrained network matches 24\% of French words to their English look-alikes this way.
+
+\paragraph{Statistics.}
+Significance against chance is a permutation test over the concept labels (10{,}000 shuffles for the vision models, 1{,}000 for the vision-language model and the seven-language comparison).
+95\% intervals are percentile bootstraps over the 50 concepts (1{,}000 resamples), with the candidate set
+fixed. With 50 concepts one hit is 2 points and every interval is about $\pm 0.12$ wide, so differences
+below about 0.15 between two cells are not supported. Two models are compared with a paired bootstrap of
+the difference and an exact McNemar test on the concepts where only one is right, Holm-adjusted over the
+13 comparisons fixed in advance \citep{holm1979}.
+
+\paragraph{Spelling control.}
+Many Spanish and French names are spelled like the English one (\word{bikini}, \word{volcán}). We define
+spelling similarity as one minus the edit distance over length, with accents removed, and call a word a
+look-alike when this is 0.5 or more. Scores are reported separately for look-alikes and the rest.
+
+\subsection{Vision models}
+\begin{itemize}
+  \item \textbf{DINOv3-H} (DINOv3 ViT-H+) \citep{simeoni2025dinov3}: images only, no captions or labels. The model the
+    claim is about.
+  \item \textbf{CLIP-B/16} \citep{radford2021clip}: trained with (mostly English) captions; we use only
+    the image encoder. The reference for a model that has seen language.
+  \item \textbf{Untrained ViT-B}: random weights. Whatever it scores comes from letter shapes alone; it is
+    the floor.
+\end{itemize}
+
+\subsection{One vision-language model, three routes}
+We run \texttt{Qwen/Qwen2.5-VL-3B-Instruct} (36 blocks, width 2048) on the same 50 concepts in English,
+Spanish, Russian and Mandarin. Each concept enters by three routes through one template that asks
+nothing: (a) \emph{pixels}, the word image with an empty text slot; (b) \emph{text}, a blank white image
+with the word typed in the slot; (c) \emph{photo}, a photo with an empty slot, hidden states averaged
+over the concept's 20 photos. We read each layer in two ways, both fixed before any result was seen:
+\emph{last}, the hidden state at the final template token, and \emph{mean}, the mean over all token
+positions. Retrieval is scored as above, per layer.
+
+On top of this we run three probes on the same model:
+a \emph{logit lens} at the last token, tracking the rank of the Mandarin and the English name among the
+151{,}936 vocabulary tokens;
+a \emph{conflict test}, where each photo carries the written name of a different concept in a white label
+box, against two baselines (no text, and a random non-word of the same length);
+and a \emph{behaviour test}, where the model is asked (greedy decoding) for the English word for what the
+input shows, and word images are also asked to read the word back.
+A font test repeats the word-image-to-photo retrieval for all models with four styles (sans, serif, bold,
+handwriting) and two size rules.
+
+\subsection{From vectors to pictures, and seven-language agreement}
+To see what a word vector holds, we turn it into a picture. A ridge regression maps DINOv3-H vectors
+(1{,}280 dimensions) into the 768-dimensional CLIP ViT-L/14 space that the Stable unCLIP decoder
+\citep{ramesh2022unclip} takes as input. The map is fitted on 4{,}750 photos from the 950 ImageNet
+classes outside our 50, so it never sees a word image or a tested class. An independent classifier,
+ConvNeXt-Tiny \citep{liu2022convnext}, then labels each drawn picture among all 1{,}000 classes (in the seven-language analysis, among our 50; chance 0.02).
+
+Finally, for each of the 21 language pairs we ask whether one concept's seven versions stay together
+along two generators. On the \emph{text path} (Qwen2.5-VL) we score word image to word image retrieval
+across languages at the patch embedding (S0), the vision encoder output (S1), the merger output that the
+language model receives (S2), inside the language model, after a question, and at the next-token
+distribution, and we compare the greedy replies. On the \emph{picture path} we score DINOv3-H, the ridge
+bridge, and the re-encoded drawn picture, and compare ConvNeXt labels. Pairs are grouped into
+\emph{clean} pairs (Russian, Arabic, Japanese and Mandarin with English: no shared letters) and
+\emph{Latin} pairs (en--es, en--fr, es--fr).
