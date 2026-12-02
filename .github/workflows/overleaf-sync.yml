@@ -1,0 +1,51 @@
+name: Sync to Overleaf
+
+on:
+  push:
+    branches: [main]
+    paths: ['overleaf/**']
+  workflow_dispatch: # manual run copies every file in overleaf/
+
+concurrency: overleaf-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Push changed files to Overleaf
+        env:
+          TOKEN: ${{ secrets.OVERLEAF_GIT_TOKEN }}
+          PROJECT_ID: ${{ vars.OVERLEAF_PROJECT_ID }}
+          BEFORE: ${{ github.event.before }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TOKEN" ] || [ -z "$PROJECT_ID" ]; then
+            echo "Missing secret OVERLEAF_GIT_TOKEN or variable OVERLEAF_PROJECT_ID"; exit 1
+          fi
+          git clone -q "https://git:${TOKEN}@git.overleaf.com/${PROJECT_ID}" ol
+
+          if [ "$EVENT" = "push" ] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+            files=$(git diff --name-only --diff-filter=AMR "$BEFORE" HEAD -- overleaf/)
+          else
+            files=$(git ls-files overleaf/)
+          fi
+
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            rel="${f#overleaf/}"
+            [ "$rel" = "README.md" ] && continue
+            mkdir -p "ol/$(dirname "$rel")"
+            cp "$f" "ol/$rel"
+          done <<< "$files"
+
+          cd ol
+          git add -A
+          if git diff --cached --quiet; then echo "Nothing to sync"; exit 0; fi
+          git -c user.name="GitHub sync" -c user.email="actions@github.com" \
+            commit -qm "Sync from GitHub ${GITHUB_SHA::7}"
+          git push -q origin HEAD
