@@ -1,18 +1,33 @@
 \section{Introduction}
 \label{sec:introduction}
 
-Show a vision model a picture of the letters L-E-M-O-N, printed black on white. To the model this is just
-pixels, the same as any photo. Nobody told it that these shapes name a yellow fruit. Yet if its vector
-for this picture ends up close to its vector for real lemon photos, the model has learned something
-about what the word means, from images alone.
+\citet{gjoelbye2026} claim that vision transformers can learn what written words mean from images alone.
+Take a picture of the letters L-E-M-O-N, printed black on white (Figure~\ref{fig:lemon}). The model only
+sees pixels, the same as in any photo, and nobody told it that these shapes name a yellow fruit. But if it
+places this picture close to real photos of lemons, it has learned something about what the word means.
 
-\citet{gjoelbye2026} make exactly this claim. They render words onto photo backgrounds, subtract a
-control image in which the letters are scrambled, and find that the resulting word vectors of
-DINOv3-H, a vision transformer trained by self-supervision on images with no text, retrieve the
-right ImageNet class far above chance (Table~2 of their paper: 0.645 top-10 among 1{,}000 classes,
-against 0.855 for CLIP and 0.005 for an untrained network). Their suggested explanation, which they do
-not test, is text that appears inside training photos: signs, packaging, labels and captions burned
-into images.
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.25\linewidth]{lemon_example.png}
+\caption{The word image for the concept \word{lemon}.}
+\label{fig:lemon}
+\end{figure}
+
+To test this, they render words onto photo backgrounds, subtract a control image in which the letters are
+scrambled, and compare the result with photos of the object (Figure~\ref{fig:paper-method}). They find
+that the word vectors of DINOv3-H, a vision transformer trained by self-supervision on images with no
+text, retrieve the right ImageNet class far above chance. Their suggested explanation, which they do not
+test, is text that appears inside training photos: signs, packaging, labels and captions burned into
+images.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{gjoelbyfig2.png}
+\caption{The method of \citet{gjoelbye2026} for the word \word{tiger}. Top: the mean vector of 50 tiger
+photos. Bottom: the mean difference between images with the word and with its scrambled letters, over 96
+backgrounds. The two vectors are compared by cosine similarity. Figure from \citet{gjoelbye2026}.}
+\label{fig:paper-method}
+\end{figure}
 
 If reading comes from text seen in photos, it should follow the languages and scripts that are common in
 those photos. This gives a natural NLP question that the original paper does not ask: \emph{which

@@ -10,7 +10,9 @@ as the concept's photo representation.
 
 This is a deliberately reduced version of the paper's protocol. The paper averages each word over 96
 photo backgrounds and 24 rendering settings and subtracts a scrambled-letter control; we use one plain
-rendering, and rank among 50 candidates rather than 1{,}000. Our scores are therefore not comparable with
+rendering, and rank among 50 candidates rather than 1{,}000. We cut it down to be able to run the
+experiments locally on our own computers, where DINOv3-H only gets through about 7 images per second. With
+the smaller version the main test takes a few minutes. Our scores are therefore not comparable with
 the paper's tables in absolute value, only in direction.
 
 \subsection{Retrieval score}
