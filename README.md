@@ -25,7 +25,7 @@ Interactive results page: open `site/index.html` in a browser. Rebuild it after 
 - `src/render.py` word images, `src/embed.py` models, `src/compare.py` similarity and statistics.
 - `scripts/fetch_photos.py`, `scripts/run_core.py`, `scripts/seed_check.py` (same test on other random samples),
   `scripts/nearest_photos.py` (nearest single photos per word), `scripts/generate.py` (draw pictures from
-  word embeddings with a diffusion decoder; about 7 GB of downloads, 11 s per picture).
+  word embeddings with a diffusion decoder; out of scope since 2026-11-26, kept for the record).
 - `legacy/`: the earlier full reproduction pipeline, frozen and unused. Its imports assume the old
   layout; to run it, check out `feature/reproduction-pipeline`.
 

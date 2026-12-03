@@ -208,3 +208,14 @@ before V04, V06 or V07 runs anything. A change found necessary during a smoke te
 and as a new ADR before the full run, as V+3 did.
 
 **Consequences:** V04, V06, V07 depend on V01. V08 alone edits `FINDINGS.md` and the results page.
+
+## ADR-VC11 — 2026-11-26 — Whole ledger retired: Qwen is out of scope
+
+**Context:** the team (owner, 2026-11-26) limited the project to models trained on images only; Qwen2.5-VL was
+trained with text, so it cannot test the paper's claim. See `.ledgers/crosslang-cosine/DECISIONS.md` ADR-XL18.
+No task of this ledger had started.
+
+**Decision:** V01–V08 are `retired`. Nothing to undo.
+
+**Consequences:** SPEC keeps Part V and V+ text as a record with a dated out-of-scope note.
+

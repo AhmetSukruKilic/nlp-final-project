@@ -7,6 +7,14 @@ Bare-bones test built on Gjølbye et al. (2026, arXiv:2610.13252). The earlier, 
 This file has two parts. Part I, below, is built and has results. Part II, at the end, is the plan for
 the expansion.
 
+**Scope change (2026-11-26, team decision):** the question is how a model trained on images only can link
+written words to their meaning. Qwen2.5-VL was trained with text, so it cannot answer that. Out of scope
+from now on: Part V, V+1, V+2, V+3, the VLM rows of V+4, the Qwen parts of section X (text path, Qwen
+embeddings and the Qwen picture path), and any fine-tuning of the VLM. Also out of scope: the diffusion
+pictures (Part I's 8-concept pilot, `scripts/generate.py`, `scripts/nn_decode.py`, and section X's DINOv3-H
+picture path), which redraw what the encoder holds and add no test of the claim. Their text below is kept
+as a record of what was planned and built; FINDINGS no longer reports them.
+
 ## Question
 
 For a frozen vision model, several views of one concept: an image of the word in each of seven languages
@@ -260,6 +268,9 @@ Done when: both tables exist and the layer plot is on the results page.
 
 ## V. One VLM: word as text, word as pixels, thing as photo
 
+Out of scope since 2026-11-26 (see the scope change at the top); kept as a record.
+
+
 Part I found that an image-only model links English word images to photos and fails on Mandarin. A
 vision-language model (VLM) is trained on pixels and text together. Inside one such model, at which
 layer does the image of a word start to behave like the word, and like the thing?
@@ -314,6 +325,9 @@ photos is the word image closest to, in DINOv3-H, CLIP and, if Part V is built, 
 Output: `polysemy.csv` (`model, word, sense, rank, cosine`).
 
 ## V+. Extensions to V (added 2026-11-21, for the report)
+
+Since 2026-11-26: V+1, V+2, V+3 and the VLM rows of V+4 are out of scope; V+4 for the Part I models and V+5 stay.
+
 
 All reuse `src/vlm.py` and the Part I data; no training. Each is fixed here before any result is seen.
 
@@ -383,6 +397,9 @@ All reuse `src/vlm.py` and the Part I data; no training. Each is fixed here befo
 Priority among these: V+5 and V+1 first, then V+3 and V+4, V+2 if time allows.
 
 ## X. Cross-language agreement of outputs
+
+Since 2026-11-26: only the Part I models' word-image comparisons stay; the Qwen parts and the DINOv3-H picture path (diffusion) are out of scope.
+
 
 Part I ranks each language's word images against English word images only; Part V compares Mandarin
 with English only. This part takes one concept written in seven languages and asks whether the outputs
@@ -614,3 +631,4 @@ measured in the smoke test). No training of any neural network.
 - The paper's full rendering protocol (photo backgrounds, control images).
 - Comparing hidden states across different models. Part V stays inside one VLM, as the instructor advised.
 - Fine-tuning or adapting the VLM.
+- Any measurement of Qwen2.5-VL or another model trained with text, except CLIP-B/16 as the Part I reference (2026-11-26).

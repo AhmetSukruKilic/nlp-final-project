@@ -1,7 +1,8 @@
 # Part V completion — State
 
 Last updated: 2026-11-25
-Last session ended: **Ledger written, no task started.** A planning agent read `SPEC.md` Part V, the
+Last session ended: **Retired 2026-11-26 (ADR-VC11): Qwen is out of scope; no task had started.**
+Prior: **Ledger written, no task started.** A planning agent read `SPEC.md` Part V, the
 polysemy mini-test and V+, the Part V code (`src/vlm.py`, `scripts/run_vlm.py`, `run_behaviour.py`,
 `run_conflict.py`, `src/compare.py`, `src/config.py`, `src/concepts.py`, `src/embed.py`,
 `scripts/run_core.py`, `tests/test_vlm.py`) and `FINDINGS.md` sections 7 to 10, and wrote ADR-VC01 to
@@ -58,14 +59,14 @@ Statuses: todo → in_progress → done → (blocked if waiting on user).
 
 | ID | Title | Repo | Status | Depends on |
 |----|-------|------|--------|------------|
-| V01 | SPEC: fix the open method details | | blocked | — |
-| V02 | Paper vocabulary and the 500 agreement words | | todo | — |
-| V03 | `src/agreement.py`: shared neighbours, CKA, shuffled baselines | | todo | — |
-| V04 | Route agreement run on 500 words | | todo | V01, V02, V03 |
-| V05 | `src/patching.py`: last-token patch and margins | | todo | — |
-| V06 | V+2 activation patching run | | todo | V01, V05 |
-| V07 | Polysemy mini-test | | todo | V01 |
-| V08 | Write-up: FINDINGS, results page, SPEC and HANDOVER status | | todo | V04, V06, V07 |
+| V01 | SPEC: fix the open method details | | retired (ADR-VC11) | — |
+| V02 | Paper vocabulary and the 500 agreement words | | retired (ADR-VC11) | — |
+| V03 | `src/agreement.py`: shared neighbours, CKA, shuffled baselines | | retired (ADR-VC11) | — |
+| V04 | Route agreement run on 500 words | | retired (ADR-VC11) | V01, V02, V03 |
+| V05 | `src/patching.py`: last-token patch and margins | | retired (ADR-VC11) | — |
+| V06 | V+2 activation patching run | | retired (ADR-VC11) | V01, V05 |
+| V07 | Polysemy mini-test | | retired (ADR-VC11) | V01 |
+| V08 | Write-up: FINDINGS, results page, SPEC and HANDOVER status | | retired (ADR-VC11) | V04, V06, V07 |
 
 ## Critical path
 
