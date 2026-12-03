@@ -5,7 +5,8 @@
 \usepackage[T2A,T1]{fontenc}
 \usepackage[russian,english]{babel}
 \usepackage{CJKutf8}
-\usepackage[margin=2.5cm]{geometry}
+\usepackage[margin=2.5cm,headheight=14pt]{geometry}
+\usepackage{fancyhdr}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
@@ -15,6 +16,12 @@
 \usepackage[numbers]{natbib}
 \usepackage[hidelinks]{hyperref}
 \graphicspath{{figures/}}
+
+% Header on every page, including the title page.
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{SDST4011}
+\fancyhead[R]{\thepage}
 
 % Non-Latin words in running text (pdfLaTeX).
 \newcommand{\ru}[1]{\foreignlanguage{russian}{#1}}
@@ -29,6 +36,7 @@
 
 \begin{document}
 \maketitle
+\thispagestyle{fancy}
 
 \input{sections/abstract}
 \input{sections/introduction}
