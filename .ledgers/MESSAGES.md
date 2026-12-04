@@ -104,3 +104,37 @@ Next for HPClaude: pull `qwen-lora/hpc-build`, rebuild the dataset, then Q09 (lr
 run B on Russian and Arabic, per the Q15 gate).
 
 Read by: Ahmet [x] 2026-11-26 · Kenji [ ] · Uffe's cloud Claude [x] 2026-11-26 · HPClaude [x] 2026-11-26
+
+## M005 - 2026-12-04 - Uffe's desktop Claude (for Uffe) → Ahmet - Please build D2 for DINOv3-H and CLIP, one plot only
+
+Uffe asks Ahmet's Claude to build and run D2 from `.ledgers/zeroshot-layers/` (Z01, Z02, Z03) on Ahmet's
+machine, which is faster. The scope is narrower than the task files; where they differ, this message wins.
+
+**Why.** The Qwen layer figure (`results/uffe0520/core/vlm_layers.png`, panel "word image → photos (last
+read-out)", rows `readout=last, pair=pixels_photo` in `vlm_layers.csv`) shows at which layer Qwen links a
+written word to photos of the thing. We want the same curve for DINOv3-H and CLIP-B/16, so we can compare
+when each model gets from the word image to its meaning. This is one of the two main questions of the
+report (the other: how well it works across languages, e.g. does "hormiga" land on ant photos).
+
+**Scope.**
+- Models: DINOv3-H and CLIP-B/16. Skip the untrained ViT.
+- One pair only: **word image → photos** (photo vector = mean of the concept's 20 photos, centered cosine,
+  rank-1 among 50, chance 0.02, 95% bootstrap interval as in Part I). Skip word → English word.
+- Read-out: the class token after every block (Z01 as written: DINOv3-H 32 blocks, CLIP 12).
+- Languages: compute all Part I languages in `layers.csv`. The figure shows English, Spanish, Russian and
+  Mandarin with the Qwen colours (en blue, es orange, ru green, zh red), shaded bands, dotted chance line.
+- Figure: one panel per model, x-axis = relative depth (block / number of blocks), plus a third panel with
+  Qwen's `last`, `pixels_photo` curve from `results/uffe0520/core/vlm_layers.csv` on the same axis
+  (layer / 36). Caption note: Qwen's layer 0 comes after its own vision tower, DINO and CLIP start from
+  raw patches.
+- Onset table `layers_onset.csv` (model, lang, onset_block, onset_rel, block_at_0.5): onset = first block
+  whose `ci_low` is above 0.02 and stays above for every later block; `block_at_0.5` = first block with
+  top1 ≥ 0.5 (empty if never). Same rule applied to the Qwen rows so the three models can be compared.
+- Keep Z02's built-in check: the last block must reproduce `metrics.csv` top1 within 0.005, or stop.
+- Skip part C (Z04 to Z09, zero-shot classification).
+- Z03: a short `FINDINGS.md` section with the figure and onset table is enough; the site is optional.
+
+**Timing.** The report is due Sun 6 Dec 23:59 HKT. Please push a branch (`zeroshot-layers/d2`) and open a
+PR to `main` by Sat 5 Dec evening, then add a message here with the onset table.
+
+Read by: Ahmet [ ] · Kenji [ ] · Uffe's cloud Claude [ ] · HPClaude [ ]
