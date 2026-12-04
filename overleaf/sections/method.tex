@@ -3,7 +3,7 @@
 
 \subsection{Concepts, words and photos}
 We draw 50 class names at random (seed~0) from the 200 curated ImageNet class names of
-\citet{gjoelbye2026}. Each name is translated by hand into Spanish, French, Russian, Arabic, Japanese
+\citet{gjoelbye2026}. Each name is translated into Spanish, French, Russian, Arabic, Japanese
 and Mandarin. Each word is rendered once, black on white, in one font per script, with long words drawn
 smaller so that they fit. Each concept also has 20 ImageNet validation photos; we use their mean vector
 as the concept's photo representation.
@@ -12,15 +12,14 @@ This is a deliberately reduced version of the paper's protocol. The paper averag
 photo backgrounds and 24 rendering settings and subtracts a scrambled-letter control; we use one plain
 rendering, and rank among 50 candidates rather than 1{,}000. We cut it down to be able to run the
 experiments locally on our own computers, where DINOv3-H only gets through about 7 images per second. With
-the smaller version the main test takes a few minutes. Our scores are therefore not comparable with
-the paper's tables in absolute value, only in direction.
+the smaller version the main test takes a few minutes. Even with the smaller tests we get similar results, although the numbers are not directly comparable with the paper's.
 
 \subsection{Retrieval score}
 Each set of vectors (for example, the 50 Spanish word images, or the 50 photo means) has its own mean
 subtracted, and vectors are compared by cosine similarity. For each query (the word image
-``\word{hormiga}'') the 50 candidates (the 50 photo means) are ranked, and a \emph{hit} is the correct
+``\word{ant}'') the 50 candidates (the 50 photo means) are ranked, and a \emph{hit} is the correct
 concept at rank~1. The score is the share of hits among the 50 queries; guessing gives $1/50 = 0.02$.
-Centering matters: without it DINOv3-H drops from 0.70 to 0.48 on English.
+Without centering the representations DINOv3-H drops from 0.70 to 0.48 on English.
 
 For claims about meaning we compare word images against \emph{photos}. Comparing a translated word
 against the English word image is contaminated by spelling: similar spellings are similar pictures, and
