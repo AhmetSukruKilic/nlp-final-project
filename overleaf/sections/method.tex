@@ -5,7 +5,7 @@
 We draw 50 class names at random (seed~0) from the 200 curated ImageNet class names of
 \citet{gjoelbye2026}. Each name is translated into Spanish, French, Russian, Arabic, Japanese
 and Mandarin. Each word is rendered once, black on white, in one font per script, with long words drawn
-smaller so that they fit. Each concept also has 20 ImageNet validation photos; we use their mean vector
+smaller so that they fit. Each concept also has 20 ImageNet validation photos \citep{russakovsky2015imagenet}; we use their mean vector
 as the concept's photo representation.
 
 This is a deliberately reduced version of the paper's protocol. The paper averages each word over 96
@@ -46,12 +46,12 @@ look-alike when this is 0.5 or more. Scores are reported separately for look-ali
     claim is about.
   \item \textbf{CLIP-B/16} \citep{radford2021clip}: trained with (mostly English) captions; we use only
     the image encoder. The reference for a model that has seen language.
-  \item \textbf{Untrained ViT-B}: random weights. Whatever it scores comes from letter shapes alone; it is
+  \item \textbf{Untrained ViT-B} \citep{dosovitskiy2021vit}: random weights. Whatever it scores comes from letter shapes alone; it is
     the floor.
 \end{itemize}
 
 \subsection{How we test Qwen2.5-VL}
-We run \texttt{Qwen/Qwen2.5-VL-3B-Instruct} (36 layers) on the same 50 concepts in English, Spanish,
+We run \texttt{Qwen/Qwen2.5-VL-3B-Instruct} \citep{bai2025qwen25vl} (36 layers) on the same 50 concepts in English, Spanish,
 Russian and Mandarin. We give it each concept in three ways, with the same prompt that asks nothing:
 \begin{itemize}
   \item \emph{word image}: the picture of the word, and no text;
@@ -64,7 +64,7 @@ Section~\ref{sec:retrieval}, layer by layer.
 
 We also run three extra tests on the model:
 \begin{itemize}
-  \item \emph{Logit lens}: at the last token of each layer, we check how high the Mandarin and the English
+  \item \emph{Logit lens} \citep{nostalgebraist2020logitlens}: at the last token of each layer, we check how high the Mandarin and the English
     name rank among all 151{,}936 tokens.
   \item \emph{Conflict test}: each photo gets the written name of a different concept in a white box. We
     compare with photos with no text and with a random non-word of the same length.
@@ -75,7 +75,8 @@ Finally, a font test repeats the word image to photo retrieval for all models, w
 (sans, serif, bold, handwriting) and two size rules.
 
 \subsection{Pictures and seven-language agreement}
-To see what a word vector holds, we turn it into a picture. A ridge regression maps DINOv3-H vectors into
+To see what a word vector holds, we add a step that is not in the original paper: we turn the vector
+into a picture. A ridge regression maps DINOv3-H vectors into
 the CLIP ViT-L/14 space that the Stable unCLIP decoder \citep{ramesh2022unclip} takes as input. It is
 fitted on 4{,}750 photos from the 950 ImageNet classes outside our 50, so it never sees a word image or a
 tested class. ConvNeXt-Tiny \citep{liu2022convnext} then labels each drawn picture.

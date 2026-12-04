@@ -1,30 +1,8 @@
 \section{Related Work}
 \label{sec:related_work}
 
-\paragraph{Words inside vision models.}
-\citet{gjoelbye2026} is the starting point of this project. They show that vision transformers trained
-on images alone place rendered words near images of what the words name, measured with control-subtracted
-word directions, nearest-neighbour retrieval and category purity. Language-supervised models such as
-CLIP \citep{radford2021clip} are known to read text in images: \citet{goh2021multimodal} found
-multimodal neurons that respond to a written word and to the object alike, and showed that a written
-label can override the picture (``typographic attacks''). Our conflict test (Section~\ref{sec:res-vlm})
-asks the same question inside a vision-language model.
-
-\paragraph{Models.}
-The vision transformer \citep{dosovitskiy2021vit} cuts an image into patches, embeds each patch and runs
-the sequence through a transformer; we use its output vector. DINOv3 \citep{simeoni2025dinov3} trains a
-ViT by self-distillation, matching a student's and a teacher's view of two crops of the same photo, on
-1.7 billion images with no text. CLIP \citep{radford2021clip} trains an image encoder and a text encoder
-contrastively on about 400 million image--caption pairs. Qwen2.5-VL \citep{bai2025qwen25vl} feeds the
-patch tokens of a vision encoder through a merger into a language model trained on Chinese and English.
-
-\paragraph{Multilingual processing and the logit lens.}
-The logit lens \citep{nostalgebraist2020logitlens} reads intermediate hidden states through a model's
-output embedding. \citet{wendler2024llamas} used it to argue that Llama-2 passes through an English-like
-representation when translating between other languages. We apply the same lens to ask whether
-Qwen2.5-VL, shown the image of a Mandarin word, passes through English.
-
-\paragraph{Decoding embeddings into images.}
-unCLIP \citep{ramesh2022unclip} generates images from a CLIP image embedding. We use the Stable unCLIP
-decoder to turn word vectors into pictures, and an ImageNet classifier, ConvNeXt \citep{liu2022convnext},
-to label the result. Photos come from the ImageNet validation set \citep{russakovsky2015imagenet}.
+\citet{gjoelbye2026} is the starting point of this project. They show that vision transformers trained on
+images alone place images of written words near photos of what the words name, using control-subtracted
+word directions, nearest-neighbour retrieval and category purity. They suggest, without testing it, that
+the models learn this from text inside their training photos. We repeat a smaller version of their test
+and extend it to seven languages and to a vision-language model.
