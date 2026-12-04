@@ -42,8 +42,7 @@ look-alike when this is 0.5 or more. Scores are reported separately for look-ali
 
 \subsection{Vision models}
 \begin{itemize}
-  \item \textbf{DINOv3-H} (DINOv3 ViT-H+) \citep{simeoni2025dinov3}: images only, no captions or labels. The model the
-    claim is about.
+  \item \textbf{DINOv3-H} (DINOv3 ViT-H+) \citep{simeoni2025dinov3}: Unsupervised on images without text.
   \item \textbf{CLIP-B/16} \citep{radford2021clip}: trained with (mostly English) captions; we use only
     the image encoder. The reference for a model that has seen language.
   \item \textbf{Untrained ViT-B} \citep{dosovitskiy2021vit}: random weights. Whatever it scores comes from letter shapes alone; it is
@@ -54,9 +53,9 @@ look-alike when this is 0.5 or more. Scores are reported separately for look-ali
 We run \texttt{Qwen/Qwen2.5-VL-3B-Instruct} \citep{bai2025qwen25vl} (36 layers) on the same 50 concepts in English, Spanish,
 Russian and Mandarin. We give it each concept in three ways, with the same prompt that asks nothing:
 \begin{itemize}
-  \item \emph{word image}: the picture of the word, and no text;
+  \item \emph{word image}: the picture of the word, without text;
   \item \emph{typed word}: a blank white image, with the word typed as text;
-  \item \emph{photo}: a photo of the concept, and no text. We average over its 20 photos.
+  \item \emph{photo}: a photo of the concept, without text. We average over its 20 photos.
 \end{itemize}
 At each layer we take two vectors: the hidden state of the last token (\emph{last}), and the mean over all
 tokens (\emph{mean}). We chose both before seeing any results. Retrieval is then scored as in
@@ -67,7 +66,7 @@ We also run three extra tests on the model:
   \item \emph{Logit lens} \citep{nostalgebraist2020logitlens}: at the last token of each layer, we check how high the Mandarin and the English
     name rank among all 151{,}936 tokens.
   \item \emph{Conflict test}: each photo gets the written name of a different concept in a white box. We
-    compare with photos with no text and with a random non-word of the same length.
+    compare with photos without text and with a random non-word of the same length.
   \item \emph{Behaviour test}: we ask the model for the English word for what it sees, and ask it to read
     the word images back.
 \end{itemize}

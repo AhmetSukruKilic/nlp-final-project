@@ -26,6 +26,29 @@ bubble & hare & limo & robin & wool \\
 \end{tabular}
 \end{table}
 
+\section{Full results}
+\label{app:results}
+
+\begin{table*}[htbp]
+\centering
+\caption{Word image against photo means: share of the 50 concepts at rank~1 (chance 0.02).
+Bold: permutation $p = 0.0001$. 95\% bootstrap intervals in the second block.}
+\label{tab:core}
+\small
+\begin{tabular}{lccccccc}
+\toprule
+model & English & Spanish & French & Russian & Arabic & Japanese & Mandarin \\
+\midrule
+DINOv3-H        & \textbf{0.70} & \textbf{0.42} & \textbf{0.24} & \textbf{0.30} & 0.00 & 0.02 & 0.00 \\
+CLIP-B/16       & \textbf{0.90} & \textbf{0.24} & \textbf{0.22} & 0.06 & 0.02 & 0.02 & 0.02 \\
+untrained ViT-B & 0.04 & 0.00 & 0.00 & 0.08 & 0.02 & 0.04 & 0.02 \\
+\midrule
+DINOv3-H        & 0.58--0.82 & 0.30--0.56 & 0.12--0.36 & 0.18--0.42 & \multicolumn{3}{c}{all within 0.00--0.06} \\
+CLIP-B/16       & 0.82--0.98 & 0.12--0.36 & 0.10--0.34 & 0.00--0.14 & \multicolumn{3}{c}{all within 0.00--0.06} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
 \section{Extra figures}
 \label{app:figures}
 

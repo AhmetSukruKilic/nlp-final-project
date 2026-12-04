@@ -4,37 +4,17 @@
 \subsection{Image-only models read Latin scripts, some Russian, and no Arabic nor Han scripts}
 \label{sec:res-core}
 
-\begin{table*}[t]
-\centering
-\caption{Word image against photo means: share of the 50 concepts at rank~1 (chance 0.02).
-Bold: permutation $p = 0.0001$. 95\% bootstrap intervals in the second block.}
-\label{tab:core}
-\small
-\begin{tabular}{lccccccc}
-\toprule
-model & English & Spanish & French & Russian & Arabic & Japanese & Mandarin \\
-\midrule
-DINOv3-H        & \textbf{0.70} & \textbf{0.42} & \textbf{0.24} & \textbf{0.30} & 0.00 & 0.02 & 0.00 \\
-CLIP-B/16       & \textbf{0.90} & \textbf{0.24} & \textbf{0.22} & 0.06 & 0.02 & 0.02 & 0.02 \\
-untrained ViT-B & 0.04 & 0.00 & 0.00 & 0.08 & 0.02 & 0.04 & 0.02 \\
-\midrule
-DINOv3-H        & 0.58--0.82 & 0.30--0.56 & 0.12--0.36 & 0.18--0.42 & \multicolumn{3}{c}{all within 0.00--0.06} \\
-CLIP-B/16       & 0.82--0.98 & 0.12--0.36 & 0.10--0.34 & 0.00--0.14 & \multicolumn{3}{c}{all within 0.00--0.06} \\
-\bottomrule
-\end{tabular}
-\end{table*}
-
 \begin{figure*}[t]
 \centering
     \includegraphics[width=\textwidth]{rank1_by_language.png}
-\caption{The numbers in Table~\ref{tab:core} as a chart: rank-1 share of word image against photo means, per
-language and model. Dashed line: chance (0.02).}
+\caption{Rank-1 share of word image against photo means, per language and model. Dashed line: chance
+(0.02). Table~\ref{tab:core} in the appendix gives the numbers with 95\% intervals.}
 \label{fig:rank1}
 \end{figure*}
 
 \paragraph{English.}
 DINOv3-H, which never saw a text label, matches 35 of 50 written English words to the right photos
-(Table~\ref{tab:core}, Figure~\ref{fig:rank1}). CLIP matches 45 and the untrained network 2, which is
+(Figure~\ref{fig:rank1}). CLIP matches 45 and the untrained network 2, which is
 chance. This reproduces the direction of the paper's Table~2. Two other random samples of 50 names give
 almost the same scores (DINOv3-H 0.72 both times, CLIP 0.88 and 0.90), and with single photos instead
 of class means the nearest of 1{,}000 photos is the right class for 66\% of English words in DINOv3-H
@@ -109,7 +89,7 @@ before layer~31, so we see no sign of an English step in between, but we cannot 
 \paragraph{A word on the wrong photo.}
 When each photo carries the written name of a different concept, 0.40 (English labels) and 0.42
 (Mandarin labels) of the photos land nearest the written concept in the last layers, against 0.00 to
-0.04 with no text or a non-word. It is the meaning of the label that pulls, not the ink covering the
+0.04 without text or with a non-word. It is the meaning of the label that pulls, not the ink covering the
 object, and again only after about layer~27.
 
 \paragraph{What the model says.}
