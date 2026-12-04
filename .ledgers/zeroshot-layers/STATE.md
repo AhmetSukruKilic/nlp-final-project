@@ -1,7 +1,10 @@
 # Zero-shot classification and layer-by-layer reading — State
 
-Last updated: 2026-11-25
-Last session ended: **Ledger written, no task started.** Planning only, no interrogation: SPEC Part II C
+Last updated: 2026-12-04
+Last session ended: **Z01–Z03 done on branch `zeroshot-layers/d2` for M005, narrowed by ADR-ZL09**
+(DINOv3-H and CLIP, word → photos, one figure with Qwen, onset table, FINDINGS section 12; site section
+skipped). Last block reproduces `metrics.csv` exactly. 96 tests pass.
+Prior: **Ledger written, no task started.** Planning only, no interrogation: SPEC Part II C
 and D2 fix the method; gaps are ADR-ZL04 to ADR-ZL07 (proposed, see "Open blockers"). Starting point:
 `main` at `e30ecd4`; 51 tests pass with `.venv/bin/python -m pytest -q tests`. Part I numbers this ledger
 must reproduce are in `results/ahmetsukrukilic/core/metrics.csv` (centered `top1`, e.g. DINOv3-H
@@ -18,11 +21,8 @@ this file's ledger row, "Current task" pointer, and "Last session ended" line �
 
 ## Current task
 
-**Z01 — Every block's class token from `src/embed.py`** (this repo).
-First because D2 needs it and it has no outside dependency. The trap: every existing `enc(images)` call
-(`run_core`, `seed_check`, `nearest_photos`, `run_rendering`, `generate`) and `pick_device` (used by
-`src/vlm.py`) must behave exactly as today; the option is off by default and the hooks exist only inside an
-`every_block=True` call. Z04 and Z05 can run in parallel with it (no shared file).
+**None for D2** (Z01–Z03 done, ADR-ZL09). Next eligible: Z04 or Z05 (part C), which M005 says to skip
+for the report; pick only if the owner asks.
 
 ## Environment
 
@@ -58,7 +58,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user).
 |----|-------|------|--------|------------|
 | Z01 | Every block's class token from `src/embed.py` | | done | — |
 | Z02 | D2 run: rank-1 share at every block (narrowed, ADR-ZL09) | | done | Z01 |
-| Z03 | D2 write-up: FINDINGS section and results-page plot | | todo | Z02 |
+| Z03 | D2 write-up: FINDINGS section (site skipped, ADR-ZL09) | | done | Z02 |
 | Z04 | Zero-shot metrics module | | todo | — |
 | Z05 | 200-class photo manifest and centering set | | todo | — |
 | Z06 | Class labels in es, fr, ru from MUSE | | todo | ext: word-vectors E0 |
@@ -94,5 +94,7 @@ D2: Z01 → Z02 → Z03. C: (owner confirms ADRs → Z07) + (word-vectors E0 →
   and the owner wants it on 200 classes.
 - **Rest of Z02 (ADR-ZL09 skipped it):** `<lang>_en` per block, `untrained_vitb`, `layers_<model>.png` —
   trigger: owner wants form vs meaning per block after the report.
+- **D2 results-page section** (`d2_layers` in `build_site.py`, `layersPanel`) — skipped by ADR-ZL09;
+  trigger: owner wants it on the site.
 - **Reuse `bridge_dinov3_h.npz` rows for the centering set** to save about 10 minutes of DINOv3-H — trigger:
   Z08's run time is a problem.

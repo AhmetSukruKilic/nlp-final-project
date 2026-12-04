@@ -1,5 +1,5 @@
 # Z03 — D2 write-up: FINDINGS section and results-page plot
-REPO: this · Depends: Z02 · Status: todo
+REPO: this · Depends: Z02 · Status: done (FINDINGS only, ADR-ZL09)
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -78,3 +78,9 @@ Part I keys), every existing `FINDINGS.md` section and number.
 Expected: tests pass, `site/index.html (… KB)`, `1`, one template hit, one or more FINDINGS hits for each.
 
 ## Notes
+2026-12-04 (Ahmet's Claude, for M005). FINDINGS section 12 "Where in the network the word reaches its
+photos (SPEC D2)" with the onset table for DINOv3-H, CLIP-B/16 and Qwen, plus a Reproduce line. Every
+table cell was checked by script against `layers.csv`, `layers_onset.csv` and Uffe's `vlm_layers.csv`
+(0 mismatches). **Results-page section skipped** (ADR-ZL09 point 5; also Ahmet has uncommitted local edits
+to `scripts/build_site.py` and `site/*`). So the `## Verification` lines for `d2_layers` and `layersPanel`
+were not run; the FINDINGS greps pass.

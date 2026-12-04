@@ -445,6 +445,40 @@ Last step, same output (share of the 50 concepts; chance from shuffles):
   Japanese katakana loanwords that sound like English (アコーディオン) are not caught by the spelling
   split; 50 concepts per pair and 8 or 6 rows per group.
 
+### 12. Where in the network the word reaches its photos (SPEC D2)
+
+The Part I test (word image against the mean of the concept's 20 photos, centered cosine, rank 1 among 50,
+chance 0.02, n = 50, 95% bootstrap interval) run on the class token after every block of DINOv3-H (32
+blocks) and CLIP-B/16 (12 blocks), next to Qwen2.5-VL-3B's last read-out (section 7, 36 layers). The x-axis
+is relative depth. Qwen's layer 0 comes after its own vision tower; DINOv3-H and CLIP start from raw
+patches. The last block equals the Part I scoreboard (all 14 values match `metrics.csv`).
+
+Onset = first block whose interval lower bound is above 0.02 and stays above at every later block (relative
+depth in brackets); "0.5 at" = first block with rank-1 share at least 0.5; — = never.
+
+| Language | DINOv3-H onset | 0.5 at | last block | CLIP-B/16 onset | 0.5 at | last block | Qwen onset | 0.5 at | last layer |
+|---|---|---|---|---|---|---|---|---|---|
+| English | 29 (0.91) | 31 | 0.70 [0.58, 0.82] | 12 (1.00) | 12 | 0.90 [0.82, 0.98] | 7 (0.19) | 28 | 0.90 [0.82, 0.98] |
+| Spanish | 31 (0.97) | — | 0.42 [0.30, 0.56] | 12 (1.00) | — | 0.24 [0.12, 0.36] | 28 (0.78) | — | 0.48 [0.34, 0.62] |
+| French | 31 (0.97) | — | 0.24 [0.12, 0.36] | 12 (1.00) | — | 0.22 [0.10, 0.34] | 27 (0.75) | 34 | 0.58 [0.44, 0.72] |
+| Russian | 30 (0.94) | — | 0.30 [0.18, 0.42] | — | — | 0.06 [0.00, 0.14] | 23 (0.64) | 32 | 0.50 [0.36, 0.64] |
+| Arabic | — | — | 0.00 [0.00, 0.00] | — | — | 0.02 [0.00, 0.06] | 31 (0.86) | — | 0.20 [0.10, 0.32] |
+| Japanese | — | — | 0.02 [0.00, 0.06] | — | — | 0.02 [0.00, 0.06] | 29 (0.81) | — | 0.38 [0.26, 0.52] |
+| Mandarin | — | — | 0.00 [0.00, 0.00] | — | — | 0.02 [0.00, 0.06] | 28 (0.78) | 33 | 0.84 [0.74, 0.94] |
+
+- In both vision models the word reaches its photos only at the very end. DINOv3-H is at chance up to
+  block 28 for every language (English 0.04 [0.00, 0.10]) and rises over its last four blocks; CLIP is at
+  chance up to block 11 (English 0.04 [0.00, 0.10]) and jumps to 0.90 in its last block.
+- In DINOv3-H English rises first (onset block 29), Russian at 30, Spanish and French at 31. One or two
+  blocks apart on 50 concepts is within noise; we do not read an order into it.
+- Qwen links the English word to its photos from about a fifth of its depth (layer 7, 0.14 [0.06, 0.24]),
+  but for the other six languages the onset is between 0.64 and 0.86 of depth, the same late stretch where
+  English jumps (layer 27 0.24 [0.14, 0.36], layer 28 0.64 [0.50, 0.76]).
+- Limits: one rendering per word, 50 concepts, one photo mean per concept; Qwen's layers sit after a
+  vision tower of their own, so its x-axis is not the same kind of depth as the two vision models'.
+
+`results/<user>/core/layers.csv`, `layers_onset.csv`, `layers.png`; `scripts/run_layers.py`, ADR-ZL09.
+
 ## What this means
 
 - An image-only model has linked the shapes of written words to the look of the objects they name.
@@ -502,4 +536,5 @@ bash scripts/setup.sh
 .venv/bin/python -m scripts.run_crosslang_pictures --stage bridge
 .venv/bin/python -m scripts.run_crosslang_pictures --stage picture   # about 1 hour of unCLIP
 .venv/bin/python -m scripts.run_crosslang_compare          # seconds
+.venv/bin/python -m scripts.run_layers                      # section 12; needs run_core and run_vlm; about 5 minutes
 ```
