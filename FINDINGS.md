@@ -478,9 +478,9 @@ depth in brackets); "0.5 at" = first block with rank-1 share at least 0.5; — =
   stretch where English jumps.
 - Qwen's x-axis counts only its 36 language-model layers. Before them each image passes through Qwen's own
   32-block vision tower (the one run B trains, `.ledgers/qwen-lora/DECISIONS.md`). Counted over the full
-  path of 68 blocks, the non-English onsets sit at 0.81 to 0.93, close to DINOv3-H's 0.91 to 0.97. So all
-  three models link the word to its photos late; what sets Qwen apart is that it does so for Arabic,
-  Japanese and Mandarin too, not that it does so earlier.
+  path of 68 blocks, Spanish, French and Russian start at 0.81 to 0.88, against 0.94 to 0.97 for
+  DINOv3-H: about a tenth earlier. All three models link the word to its photos late; Qwen also does so
+  for Arabic, Japanese and Mandarin (0.88 to 0.93).
 - CLIP has 12 blocks, so its relative onset moves in steps of 0.08; "1.00" means only the last block.
 - Limits: one rendering per word, 50 concepts, one photo mean per concept.
 
