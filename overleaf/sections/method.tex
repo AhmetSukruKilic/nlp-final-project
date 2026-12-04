@@ -26,12 +26,29 @@ against the English word image is contaminated by spelling: similar spellings ar
 the untrained network matches 24\% of French words to their English look-alikes this way.
 
 \paragraph{Statistics.}
-Significance against chance is a permutation test over the concept labels (10{,}000 shuffles for the vision models, 1{,}000 for the vision-language model and the seven-language comparison).
-95\% intervals are percentile bootstraps over the 50 concepts (1{,}000 resamples), with the candidate set
-fixed. With 50 concepts one hit is 2 points and every interval is about $\pm 0.12$ wide, so differences
-below about 0.15 between two cells are not supported. Two models are compared with a paired bootstrap of
-the difference and an exact McNemar test on the concepts where only one is right, Holm-adjusted over the
-13 comparisons fixed in advance \citep{holm1979}.
+For concept $i$, let $h_i = 1$ if it is a hit and $0$ if not, so the score is
+\[ s = \frac{1}{n}\sum_{i=1}^{n} h_i, \qquad n = 50. \]
+One hit is therefore 2 points.
+
+\emph{Above chance.} With $S_{ij}$ the similarity of word $i$ to photo mean $j$, we measure how much closer
+each word is to its own photos than to the others:
+\[ g = \frac{1}{n}\sum_{i} S_{ii} - \frac{1}{n(n-1)}\sum_{i \neq j} S_{ij}. \]
+We shuffle which photos belong to which word $B$ times and get $g_1, \dots, g_B$. Then
+\[ p = \frac{1 + \#\{b : g_b \ge g\}}{1 + B}, \]
+with $B = 10{,}000$ for the vision models and $B = 1{,}000$ for Qwen2.5-VL and the seven-language
+comparison.
+
+\emph{Intervals.} We draw 50 concepts with replacement 1{,}000 times and compute $s$ each time. The 95\%
+interval goes from the 2.5th to the 97.5th percentile of these scores. The intervals are about
+$\pm 0.12$ wide, so we do not trust differences below about 0.15.
+
+\emph{Two models.} For models $A$ and $B$ we take $d = s_A - s_B$, with an interval from the same resampling
+of $d_i = h_i^A - h_i^B$. Let $a$ be the number of concepts where only $A$ is right and $b$ where only $B$
+is right. The exact McNemar test gives
+\[ p = \min\Big(1,\; 2\sum_{k=0}^{\min(a,b)} \binom{a+b}{k} 2^{-(a+b)}\Big). \]
+We fixed $m = 13$ such comparisons in advance and correct them with Holm--Bonferroni: with the p-values
+sorted, $p_{(1)} \le \dots \le p_{(m)}$,
+\[ \tilde p_{(j)} = \min\Big(1,\; \max_{k \le j}\, (m - k + 1)\, p_{(k)}\Big). \]
 
 \paragraph{Spelling control.}
 Many Spanish and French names are spelled like the English one (\word{bikini}, \word{volcán}). We define
