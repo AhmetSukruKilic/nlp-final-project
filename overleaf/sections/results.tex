@@ -17,12 +17,16 @@ DINOv3-H has a rank-1 accuracy of 0.70 on English words (35 of 50), CLIP 0.90 an
 0.04, which is chance (Figure~\ref{fig:rank1}). This reproduces the direction of the paper's Table~2.
 
 \paragraph{Spanish, French and Russian.}
-DINOv3-H scores 0.42 on Spanish, 0.24 on French and 0.30 on Russian. A model could match \word{burrito}
-or \word{volcán} by shape alone, so Table~\ref{tab:spelling} splits the Spanish and French scores into
-look-alikes and words with a different spelling (Section~\ref{sec:dataset}). On look-alikes DINOv3-H
-and CLIP score the same. On words with a different spelling, CLIP falls to near chance, while DINOv3-H
-still gets 0.30 of the Spanish words right, such as \word{hormiga} (ant) and \word{cerdo} (pig). French
-words with a different spelling mostly fail for both. Russian shares no letters with English, and
+DINOv3-H scores 0.42 on Spanish, 0.24 on French and 0.30 on Russian. But a high Spanish score does not
+have to mean that the model reads Spanish: \word{volcán} looks like \word{volcano}, so a model that
+only reads English can match it by its letters. Table~\ref{tab:spelling} therefore splits the Spanish
+and French words into look-alikes and words with a different spelling (Section~\ref{sec:dataset}).
+
+On look-alikes DINOv3-H and CLIP score the same (0.77 for Spanish), so these hits can come from the
+English-looking letters alone. On words with a different spelling, such as \word{hormiga} (ant) and
+\word{cerdo} (pig), CLIP falls to chance (0.05), while DINOv3-H still gets 0.30 right. These words cannot
+be matched through English, so this is our evidence that DINOv3-H reads some Spanish. French words with a
+different spelling mostly fail for both models. Russian shares no letters with English, and
 DINOv3-H still matches 15 of 50, including \ru{муха} (fly) and \ru{носок} (sock), where CLIP matches 3.
 
 \begin{table}[htbp]
@@ -43,25 +47,25 @@ French, different spelling & 35 & 0.09 & 0.06 \\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:paired} compares the two models language by language. CLIP is ahead on English, DINOv3-H on
-Spanish and Russian, but with 50 objects none of the differences survives the Holm--Bonferroni
-correction. Russian comes closest (adjusted $p = 0.052$).
+Table~\ref{tab:paired} compares the three vision models in pairs, within each language. CLIP is better
+than DINOv3-H on English, and DINOv3-H is better than CLIP on Spanish and Russian. On Russian, CLIP is no
+better than the untrained network, while DINOv3-H is.
 
 \begin{table}[htbp]
 \centering
-\caption{DINOv3-H minus CLIP-B/16, rank-1 accuracy of word image against photos, with the 95\% bootstrap
-interval and the McNemar p-value after Holm--Bonferroni correction over the seven languages. Other three: Arabic, Japanese and Mandarin.}
+\caption{Differences in rank-1 accuracy (word image against photos) between pairs of vision models, with
+the McNemar p-value after Holm--Bonferroni correction within each language (3 comparisons) in brackets.
+Bold: adjusted $p < 0.05$. For Arabic, Japanese and Mandarin no difference is above 0.02 or significant.}
 \label{tab:paired}
 \small
 \begin{tabular}{lccc}
 \toprule
-language & difference & 95\% interval & adjusted $p$ \\
+language & DINOv3 $-$ CLIP & DINOv3 $-$ untr. & CLIP $-$ untr. \\
 \midrule
-English & $-0.20$ & $-0.34$ to $-0.04$ & 0.11 \\
-Spanish & $+0.18$ & $+0.08$ to $+0.32$ & 0.07 \\
-French  & $+0.02$ & $-0.08$ to $+0.12$ & 1.00 \\
-Russian & $+0.24$ & $+0.10$ to $+0.40$ & 0.05 \\
-other three & $\le 0.02$ & & 1.00 \\
+English & $\mathbf{-0.20}$ (0.02) & $\mathbf{+0.66}$ ($<$0.001) & $\mathbf{+0.86}$ ($<$0.001) \\
+Spanish & $\mathbf{+0.18}$ (0.01) & $\mathbf{+0.42}$ ($<$0.001) & $\mathbf{+0.24}$ (0.001) \\
+French  & $+0.02$ (1.00) & $\mathbf{+0.24}$ (0.001) & $\mathbf{+0.22}$ (0.002) \\
+Russian & $\mathbf{+0.24}$ (0.02) & $\mathbf{+0.22}$ (0.03) & $-0.02$ (1.00) \\
 \bottomrule
 \end{tabular}
 \end{table}

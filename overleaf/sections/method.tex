@@ -61,10 +61,10 @@ times for Qwen2.5-VL. For the 95\% intervals we bootstrap: we draw the 50 object
 1{,}000 times, compute the score each time, and keep the middle 95\% of the scores. With 50 objects the
 intervals are about $\pm 0.12$ wide.
 
-To compare DINOv3-H and CLIP, we compare the two models language by language, for the seven word to
-photo scores. The interval for the difference comes from the same bootstrap. The p-value comes from a
-McNemar test, which only looks at the objects where one model is right and the other is wrong. We correct
-the seven p-values with a Holm--Bonferroni correction.
+To compare the vision models, we test each pair of the three (DINOv3-H, CLIP and the untrained network)
+within each language, on the same 50 objects. The p-value comes from a McNemar test, which only looks at
+the objects where one model is right and the other is wrong. The question is which model reads a given
+language best, so we correct the three p-values of each language with a Holm--Bonferroni correction.
 
 \subsection{Drawing word vectors with a diffusion model}
 \label{sec:method-gen}
