@@ -1,10 +1,11 @@
 \section{Introduction}
 \label{sec:introduction}
 
-\citet{gjoelbye2026} claim that vision transformers can learn what written words mean from images alone.
-Take a picture of the letters L-E-M-O-N, printed black on white (Figure~\ref{fig:lemon}). The model only
-sees pixels, the same as in any photo, and nobody told it that these shapes name a yellow fruit. But if it
-places this picture close to real photos of lemons, it has learned something about what the word means.
+\citet{gjoelbye2026} claim that a vision transformer can learn what written words mean from images alone.
+Take a picture of the letters L-E-M-O-N, printed black on white (Figure~\ref{fig:lemon}), and feed it to
+the model. The model only sees pixels and is never told that \textit{lemon} is a yellow fruit, but it
+still places this picture close to real photos of lemons. This could mean that it has learned something
+about what the word means.
 
 \begin{figure}[htbp]
 \centering
@@ -17,8 +18,8 @@ To test this, they render words onto photo backgrounds, subtract a control image
 scrambled, and compare the result with photos of the object (Figure~\ref{fig:paper-method}). They find
 that the word vectors of DINOv3-H, a vision transformer trained by self-supervision on images with no
 text, retrieve the right ImageNet class far above chance. Their suggested explanation, which they do not
-test, is text that appears inside training photos: signs, packaging, labels and captions burned into
-images.
+test, is text inside the training photos, for example on signs, packaging, labels and captions burned
+into images.
 
 \begin{figure*}[t]
 \centering
@@ -29,10 +30,19 @@ backgrounds. The two vectors are compared by cosine similarity. Figure from \cit
 \label{fig:paper-method}
 \end{figure*}
 
-If reading comes from text in photos, it should follow the languages and scripts that are common in those
-photos. The paper does not ask \emph{which languages an image-only model reads}, so we test seven. It also
-only shows \emph{whether} a word lands on the right photos, not \emph{what} the model sees in the word.
-We make a small investigation of this with a diffusion model that redraws a vector as a picture. If the
-model redraws a photo of a lemon and the word image ``lemon'', does the picture from the word show a
-lemon, or just text? We compare the vision models with Qwen2.5-VL, a vision-language model that has a
-language model behind its vision encoder.
+If the model learns to read from text in photos, it should only learn the words and meanings that appear
+in the text it was trained on. We want to investigate this further by testing how well a ViT understands
+words in different languages, and how much of the effect comes from words looking like their English
+version, compared to the model knowing what the word means.
+
+To further investigate the model's ability to understand language, we compare the ViT models with
+Qwen2.5-VL, a vision-language model that has a language model behind its vision encoder. We look at
+which layer each model starts to link a word image to photos of the right object.
+
+Both the paper and our tests rank the objects by how close their photos are to the word vector. The
+paper counts a word as read if the right class is among the 10 closest of 1{,}000, and we count it if
+the right object is the closest of 50. But closest does not have to mean close. If all 50 objects are far
+from the word vector, the right one can still come out first by a small margin, and we would count the
+word as read. A rank-1 score cannot tell these two cases apart. To check what the word vector holds, we
+turn it back into a picture with a diffusion model. If the model sees the word image ``lemon'' as a
+lemon, the picture should show a lemon, not text or some other object.

@@ -10,7 +10,10 @@ We draw 50 class names at random (seed~0) from the 200 curated ImageNet class na
 \paragraph{Word images in seven languages.}
 Each name is translated into Spanish, French, Russian, Arabic, Japanese and Mandarin, which gives 350
 words. Each word is rendered once, black on white, in one font per script, with long words drawn smaller
-so that they fit (Figure~\ref{fig:lemon}).
+so that they fit (Figure~\ref{fig:lemon}). Like \citet{gjoelbye2026}, who vary the typography, we check
+that the results do not depend on the font. We draw the English, Spanish, Russian and Mandarin words in
+four styles (sans, serif, bold and handwriting) and with two size rules (each language's own size, or
+64 pixels for all), which gives 8 renderings per word.
 
 \paragraph{Look-alike spellings.}
 Many Spanish and French names are spelled like the English one (\word{bikini}, \word{volcán}), so a model
@@ -23,7 +26,8 @@ the same characters, such as \zh{火山} (volcano).
 \paragraph{Photos for the diffusion bridge.}
 For the diffusion step (Section~\ref{sec:method-gen}) we use 5 photos from each of the 950 ImageNet
 classes outside our 50, 4{,}750 photos in all. We use them to align the representation space of DINOv3-H
-with the space the image generator reads. They never include a word image or a tested class.
+with the space the image generator reads. The alignment uses only these photos, never a word image or
+one of our 50 objects.
 
 \paragraph{Why the dataset is small.}
 This is a reduced version of the paper's protocol. The paper averages each word over 96 photo

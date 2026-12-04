@@ -1,7 +1,7 @@
 \section{Experiments}
 \label{sec:results}
 
-\subsection{The DINO model reads Latin scripts, some Russian, and no Arabic nor Han scripts}
+\subsection{Comparing languages across DINOv3-H, CLIP and Qwen2.5-VL}
 \label{sec:res-core}
 
 \begin{figure*}[t]
@@ -13,21 +13,22 @@ token at the final layer (36). Dashed line: chance (0.02). Table~\ref{tab:core} 
 \end{figure*}
 
 \paragraph{English.}
-DINOv3-H has a rank-1 accuracy of 0.70 on English words (35 of 50), CLIP 0.90 and the untrained network
-0.04, which is chance (Figure~\ref{fig:rank1}). This reproduces the direction of the paper's Table~2.
+DINOv3-H has a rank-1 accuracy of 0.70 on English words (35 of 50), CLIP and Qwen2.5-VL 0.90, and the
+untrained network 0.04 (Figure~\ref{fig:rank1}). This reproduces the order of the paper's Table~2: CLIP
+is better than DINOv3-H, and the untrained network is at chance (Table~\ref{tab:paper} in the appendix).
 
 \paragraph{Spanish, French and Russian.}
-DINOv3-H scores 0.42 on Spanish, 0.24 on French and 0.30 on Russian. But a high Spanish score does not
-have to mean that the model reads Spanish: \word{volcán} looks like \word{volcano}, so a model that
-only reads English can match it by its letters. Table~\ref{tab:spelling} therefore splits the Spanish
-and French words into look-alikes and words with a different spelling (Section~\ref{sec:dataset}).
+A high Spanish score does not have to mean that the model reads Spanish. The word \word{volcán} looks
+like \word{volcano}, so a model that only reads English can match it by its letters, as if it were the
+English word with a little noise. Table~\ref{tab:spelling} therefore splits the Spanish and French words into look-alikes and words with a different spelling (Section~\ref{sec:dataset}).
 
 On look-alikes DINOv3-H and CLIP score the same (0.77 for Spanish), so these hits can come from the
 English-looking letters alone. On words with a different spelling, such as \word{hormiga} (ant) and
 \word{cerdo} (pig), CLIP falls to chance (0.05), while DINOv3-H still gets 0.30 right. These words cannot
-be matched through English, so this is our evidence that DINOv3-H reads some Spanish. French words with a
-different spelling mostly fail for both models. Russian shares no letters with English, and
-DINOv3-H still matches 15 of 50, including \ru{муха} (fly) and \ru{носок} (sock), where CLIP matches 3.
+be matched through English, so this is our evidence that DINOv3-H reads some Spanish. French words with
+a different spelling mostly fail for both models. Russian shares no letters with English, and DINOv3-H
+still matches 30\% of the Russian words, including \ru{муха} (fly) and \ru{носок} (sock), against 6\%
+for CLIP.
 
 \begin{table}[htbp]
 \centering
@@ -35,6 +36,7 @@ DINOv3-H still matches 15 of 50, including \ru{муха} (fly) and \ru{носо�
 (look-alikes) and words spelled differently. $n$: number of words.}
 \label{tab:spelling}
 \small
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{lccc}
 \toprule
 words & $n$ & DINOv3-H & CLIP-B/16 \\
@@ -48,8 +50,8 @@ French, different spelling & 35 & 0.09 & 0.06 \\
 \end{table}
 
 Table~\ref{tab:paired} compares the three vision models in pairs, within each language. CLIP is better
-than DINOv3-H on English, and DINOv3-H is better than CLIP on Spanish and Russian. On Russian, CLIP is no
-better than the untrained network, while DINOv3-H is.
+than DINOv3-H on English, and DINOv3-H is better than CLIP on Spanish and Russian. On Russian, CLIP is
+no better than the untrained network, while DINOv3-H is.
 
 \begin{table}[htbp]
 \centering
@@ -58,6 +60,7 @@ the McNemar p-value after Holm--Bonferroni correction within each language (3 co
 Bold: adjusted $p < 0.05$. For Arabic, Japanese and Mandarin no difference is above 0.02 or significant.}
 \label{tab:paired}
 \small
+\resizebox{\linewidth}{!}{%
 \begin{tabular}{lccc}
 \toprule
 language & DINOv3 $-$ CLIP & DINOv3 $-$ untr. & CLIP $-$ untr. \\
@@ -67,12 +70,18 @@ Spanish & $\mathbf{+0.18}$ (0.01) & $\mathbf{+0.42}$ ($<$0.001) & $\mathbf{+0.24
 French  & $+0.02$ (1.00) & $\mathbf{+0.24}$ (0.001) & $\mathbf{+0.22}$ (0.002) \\
 Russian & $\mathbf{+0.24}$ (0.02) & $\mathbf{+0.22}$ (0.03) & $-0.02$ (1.00) \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \paragraph{Arabic, Japanese and Mandarin.}
 None of the three vision models matches Arabic, Japanese or Mandarin words to photos above chance (0.00
-to 0.04); only Qwen2.5-VL does (Section~\ref{sec:res-vlm}). It is not the font: with four font styles and two size rules, DINOv3-H stays between 0.00 and 0.04 on Mandarin.
+to 0.04). It is not the font: with four font styles and two size rules, DINOv3-H stays between 0.00 and
+0.04 on Mandarin. Qwen2.5-VL does match them, with 0.84 on Mandarin, 0.38 on Japanese and 0.20 on
+Arabic. The high Mandarin score fits our expectation that Qwen2.5-VL is trained on much Chinese data,
+while it is worst on Arabic. When asked to write out the word, Qwen2.5-VL reads it back almost perfectly
+in English, Spanish, Russian and Mandarin (Russian 48 of 50, the others 50 of 50), but gives the right
+English word for only 0.44 of Spanish, 0.54 of Russian and 0.58 of Mandarin word images. Reading the word
+is easy for it, getting to the meaning is the hard step.
 
 \subsection{Which languages look alike to the models}
 \label{sec:res-lang}
@@ -86,30 +95,46 @@ the mean cosine to the other 49 words.}
 \label{fig:langmatrix}
 \end{figure*}
 
-We also match word images between languages (Figure~\ref{fig:langmatrix}). For DINOv3-H, English,
+We also match word images between languages (Figure~\ref{fig:langmatrix}). This helps with the spelling
+question: if two languages are matched only by their letters, the untrained network should match them
+too. For DINOv3-H, English,
 Spanish, French and Russian form one group (rank-1 accuracy 0.22 to 0.50, gap 0.18 to 0.35), while Arabic
 is not linked to any other language. Japanese and Mandarin are only linked to each other (gap 0.16 both
 ways, against about 0.01 to the rest). The untrained network matches them just as well (0.16), so this
-comes from the characters the two languages share, not from meaning. The same matrices for CLIP and
-Qwen2.5-VL are in the appendix (Figure~\ref{fig:langmatrix-all}): CLIP links the Latin-script languages,
-and Qwen2.5-VL links every pair, most strongly English and Mandarin.
+comes from the similar characters the two languages share, not from meaning. The same matrices for CLIP and
+Qwen2.5-VL are in the appendix (Figure~\ref{fig:langmatrix-all}): CLIP matches a word to its translation
+mostly between the Latin-script languages, and Qwen2.5-VL does so for almost every pair of languages, most
+often between English and Mandarin (0.78).
 
-\subsection{Qwen2.5-VL reads all seven languages}
-\label{sec:res-vlm}
-Qwen2.5-VL matches word images to photos in every language at its final layer (Figure~\ref{fig:rank1}):
-0.90 for English and 0.84 for Mandarin, and also 0.38 for Japanese and 0.20 for Arabic, where every vision
-model is at chance. Its OCR training shows: at layer~36, the word image lands on the typed word for 0.80
-to 0.96 of the objects in every language.
+\subsection{When do the models link a word to its object?}
+\label{sec:res-layers}
 
-The different parts of the model seem to do different work. Averaged over all tokens, the input to the
-language model (layer~0), which is the output of the vision encoder, already matches Mandarin word images
-to photos at 0.74 and English at 0.56, where DINOv3-H gets 0.00 on Mandarin. So the vision encoder,
-trained together with Chinese and English text, already carries some meaning. At the last token, the
-score stays low until about layer~28 and then rises steeply (Figure~\ref{fig:vlm} in the appendix), so the
-language model moves the meaning to the token that writes the reply late. Asked directly, the model reads
-the word back almost perfectly in English, Spanish, Russian and Mandarin (Russian 48 of 50, the others 50
-of 50), but gives the right English word for only 0.44 of Spanish, 0.54 of Russian and 0.58 of Mandarin
-word images. Reading the word is easy for it; getting to the meaning is the hard step.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{layers_by_block.png}
+\caption{Rank-1 accuracy of word image against the average photo representation, after every block of
+DINOv3-H and CLIP-B/16 and every layer of Qwen2.5-VL-3B (last token), on relative depth (block divided by
+the number of blocks). Qwen2.5-VL's layer~0 already comes after its own vision encoder; DINOv3-H and CLIP
+start from raw image patches. Bands: 95\% bootstrap intervals; dotted line: chance (0.02). The last point
+of each line is the score in Figure~\ref{fig:rank1}. Onset blocks for all seven languages are in
+Table~\ref{tab:onset} in the appendix.}
+\label{fig:layers}
+\end{figure*}
+
+In both vision models a word image reaches its photos only at the very end (Figure~\ref{fig:layers}).
+DINOv3-H is at chance in every language up to block~28 of 32 and rises over its last four blocks: English
+from block~29, Russian from~30, Spanish and French from~31. With 50 objects, one or two blocks apart
+cannot be told apart. CLIP is at chance up to block~11 of 12 (English 0.04) and jumps to 0.90 for English
+in its last block.
+
+Qwen2.5-VL also links most words late. In its language model, Spanish, French, Russian, Arabic, Japanese
+and Mandarin start between layer~23 and~31 of 36, and most scores jump at layer~28. There are two
+exceptions. English is weakly above chance from layer~7 (about 0.15), but only reaches 0.5 at layer~28.
+Mandarin starts at about 0.2 in the first layers, falls in the middle layers and rises again from
+layer~28, and we are not sure what causes this. Qwen2.5-VL's layer~0 already comes after its own vision
+encoder of 32 blocks, so its depth is not directly comparable to DINOv3-H and CLIP. Counted over the full
+path of 68 blocks, Spanish, French and Russian start at 0.81 to 0.88 of the depth, against 0.94 to 0.97
+for DINOv3-H, about a tenth earlier.
 
 \subsection{What the diffusion model draws from a word}
 \label{sec:res-gen}
@@ -118,9 +143,10 @@ word images. Reading the word is easy for it; getting to the meaning is the hard
 \centering
 \includegraphics[width=\textwidth]{decode_grid.png}
 \caption{Pictures Stable unCLIP draws from DINOv3-H vectors, through the ridge bridge. First column: the
-object's average photo representation (baseline); then its word image in each language. Frame: green when ConvNeXt-Tiny
-sees the word's own object, red when it sees the object DINOv3-H picked at rank~1, grey for neither.
-All images are generated.}
+object's average photo representation (baseline); then its word image in each language. We label each
+picture with ConvNeXt-Tiny. Frame: green when DINOv3-H matches the word to the right object and ConvNeXt-Tiny
+labels the picture correctly, red when DINOv3-H is wrong but ConvNeXt-Tiny is right, blue when DINOv3-H is
+right but ConvNeXt-Tiny is wrong, and grey when both are wrong. }
 \label{fig:decode}
 \end{figure*}
 
@@ -128,10 +154,10 @@ As a baseline for recreating images, we first draw the 50 average representation
 pictures (0.80, interval 0.70 to 0.90) as their own object, so the bridge and the decoder can draw our
 objects. Words that DINOv3-H gets right give a picture of their own object for 10 of 20 words (0.50,
 0.25 to 0.70). Words it gets wrong almost never do (1 of 37), and only 2 of 37 give the object the model
-picked instead, so a missed word holds little of any object.
+picked instead, so a missed word holds little of any object. For half of the words DINOv3-H gets right,
+the nearest neighbour reflects a real match and not only a small margin.
 
 The pictures follow the language pattern (Figure~\ref{fig:decode}). English and Spanish \word{lemon} give
 fruit, and \word{bathtub} gives a bathtub in English, Spanish and Russian. Japanese and Mandarin words
-mostly give grid-like patterns that look more like blocks of text than objects, so for DINOv3-H these
-words stay shapes. The pictures are noisy and we draw one per word, so we use them to illustrate the
-retrieval result, not as a separate measurement.
+mostly give grid-like patterns that look more like blocks of text than objects, so DINOv3-H does not
+seem to link these words to any object.

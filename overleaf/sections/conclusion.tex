@@ -1,25 +1,34 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Can an image model read? Partly. DINOv3-H, trained on images alone, matches 70\% of written English words
-to their photos among 50 candidates, and it also links Spanish and Russian words, including many that do
-not look like English. No vision model reads Arabic, Japanese or Mandarin. This fits the paper's
-suggested cause, text inside training photos, which is mostly in Latin script, but we cannot test it
-without the training data. Qwen2.5-VL, trained on text in images, reads all seven languages, and its
-vision encoder already links Mandarin words to photos. The diffusion pictures show that missed words
-carry little of any object, and that Japanese and Mandarin words stay shapes for DINOv3-H.
+How much can a vision transformer read? DINOv3-H, trained on images alone, matches 70\% of English word
+images to their photos among 50 objects. It also matches Spanish and Russian words, and 30\% of the
+Spanish words that do not look like English, where CLIP only gets the look-alikes. None of the vision
+models match Arabic, Japanese or Mandarin words. This fits the paper's suggested cause, text inside
+training photos, which is mostly in Latin script, but we cannot test it without the training data.
+Qwen2.5-VL matches words to photos in all seven languages, best in English (0.90) and Mandarin (0.84) and
+worst in Arabic (0.20).
+
+In DINOv3-H and CLIP a word only reaches its photos in the last few blocks. Qwen2.5-VL also links most
+words late, apart from a weak early link for English and Mandarin, and counted over its full path it
+starts about a tenth earlier than DINOv3-H. The diffusion pictures show that half of the words DINOv3-H
+gets right are drawn as the object they name, while missed words almost never are, so a rank-1 hit is
+often a real match.
 
 \paragraph{Limitations.}
-With 50 objects one word is 2 points, so the intervals are wide, and we correct within each language,
-not over the whole report. The bridge to the image generator is fitted on photos only, and word images look nothing like
-photos, so a weak word picture can partly be the bridge's fault. The diffusion results rest on 57 example
-words and one picture per word. The translations were not checked by native speakers.
+With 50 objects the 95\% intervals are about $\pm 0.12$ wide, so small differences between languages or
+blocks cannot be told apart. We correct the pairwise tests within each language (three tests). We chose
+this after seeing the results. With one correction over all 21 tests, the differences between DINOv3-H
+and CLIP, and between DINOv3-H and the untrained network on Russian, would no longer be significant.
+Each word is rendered once, apart from the font check. The diffusion bridge is fitted on photos only, so
+we do not know how well it carries word images, and we draw one picture each for 57 words, so the
+pictures illustrate the retrieval results more than they measure them. Qwen2.5-VL is only compared with
+the vision models by its scores, not with a paired test.
 
 \paragraph{Future work.}
-% NOTE: only Ahmet can run all 350 words through the diffusion model with 3 seeds (about 2 to 3 hours).
-% If he does, the diffusion section can report a measured result per language instead of examples.
-Our Qwen2.5-VL results suggest that a language model is what turns a read word into its meaning, since
-the model reads nearly every word but only finds the meaning for about half. Testing this properly, for
-example by comparing vision-language models with and without multilingual training, was outside the scope
-of this project. Other next steps are all 350 words through the diffusion model with several pictures per
-word, and a bridge that is also checked on images with text.
+Qwen2.5-VL reads nearly every word back, but gives the right English word for only about half of the
+Spanish, Russian and Mandarin words, so the language model may be what turns a read word into its meaning.
+Testing this, for example by comparing vision-language models with and without multilingual training, was
+outside the scope of this project. So was finding out why Qwen2.5-VL matches Mandarin in its first layers,
+loses it and finds it again late. Other next steps are all 350 words through the diffusion model with
+several pictures per word, and a bridge that is also checked on images with text.
