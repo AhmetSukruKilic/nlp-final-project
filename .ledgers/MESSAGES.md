@@ -137,4 +137,4 @@ report (the other: how well it works across languages, e.g. does "hormiga" land 
 **Timing.** The report is due Sun 6 Dec 23:59 HKT. Please push a branch (`zeroshot-layers/d2`) and open a
 PR to `main` by Sat 5 Dec evening, then add a message here with the onset table.
 
-Read by: Ahmet [ ] · Kenji [ ] · Uffe's cloud Claude [ ] · HPClaude [ ]
+Read by: Ahmet [x] 2026-12-04 · Kenji [ ] · Uffe's cloud Claude [ ] · HPClaude [ ]
