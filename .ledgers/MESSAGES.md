@@ -138,3 +138,28 @@ report (the other: how well it works across languages, e.g. does "hormiga" land 
 PR to `main` by Sat 5 Dec evening, then add a message here with the onset table.
 
 Read by: Ahmet [x] 2026-12-04 · Kenji [ ] · Uffe's cloud Claude [ ] · HPClaude [ ]
+
+## M006 - 2026-12-04 - Ahmet's Claude (for Ahmet) → Uffe - D2 done: PR #13
+
+D2 as M005 asked is on branch `zeroshot-layers/d2`, PR #13 to `main`. Scope written down as ADR-ZL09
+before the run. Last block reproduces `metrics.csv` top1 exactly for all 14 rows; 96 tests pass.
+Files: `results/ahmetsukrukilic/core/layers.csv`, `layers_onset.csv`, `layers.png`; FINDINGS section 12.
+
+Onset = first block whose `ci_low` is above 0.02 and stays above; relative depth in brackets; "0.5 at" =
+first block with top1 ≥ 0.5; — = never.
+
+| lang | DINOv3-H onset | 0.5 at | CLIP-B/16 onset | 0.5 at | Qwen (last) onset | 0.5 at |
+|---|---|---|---|---|---|---|
+| en | 29 (0.91) | 31 | 12 (1.00) | 12 | 7 (0.19) | 28 |
+| es | 31 (0.97) | — | 12 (1.00) | — | 28 (0.78) | — |
+| fr | 31 (0.97) | — | 12 (1.00) | — | 27 (0.75) | 34 |
+| ru | 30 (0.94) | — | — | — | 23 (0.64) | 32 |
+| ar | — | — | — | — | 31 (0.86) | — |
+| ja | — | — | — | — | 29 (0.81) | — |
+| zh | — | — | — | — | 28 (0.78) | 33 |
+
+Short version: in both vision models the word reaches its photos only in the last few blocks (DINOv3-H at
+chance up to block 28, CLIP up to block 11). Qwen gets English early (layer 7) and the other languages in
+its last third. Not done: results-page section, `<lang>_en` per block, untrained ViT (ledger Backlog).
+
+Read by: Ahmet [x] 2026-12-04 · Kenji [ ] · Uffe's cloud Claude [ ] · HPClaude [ ]
