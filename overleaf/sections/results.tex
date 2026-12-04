@@ -7,8 +7,8 @@
 \begin{figure*}[t]
 \centering
     \includegraphics[width=\textwidth]{rank1_by_language.png}
-\caption{Rank-1 share of word image against photo means, per language and model. Dashed line: chance
-(0.02). Table~\ref{tab:core} in the appendix gives the numbers with 95\% intervals.}
+\caption{Rank-1 share of word image against photo means, per language and model. Qwen2.5-VL-3B: last
+token at the final layer (36). Dashed line: chance (0.02). Table~\ref{tab:core} in the appendix gives the numbers with 95\% intervals.}
 \label{fig:rank1}
 \end{figure*}
 
@@ -72,7 +72,9 @@ In Qwen2.5-VL the word image, the typed word and photos of the object end up clo
 (Figure~\ref{fig:vlm}). At the last token, word image to photos reaches 0.90 for English (layer~34) and
 0.84 for Mandarin (layer~36), and 0.96 for both with the mean read-out. Unlike the image-only models, this
 model, trained on Chinese and English text, links Mandarin word images to photos as well as English ones.
-Spanish and Russian are weaker (0.48 and 0.50 at layer~36).
+Spanish and Russian are weaker (0.48 and 0.50 at layer~36). In a rerun with all seven languages it also
+links French (0.58), Japanese (0.38) and Arabic (0.20) word images to photos at layer~36, where every
+vision model is at chance on Japanese and Arabic (Figure~\ref{fig:rank1}).
 
 \paragraph{Early and late layers.}
 Averaged over all tokens, the routes agree from about layer~12. At the last token, word image to photos
