@@ -471,11 +471,18 @@ depth in brackets); "0.5 at" = first block with rank-1 share at least 0.5; — =
   chance up to block 11 (English 0.04 [0.00, 0.10]) and jumps to 0.90 in its last block.
 - In DINOv3-H English rises first (onset block 29), Russian at 30, Spanish and French at 31. One or two
   blocks apart on 50 concepts is within noise; we do not read an order into it.
-- Qwen links the English word to its photos from about a fifth of its depth (layer 7, 0.14 [0.06, 0.24]),
-  but for the other six languages the onset is between 0.64 and 0.86 of depth, the same late stretch where
-  English jumps (layer 27 0.24 [0.14, 0.36], layer 28 0.64 [0.50, 0.76]).
-- Limits: one rendering per word, 50 concepts, one photo mean per concept; Qwen's layers sit after a
-  vision tower of their own, so its x-axis is not the same kind of depth as the two vision models'.
+- Qwen's English word is only weakly above chance from layer 7 (0.14 [0.06, 0.24]; layer 6 has a lower
+  bound of 0.02, at chance) and stays between 0.10 and 0.26 until layer 27. It reaches 0.5 only at layer
+  28 (0.64 [0.50, 0.76]). With 36 layers each compared to chance, the early onset is weak evidence. For
+  the other six languages the onset is between 0.64 and 0.86 of the language model's depth, the same late
+  stretch where English jumps.
+- Qwen's x-axis counts only its 36 language-model layers. Before them each image passes through Qwen's own
+  32-block vision tower (the one run B trains, `.ledgers/qwen-lora/DECISIONS.md`). Counted over the full
+  path of 68 blocks, the non-English onsets sit at 0.81 to 0.93, close to DINOv3-H's 0.91 to 0.97. So all
+  three models link the word to its photos late; what sets Qwen apart is that it does so for Arabic,
+  Japanese and Mandarin too, not that it does so earlier.
+- CLIP has 12 blocks, so its relative onset moves in steps of 0.08; "1.00" means only the last block.
+- Limits: one rendering per word, 50 concepts, one photo mean per concept.
 
 `results/<user>/core/layers.csv`, `layers_onset.csv`, `layers.png`; `scripts/run_layers.py`, ADR-ZL09.
 
