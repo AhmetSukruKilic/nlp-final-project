@@ -14,17 +14,22 @@ so that they fit (Figure~\ref{fig:lemon}).
 \paragraph{Look-alike spellings.}
 Many Spanish and French names are spelled like the English one (\word{bikini}, \word{volcán}), so a model
 could match them by shape alone. We define spelling similarity as one minus the edit distance over
-length, with accents removed, and call a word a look-alike when this is 0.5 or more. This holds for 13
-Spanish and 15 French words. Russian, Arabic, Japanese and Mandarin share no letters with English.
+length, with accents removed. A word is a \emph{look-alike} when this is 0.5 or more, and has a
+\emph{different spelling} otherwise. 13 Spanish and 15 French words are look-alikes. Russian, Arabic,
+Japanese and Mandarin share no letters with English, but Japanese and Mandarin write 5 of the 50 words with
+the same characters, such as \zh{火山} (volcano).
 
 \paragraph{Photos for the diffusion bridge.}
 For the diffusion step (Section~\ref{sec:method-gen}) we use 5 photos from each of the 950 ImageNet
-classes outside our 50, 4{,}750 photos in all. They never include a word image or a tested class.
+classes outside our 50, 4{,}750 photos in all. We use them to align the representation space of DINOv3-H
+with the space the image generator reads. They never include a word image or a tested class.
 
 \paragraph{Why the dataset is small.}
 This is a reduced version of the paper's protocol. The paper averages each word over 96 photo
 backgrounds and 24 rendering settings and subtracts a scrambled-letter control; we use one plain
 rendering, and rank among 50 candidates rather than 1{,}000. We cut it down to be able to run the
 experiments locally on our own computers, where DINOv3-H only gets through about 7 images per second.
-With the smaller version the main test takes a few minutes. Even with the smaller tests we get similar
-results, although the numbers are not directly comparable with the paper's.
+With the smaller version the main test takes a few minutes. We also recreated the paper's own method
+(96 backgrounds, scrambled-letter control) on our 50 English words, and it gives almost the same scores as
+our plain version: 0.68 against 0.70 for DINOv3-H and 0.88 against 0.90 for CLIP. The numbers are still
+not directly comparable with the paper's, which ranks among 1{,}000 classes.

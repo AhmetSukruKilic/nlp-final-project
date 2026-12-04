@@ -3,17 +3,23 @@
 
 Can an image model read? Partly. DINOv3-H, trained on images alone, matches 70\% of written English words
 to their photos among 50 candidates, and it also links Spanish and Russian words, including many that do
-not look like English. No vision model reads Arabic, Japanese or Mandarin. The diffusion pictures show
-that words the model gets right often carry the concept, while missed words carry little of any concept.
-Qwen2.5-VL links all seven languages to photos, but only once its language model is involved.
+not look like English. No vision model reads Arabic, Japanese or Mandarin. This fits the paper's
+suggested cause, text inside training photos, which is mostly in Latin script, but we cannot test it
+without the training data. Qwen2.5-VL, trained on text in images, reads all seven languages, and its
+vision encoder already links Mandarin words to photos. The diffusion pictures show that missed words
+carry little of any concept, and that Japanese and Mandarin words stay shapes for DINOv3-H.
 
 \paragraph{Limitations.}
 With 50 concepts one word is 2 points, and no difference between DINOv3-H and CLIP survives the
-correction. One person translated all six languages, without a native review. The diffusion results rest
-on 57 example words and one seed per picture.
+correction. The bridge to the image generator is fitted on photos only, and word images look nothing like
+photos, so a weak word picture can partly be the bridge's fault. The diffusion results rest on 57 example
+words and one picture per word. The translations were not checked by native speakers.
 
 \paragraph{Future work.}
 % NOTE: only Ahmet can run all 350 words through the diffusion model with 3 seeds (about 2 to 3 hours).
 % If he does, the diffusion section can report a measured result per language instead of examples.
-A native review of the translations, all 350 words through the diffusion model with several seeds, and a
-better bridge than a linear map, still trained only on photos of untested classes.
+Our Qwen2.5-VL results suggest that a language model is what turns a read word into its meaning, since
+the model reads nearly every word but only finds the meaning for about half. Testing this properly, for
+example by comparing vision-language models with and without multilingual training, was outside the scope
+of this project. Other next steps are all 350 words through the diffusion model with several pictures per
+word, and a bridge that is also checked on images with text.

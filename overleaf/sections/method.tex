@@ -5,61 +5,89 @@ Our roadmap has three steps. We first repeat a smaller version of the paper's te
 the same test in six more languages, and finally turn word vectors into pictures with a diffusion model,
 to see what the model takes a word to mean.
 
-\subsection{Vision models}
+\subsection{Models}
+\label{sec:models}
+The models differ in what they were trained on, and in particular in how much text they have seen
+(Table~\ref{tab:models}).
 \begin{itemize}
-  \item \textbf{DINOv3-H} (DINOv3 ViT-H+) \citep{simeoni2025dinov3}: Unsupervised on images without text.
-  \item \textbf{CLIP-B/16} \citep{radford2021clip}: trained with (mostly English) captions; we use only
-    the image encoder. The reference for a model that has seen language.
-  \item \textbf{Untrained ViT-B} \citep{dosovitskiy2021vit}: random weights. Whatever it scores comes from letter shapes alone; it is
-    the floor.
+  \item \textbf{DINOv3-H} (DINOv3 ViT-H+) \citep{simeoni2025dinov3}: unsupervised on images without text.
+  \item \textbf{CLIP-B/16} \citep{radford2021clip}: trained to match photos with their captions; we use
+    only the image encoder. This is our reference for a model that has an understanding of language.
+  \item \textbf{Untrained ViT-B} \citep{dosovitskiy2021vit}: random weights. Whatever it scores comes
+    from letter shapes alone; it is the floor.
+  \item \textbf{Qwen2.5-VL-3B} \citep{bai2025qwen25vl}: a vision encoder followed by a language model
+    (36 layers). We add it to investigate the language side. It is trained to read text in images
+    (OCR), so it can get the word directly from the pixels.
 \end{itemize}
+
+\begin{table}[htbp]
+\centering
+\caption{What each model was trained on.}
+\label{tab:models}
+\small
+\begin{tabular}{p{0.24\linewidth}p{0.66\linewidth}}
+\toprule
+model & training data \\
+\midrule
+DINOv3-H & 1.7 billion web images, without text or labels \\
+CLIP-B/16 & 400 million web images with captions, mostly English \\
+Untrained ViT-B & none \\
+Qwen2.5-VL-3B & image--text data with much OCR, mostly Chinese and English; a language model trained on text in many languages \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+None of the models was built for multilingual reading, so their training data decides what they can read.
+Text inside web photos is mostly in Latin script, and CLIP's captions are mostly English, so we expect a
+bias towards English and other Latin-script languages. We cannot measure the share of each script in
+the training data, as none of the data sets is public in a form we could check.
 
 \subsection{Retrieval score}
 \label{sec:retrieval}
 Each set of vectors (for example, the 50 Spanish word images, or the 50 photo means) has its own mean
 subtracted, and vectors are compared by cosine similarity. For each query (the word image
 ``\word{ant}'') the 50 candidates (the 50 photo means) are ranked, and a \emph{hit} is the correct
-concept at rank~1. The score is the share of hits among the 50 queries; guessing gives $1/50 = 0.02$.
+concept at rank~1. The score is the share of hits among the 50 queries, the rank-1 accuracy; guessing
+gives $1/50 = 0.02$. For Qwen2.5-VL we take the hidden state of the last token at each layer and score it
+the same way against the model's own vectors for the photos.
 
 We always compare word images against \emph{photos}, not against the English word image, since similar
-spellings are similar pictures. Spanish and French scores are also split into look-alikes and the rest
-(Section~\ref{sec:dataset}).
+spellings are similar pictures.
 
 \paragraph{Statistics.}
 To check that a score is above chance, we shuffle which photos belong to which word and see how often the
 shuffled match is as good as the real one. We do this 10{,}000 times for the vision models and 1{,}000
-times for Qwen2.5-VL. The 95\% intervals come from resampling the 50
-concepts 1{,}000 times; with 50 concepts they are about $\pm 0.12$ wide. To compare two models, we give an interval for the
-difference and run a McNemar test on the concepts where only one of them is right. We fixed 13 of these
-comparisons in advance and correct for them with a Holm--Bonferroni correction.
+times for Qwen2.5-VL. For the 95\% intervals we bootstrap: we draw the 50 concepts with replacement
+1{,}000 times, compute the score each time, and keep the middle 95\% of the scores. With 50 concepts the
+intervals are about $\pm 0.12$ wide.
+
+To compare DINOv3-H and CLIP, we compare the two models language by language, for the seven word to
+photo scores. The interval for the difference comes from the same bootstrap. The p-value comes from a
+McNemar test, which only looks at the concepts where one model is right and the other is wrong. We correct
+the seven p-values with a Holm--Bonferroni correction.
 
 \subsection{Drawing word vectors with a diffusion model}
 \label{sec:method-gen}
 A retrieval score only says whether a word lands on the right photos. To see what a word vector holds, we
 add a step that is not in the original paper: we turn the vector into a picture.
 \begin{enumerate}
-  \item \emph{Word vector.} The word image goes through DINOv3-H (frozen), and we subtract the mean of
-    the 50 words in the same language, as in the retrieval test. This removes ``black text on white'' and
-    keeps what is specific to the word.
-  \item \emph{Bridge.} An image generator cannot take DINOv3-H vectors, so a ridge regression maps them
-    into the CLIP ViT-L/14 image space that the decoder takes as input. It is fitted on the 4{,}750
-    bridge photos, and its strength is picked on a held-out 10\% of them (held-out cosine 0.62).
-  \item \emph{Decoder.} Stable unCLIP \citep{ramesh2022unclip} (the small Stable Diffusion~2.1 version,
-    frozen) draws one picture from the mapped vector, with an empty text prompt, 20 steps and one
-    fixed seed.
-  \item \emph{Scoring.} A separate supervised classifier, ConvNeXt-Tiny \citep{liu2022convnext}, labels
-    each picture, restricted to the 50 concepts. A picture counts as the word's \emph{own} concept, as
-    the concept DINOv3-H \emph{picked} at rank~1, or as \emph{neither}.
+  \item \emph{Word vector.} The word image goes through DINOv3-H, and we subtract the mean of the 50 words
+    in the same language, as in the retrieval test. This removes ``black text on white'' and keeps what
+    is specific to the word.
+  \item \emph{Bridge.} The image generator only takes vectors from its own space, CLIP ViT-L/14. We train a
+    regression model (ridge regression) to map the DINOv3-H embedding space onto that space, using the
+    4{,}750 bridge photos (held-out cosine 0.62).
+  \item \emph{Decoder.} Stable unCLIP \citep{ramesh2022unclip} is a diffusion model: it starts from random
+    noise and removes the noise step by step, guided by the vector, until a picture is left. We give it
+    no text prompt, so the picture depends only on the vector, and the same starting noise for every
+    picture, so that the pictures only differ because the vectors differ.
+  \item \emph{Scoring.} A separate image classifier, ConvNeXt-Tiny \citep{liu2022convnext}, labels each
+    picture as one of the 50 concepts. A picture counts as the word's \emph{own} concept, as the concept
+    DINOv3-H \emph{picked} at rank~1, or as \emph{neither}. Pictures from a small diffusion model are
+    noisy, so this is a rough check, not a precise score.
 \end{enumerate}
-Nothing is trained on word images or on the 50 tested classes. As a best case, the 50 photo means go
-through the same bridge and decoder: if those pictures are not recognised, the bridge or the decoder is
-the problem, not the word vectors. We decode 57 example words across the seven languages, 20 that DINOv3-H
-gets right at rank~1 and 37 that it gets wrong. Shares come with 95\% bootstrap intervals over words.
-
-\subsection{Comparison with a vision-language model}
-\label{sec:method-vlm}
-As a reference for a model that has a language model behind its vision encoder, we run
-\texttt{Qwen/Qwen2.5-VL-3B-Instruct} \citep{bai2025qwen25vl} (36 layers) on the same words. It gets the
-word image, without text, and a prompt that asks nothing. We take the hidden state of the last token at
-each layer and score it against the model's own vectors for the photos, as in
-Section~\ref{sec:retrieval}. We also ask it to read the word back and to give the English word for it.
+We train nothing on word images or on our 50 concepts, so the pipeline cannot have learned the answers
+from the test words. As a baseline, we also send the 50 photo means through it. If those come out right,
+a failed word picture is due to the word vector rather than the bridge or the decoder. We decode 57
+example words across the seven languages, 20 that DINOv3-H gets right at rank~1 and 37 that it gets
+wrong.

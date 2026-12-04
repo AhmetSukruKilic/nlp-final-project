@@ -30,8 +30,9 @@ backgrounds. The two vectors are compared by cosine similarity. Figure from \cit
 \end{figure*}
 
 If reading comes from text in photos, it should follow the languages and scripts that are common in those
-photos. The paper does not ask \emph{which languages an image-only model reads}, and it only shows
-\emph{whether} a word lands on the right photos, not \emph{what} the model takes the word to mean. Our
-objectives are to (1) repeat a smaller version of the test in English, (2) run it in six more languages,
-and (3) draw word vectors as pictures with a diffusion model. A vision-language model serves as a
-reference.
+photos. The paper does not ask \emph{which languages an image-only model reads}, so we test seven. It also
+only shows \emph{whether} a word lands on the right photos, not \emph{what} the model sees in the word.
+We make a small investigation of this with a diffusion model that redraws a vector as a picture. If the
+model redraws a photo of a lemon and the word image ``lemon'', does the picture from the word show a
+lemon, or just text? We compare the vision models with Qwen2.5-VL, a vision-language model that has a
+language model behind its vision encoder.
