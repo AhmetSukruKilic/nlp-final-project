@@ -1,5 +1,5 @@
 # Z02 — D2 run: rank-1 share at every block
-REPO: this · Depends: Z01 · Status: todo
+REPO: this · Depends: Z01 · Status: done (narrowed by ADR-ZL09)
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -111,3 +111,19 @@ EOF
 Expected: tests pass, then `layers ok: 728 rows; last block matches metrics.csv`.
 
 ## Notes
+2026-12-04 (Ahmet's Claude, for M005). **Scope narrowed by ADR-ZL09:** DINOv3-H and CLIP-B/16 only,
+`<lang>_photo` pairs only, one figure `layers.png` (both models + Qwen's `last`/`pixels_photo` on relative
+depth), plus `layers_onset.csv`. Not done (Backlog): `<lang>_en` rows, `untrained_vitb`, per-model PNGs.
+The `## Verification` block above asserts 728 rows / 3 models / 13 pairs; it was run in the ADR-ZL09 form
+(308 rows, 2 models, 7 pairs, same last-block assertion) and passed: `layers ok: 308 rows; last block
+matches metrics.csv`. All 14 last-block `top1` equal `metrics.csv` exactly. `--from-cache` rerun gives
+byte-identical CSVs. Run time on the Mac (MPS): a few minutes for DINOv3-H, 12 s for CLIP.
+
+| model | lang | onset block (rel) | block at 0.5 | last block top1 [95% CI] |
+|---|---|---|---|---|
+| dinov3_h | en | 29 (0.91) | 31 | 0.70 [0.58, 0.82] |
+| dinov3_h | es | 31 (0.97) | — | 0.42 [0.30, 0.56] |
+| dinov3_h | ru | 30 (0.94) | — | 0.30 [0.18, 0.42] |
+| clip_b16 | en | 12 (1.00) | 12 | 0.90 [0.82, 0.98] |
+| clip_b16 | es | 12 (1.00) | — | 0.24 [0.12, 0.36] |
+| clip_b16 | ru | — | — | 0.06 [0.00, 0.14] |

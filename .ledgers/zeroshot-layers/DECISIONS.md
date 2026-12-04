@@ -165,3 +165,28 @@ foundation.
 **Consequences:** Before Z06 starts, re-read `.ledgers/word-vectors/` W02 in case its contract moved. If it differs
 (other function name, only `<l>-en` splits), append an ADR here that maps Z06 onto it — e.g. inverting
 `<l>-en` (target → sources) — and note the coverage cost. Z06 is the only task that touches it.
+
+## ADR-ZL09 — 2026-12-04 — D2 narrowed by M005: two models, word → photos only, Qwen panel, onset table (accepted)
+
+**Context:** `MESSAGES.md` M005 (Uffe, 2026-12-04) asks for D2 before the report deadline (Sun 6 Dec) and
+narrows it; where it differs from Z02/Z03, the message wins. Written before any per-block number was seen.
+
+**Decision:**
+1. Models `dinov3_h` and `clip_b16` only (no `untrained_vitb`). Pairs `<lang>_photo` for all 7 languages
+   only (no `<lang>_en`). `layers.csv` therefore has (32 + 12) x 7 = 308 rows; columns as PLAN's contract.
+2. Read-out, scoring and the last-block check against `metrics.csv` (0.005) as Z02.
+3. One figure `layers.png` instead of `layers_<model>.png`: three panels, DINOv3-H, CLIP-B/16 and Qwen2.5-VL-3B
+   (`results/uffe0520/core/vlm_layers.csv`, `readout == "last"`, `pair == "pixels_photo"`). x = relative
+   depth: block / L for the vision models, layer / 36 for Qwen. Lines for en, es, ru, zh (blue, orange,
+   green, red = matplotlib C0–C3), shaded 95% interval, dotted chance line at 0.02. Caption: Qwen's layer 0
+   comes after its own vision tower; DINOv3-H and CLIP start from raw patches.
+4. `layers_onset.csv` (`model, lang, onset_block, onset_rel, block_at_0.5`) for both vision models and
+   Qwen, all 7 languages. `onset_block` = first block whose `ci_low` > 0.02 and stays > 0.02 at every later
+   block (empty if the last block is not above); NaN `ci_low` counts as not above. `onset_rel` =
+   `onset_block / L` (L = 32, 12, 36). `block_at_0.5` = first block with `top1 >= 0.5`, empty if never.
+   For Qwen, "block" = its `layer` column (0..36).
+5. Z03: a `FINDINGS.md` section with the figure and onset table; the results-page section is optional and
+   skipped here.
+
+**Consequences:** Z02's step list for `<lang>_en`, the untrained model and per-model PNGs is not done; it is
+in the Backlog if wanted later.
