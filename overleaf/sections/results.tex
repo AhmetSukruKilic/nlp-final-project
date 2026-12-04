@@ -1,7 +1,7 @@
 \section{Results}
 \label{sec:results}
 
-\subsection{Image-only models read Latin and Cyrillic script, not Arabic or Han}
+\subsection{Image-only models read Latin scripts, some Russian, and no Arabic nor Han scripts}
 \label{sec:res-core}
 
 \begin{table}[htbp]
@@ -24,9 +24,17 @@ CLIP-B/16       & 0.82--0.98 & 0.12--0.36 & 0.10--0.34 & 0.00--0.14 & \multicolu
 \end{tabular}
 \end{table}
 
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{rank1_by_language.png}
+\caption{The numbers in Table~\ref{tab:core} as a chart: rank-1 share of word image against photo means, per
+language and model. Dashed line: chance (0.02).}
+\label{fig:rank1}
+\end{figure}
+
 \paragraph{English.}
 DINOv3-H, which never saw a text label, matches 35 of 50 written English words to the right photos
-(Table~\ref{tab:core}, Figure~\ref{fig:heatmap}). CLIP matches 45 of 50; the untrained network 2 of 50,
+(Table~\ref{tab:core}, Figures~\ref{fig:rank1} and~\ref{fig:heatmap}). CLIP matches 45 of 50; the untrained network 2 of 50,
 which is chance. This reproduces the direction of the paper's Table~2. The result does not depend on
 which 50 names are drawn: on two further random samples DINOv3-H scores 0.72 and 0.72, CLIP 0.88 and
 0.90, the untrained network 0.02 and 0.00. It also holds for single photos instead of class means: the
