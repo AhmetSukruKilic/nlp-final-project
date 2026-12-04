@@ -1,27 +1,21 @@
-\documentclass[11pt,a4paper]{article}
+\documentclass[11pt]{article}
 
-% ---------- preamble ----------
-\usepackage[utf8]{inputenc}
+% ---------- preamble (ACL camera-ready) ----------
+\usepackage[final]{acl}
+\usepackage{times}
+\usepackage{latexsym}
 \usepackage[T2A,T1]{fontenc}
+\usepackage[utf8]{inputenc}
 \usepackage[russian,english]{babel}
 \usepackage{CJKutf8}
-\usepackage[margin=2.5cm,headheight=14pt]{geometry}
-\usepackage{fancyhdr}
-\usepackage{amsmath,amssymb}
+\usepackage{microtype}
+\usepackage{inconsolata}
 \usepackage{graphicx}
+\usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{xcolor}
-\usepackage{caption}
-\usepackage[numbers]{natbib}
-\usepackage[hidelinks]{hyperref}
 \graphicspath{{figures/}}
-
-% Header on every page, including the title page.
-\pagestyle{fancy}
-\fancyhf{}
-\fancyhead[L]{SDST4011}
-\fancyhead[R]{\thepage}
 
 % Non-Latin words in running text (pdfLaTeX).
 \newcommand{\ru}[1]{\foreignlanguage{russian}{#1}}
@@ -29,14 +23,13 @@
 \newcommand{\word}[1]{\textit{#1}}
 
 % ---------- title block ----------
-\title{Can an Image Model Read?\\[0.3em]
+\title{Can an Image Model Read?\\
   \large Investigating ViT's ability to inherently understand word meanings}
-\author{Uffe (3036713225) \and Ahmet (3036721492) \and Kenji (3036716916)}
-\date{NLP final project, December 2026}
+
+\author{Uffe (3036713225) \And Ahmet (3036721492) \And Kenji (3036716916)}
 
 \begin{document}
 \maketitle
-\thispagestyle{fancy}
 
 \input{sections/abstract}
 \input{sections/introduction}
@@ -46,7 +39,6 @@
 \input{sections/discussion}
 \input{sections/conclusion}
 
-\bibliographystyle{plainnat}
 \bibliography{references}
 
 \appendix

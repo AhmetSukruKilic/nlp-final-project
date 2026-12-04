@@ -1,14 +1,12 @@
 \begin{abstract}
-A vision model that has only ever seen photos turns the picture of the letters ``lemon'' into a vector.
-Does that vector land near its vectors for photos of lemons? \citet{gjoelbye2026} report that it does for
-some image-only vision transformers. We test the claim on 50 ImageNet concepts in seven languages and
-four non-Latin scripts, with three vision models (DINOv3-H, trained on images only; CLIP-B/16,
-trained with English captions; an untrained ViT-B as floor) and one vision-language model
-(Qwen2.5-VL-3B). DINOv3-H matches 70\% of English word images to the right photo class at rank~1 among
-50 (chance 2\%), and also reads Spanish (42\%), French (24\%) and Russian (30\%), including Spanish words that do not look like English and Russian words in another alphabet, while CLIP's non-English scores come almost entirely from look-alike
-spellings. All three vision models are at chance on Arabic, Japanese and Mandarin; for Mandarin this holds in every font we tried. Inside Qwen2.5-VL, the word image, the typed word and photos of the object meet in the late
-layers, for Mandarin as well as English (84\% and 90\% word image to photos at the last token); a word
-written on a photo pulls 40 to 52\% of the photos toward the written concept. A diffusion decoder fed
-DINOv3-H word vectors sometimes draws the named object, and a seven-language comparison shows that the
-language model, not the image generator, is where translations of one concept come together.
+A vision model that has only seen photos turns the picture of the letters ``lemon'' into a vector.
+\citet{gjoelbye2026} report that for some image-only vision transformers this vector lands near the
+model's vectors for photos of lemons. We test the claim on 50 ImageNet concepts in seven languages, with
+three vision models (DINOv3-H, trained on images only; CLIP-B/16, trained with English captions; an
+untrained ViT-B) and the vision-language model Qwen2.5-VL-3B. DINOv3-H matches 70\% of English word
+images to the right photos among 50 (chance 2\%), and also 42\% of Spanish and 30\% of Russian words,
+including many that do not look like English. CLIP's non-English hits come almost only from look-alike
+spellings. No vision model reads Arabic, Japanese or Mandarin. Qwen2.5-VL links Mandarin word images to
+photos as well as English ones (84\% and 90\%), but only in its last layers, and translations of one
+concept come together in its language model.
 \end{abstract}

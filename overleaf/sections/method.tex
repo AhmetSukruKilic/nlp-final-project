@@ -74,18 +74,14 @@ We also run three extra tests on the model:
 Finally, a font test repeats the word image to photo retrieval for all models, with four font styles
 (sans, serif, bold, handwriting) and two size rules.
 
-\subsection{From vectors to pictures, and seven-language agreement}
-To see what a word vector holds, we turn it into a picture. A ridge regression maps DINOv3-H vectors
-(1{,}280 dimensions) into the 768-dimensional CLIP ViT-L/14 space that the Stable unCLIP decoder
-\citep{ramesh2022unclip} takes as input. The map is fitted on 4{,}750 photos from the 950 ImageNet
-classes outside our 50, so it never sees a word image or a tested class. An independent classifier,
-ConvNeXt-Tiny \citep{liu2022convnext}, then labels each drawn picture among all 1{,}000 classes (in the seven-language analysis, among our 50; chance 0.02).
+\subsection{Pictures and seven-language agreement}
+To see what a word vector holds, we turn it into a picture. A ridge regression maps DINOv3-H vectors into
+the CLIP ViT-L/14 space that the Stable unCLIP decoder \citep{ramesh2022unclip} takes as input. It is
+fitted on 4{,}750 photos from the 950 ImageNet classes outside our 50, so it never sees a word image or a
+tested class. ConvNeXt-Tiny \citep{liu2022convnext} then labels each drawn picture.
 
-Finally, for each of the 21 language pairs we ask whether one concept's seven versions stay together
-along two generators. On the \emph{text path} (Qwen2.5-VL) we score word image to word image retrieval
-across languages at the patch embedding (S0), the vision encoder output (S1), the merger output that the
-language model receives (S2), inside the language model, after a question, and at the next-token
-distribution, and we compare the greedy replies. On the \emph{picture path} we score DINOv3-H, the ridge
-bridge, and the re-encoded drawn picture, and compare ConvNeXt labels. Pairs are grouped into
-\emph{clean} pairs (Russian, Arabic, Japanese and Mandarin with English: no shared letters) and
-\emph{Latin} pairs (en--es, en--fr, es--fr).
+For agreement across languages, we score word image to word image retrieval for each of the 21 language
+pairs at each step of two paths: Qwen2.5-VL (patch embedding, vision encoder, merger, language model) and
+the picture path (DINOv3-H, the ridge map, the drawn picture). We group pairs into \emph{clean} pairs
+(Russian, Arabic, Japanese and Mandarin with English: no shared letters) and \emph{Latin} pairs (en--es,
+en--fr, es--fr).

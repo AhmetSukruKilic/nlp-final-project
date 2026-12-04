@@ -2,44 +2,29 @@
 \label{sec:discussion}
 
 \paragraph{What reading from photos would predict.}
-An image-only model has linked the shapes of written words to the look of the objects they name, without
-being trained to read. The language pattern fits the paper's suggested cause, text inside training
-photos: the link exists for English, Spanish, French and Russian and not for Arabic, Japanese or
-Mandarin. If reading comes from text seen in photos, it should follow what was common in those photos.
-We have not measured how common each script is in DINOv3's training data, so this is a consistent story,
-not a tested one.
+The language pattern fits the paper's suggested cause, text inside training photos: the link exists for
+Latin and Cyrillic script and not for Arabic, Japanese or Mandarin. We have not measured how common each
+script is in DINOv3's training data, so this fits the explanation but does not test it.
 
 \paragraph{Caption training helps mostly in English.}
-CLIP-B/16, trained with captions, reads English better than DINOv3-H (0.90 against 0.70), but outside English its hits
-come almost entirely from words that look like English. Its captions were mostly English. DINOv3 saw no captions at all, so whatever text it learned from was inside its photos, in whatever languages those photos contained. Supervision with language buys depth in the caption
-language, not breadth across languages. Breadth across scripts appears once a language model trained on
-those languages is in the loop: Qwen2.5-VL reads Mandarin as well as English, and the seven-language
-analysis shows that translations come together in the step from the merger into the language model.
+CLIP reads English better than DINOv3-H (0.90 against 0.70), but outside English its hits come almost
+only from words that look like English, since its captions were mostly English. DINOv3 learned from text
+inside its photos, in whatever languages those photos had. Mandarin only works once a language model
+trained on it is involved, as in Qwen2.5-VL.
 
 \paragraph{Qwen reads the words but often misses the meaning.}
-Qwen2.5-VL reads nearly every word back (Russian 48 of 50, the other three languages 50 of 50), yet names the English concept for only
-about half of the Spanish, Russian and Mandarin word images. The bottleneck is the step from the read
-string to its meaning, and for Spanish and Russian what the model says agrees with what its last layer
-retrieves. The conflict test shows the other side: once the model has read a word, its meaning competes
-with the picture at the position that writes the reply.
+Qwen2.5-VL reads nearly every word back, but names the English concept for only about half of the
+Spanish, Russian and Mandarin word images. The hard step is going from the read word to its meaning.
 
 \paragraph{Limitations.}
 \begin{itemize}
-  \item \emph{Scale.} 50 concepts per cell: one word is 2 points, and the spelling split rests on 13 to 37
-    words. Only one between-model difference survives multiple-comparison correction.
-  \item \emph{Not the paper's numbers.} We rank among 50, the paper among 1{,}000; we use one plain
-    rendering per word, the paper 96 backgrounds with a control subtracted.
-  \item \emph{Translations.} All six languages were translated by one person and not reviewed by native
-    readers. Some names have no short everyday word in some languages, long words are rendered smaller,
-    some classes are culturally specific (\word{burrito}, \word{bagel}), and Japanese and Mandarin share
-    several identically written words. Japanese katakana loanwords that sound like English are not caught
-    by the spelling split.
-  \item \emph{One vision-language model.} All of Section~\ref{sec:res-vlm} rests on one 3B model; the
-    logit lens is biased toward late layers; the mean read-out includes the input tokens themselves.
-  \item \emph{Generation.} The decoder pilot uses eight hand-picked concepts and one seed per picture; the
-    seven-language analysis uses one seed per picture and one question prompt, and its interval bands are
-    means of per-pair intervals, not intervals for the step means.
-  \item \emph{Scope.} The test links one word's shape to one object's appearance. It is not language
-    understanding, and it does not show that these models cannot represent Arabic, Japanese or Chinese
-    text at all, only that the link to photos is absent.
+  \item \emph{Scale.} With 50 concepts one word is 2 points, and no word-to-photo difference between
+    models survives the Holm--Bonferroni correction.
+  \item \emph{Translations.} One person translated all six languages, with no native review. Some words
+    are long or culturally specific (\word{burrito}, \word{bagel}), and Japanese katakana loanwords that
+    sound like English are not caught by the spelling split.
+  \item \emph{One vision-language model.} Section~\ref{sec:res-vlm} rests on one 3B model.
+  \item \emph{Generation.} Eight hand-picked concepts and one seed per picture.
+  \item \emph{Scope.} The test links a word's shape to an object's look. It does not show that the models
+    cannot represent Arabic, Japanese or Chinese text at all.
 \end{itemize}

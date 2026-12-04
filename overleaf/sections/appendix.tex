@@ -25,3 +25,34 @@ bubble & hare & limo & robin & wool \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\section{Extra figures}
+\label{app:figures}
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\textwidth]{heatmap_dinov3_h.png}
+\caption{DINOv3-H: centered cosine between word images (rows) and photo means (columns), one panel per
+language. A clean diagonal means each word lands on its own photos. Latin and Cyrillic panels show a
+diagonal; Arabic, Japanese and Mandarin do not.}
+\label{fig:heatmap}
+\end{figure*}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{generated_dinov3_h_subset.jpg}
+\caption{Pictures drawn by Stable unCLIP from DINOv3-H vectors (through a ridge map fitted on photos of
+other classes). Columns: the concept's photo mean, then its word image in four languages. Green frame:
+right class in ConvNeXt-Tiny's top~5 of 1{,}000. All images are generated.}
+\label{fig:generated}
+\end{figure}
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\textwidth]{crosslang_flow.png}
+\caption{Cross-language agreement along the text path (Qwen2.5-VL-3B, left) and the picture path
+(DINOv3-H, ridge bridge, Stable unCLIP, right). Top: mean rank-1 share of word image $A \to B$ per step;
+shading is the mean of the per-pair 95\% intervals, not an interval for the mean. Bottom: share of
+concepts with the same final output, against shuffled chance.}
+\label{fig:flow}
+\end{figure*}
