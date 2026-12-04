@@ -7,7 +7,7 @@
 \begin{figure*}[t]
 \centering
     \includegraphics[width=\textwidth]{rank1_by_language.png}
-\caption{Rank-1 accuracy of word image against photo means, per language and model. Qwen2.5-VL-3B: last
+\caption{Rank-1 accuracy of word image against the average photo representation of each object, per language and model. Qwen2.5-VL-3B: last
 token at the final layer (36). Dashed line: chance (0.02). Table~\ref{tab:core} in the appendix gives the numbers with 95\% intervals.}
 \label{fig:rank1}
 \end{figure*}
@@ -27,24 +27,24 @@ DINOv3-H still matches 15 of 50, including \ru{муха} (fly) and \ru{носо�
 
 \begin{table}[htbp]
 \centering
-\caption{Rank-1 accuracy against photos for Spanish and French, split by spelling: look-alikes of the
-English name, and words with a different spelling (number of words in brackets).}
+\caption{Rank-1 accuracy of Spanish and French word images, split into words spelled like the English name
+(look-alikes) and words spelled differently. $n$: number of words.}
 \label{tab:spelling}
 \small
-\begin{tabular}{llcc}
+\begin{tabular}{lccc}
 \toprule
-model & language & look-alike & different spelling \\
+words & $n$ & DINOv3-H & CLIP-B/16 \\
 \midrule
-DINOv3-H  & Spanish & 0.77 (13) & \textbf{0.30} (37) \\
-DINOv3-H  & French  & 0.60 (15) & 0.09 (35) \\
-CLIP-B/16 & Spanish & 0.77 (13) & 0.05 (37) \\
-CLIP-B/16 & French  & 0.60 (15) & 0.06 (35) \\
+Spanish, look-alike & 13 & 0.77 & 0.77 \\
+Spanish, different spelling & 37 & \textbf{0.30} & 0.05 \\
+French, look-alike & 15 & 0.60 & 0.60 \\
+French, different spelling & 35 & 0.09 & 0.06 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Table~\ref{tab:paired} compares the two models language by language. CLIP is ahead on English, DINOv3-H on
-Spanish and Russian, but with 50 concepts none of the differences survives the Holm--Bonferroni
+Spanish and Russian, but with 50 objects none of the differences survives the Holm--Bonferroni
 correction. Russian comes closest (adjusted $p = 0.052$).
 
 \begin{table}[htbp]
@@ -67,8 +67,8 @@ other three & $\le 0.02$ & & 1.00 \\
 \end{table}
 
 \paragraph{Arabic, Japanese and Mandarin.}
-No vision model matches Arabic, Japanese or Mandarin words to photos above chance (0.00 to 0.04). It is
-not the font: with four font styles and two size rules, DINOv3-H stays between 0.00 and 0.04 on Mandarin.
+None of the three vision models matches Arabic, Japanese or Mandarin words to photos above chance (0.00
+to 0.04); only Qwen2.5-VL does (Section~\ref{sec:res-vlm}). It is not the font: with four font styles and two size rules, DINOv3-H stays between 0.00 and 0.04 on Mandarin.
 
 \subsection{Which languages look alike to the models}
 \label{sec:res-lang}
@@ -95,7 +95,7 @@ and Qwen2.5-VL links every pair, most strongly English and Mandarin.
 Qwen2.5-VL matches word images to photos in every language at its final layer (Figure~\ref{fig:rank1}):
 0.90 for English and 0.84 for Mandarin, and also 0.38 for Japanese and 0.20 for Arabic, where every vision
 model is at chance. Its OCR training shows: at layer~36, the word image lands on the typed word for 0.80
-to 0.96 of the concepts in every language.
+to 0.96 of the objects in every language.
 
 The different parts of the model seem to do different work. Averaged over all tokens, the input to the
 language model (layer~0), which is the output of the vision encoder, already matches Mandarin word images
@@ -114,17 +114,17 @@ word images. Reading the word is easy for it; getting to the meaning is the hard
 \centering
 \includegraphics[width=\textwidth]{decode_grid.png}
 \caption{Pictures Stable unCLIP draws from DINOv3-H vectors, through the ridge bridge. First column: the
-concept's photo mean (baseline); then its word image in each language. Frame: green when ConvNeXt-Tiny
-sees the word's own concept, red when it sees the concept DINOv3-H picked at rank~1, grey for neither.
+object's average photo representation (baseline); then its word image in each language. Frame: green when ConvNeXt-Tiny
+sees the word's own object, red when it sees the object DINOv3-H picked at rank~1, grey for neither.
 All images are generated.}
 \label{fig:decode}
 \end{figure*}
 
-As a baseline for recreating images, we first draw the 50 photo means: ConvNeXt-Tiny labels 40 of the 50
-pictures (0.80, interval 0.70 to 0.90) as their own concept, so the bridge and the decoder can draw our
-concepts. Words that DINOv3-H gets right give a picture of their own concept for 10 of 20 words (0.50,
-0.25 to 0.70). Words it gets wrong almost never do (1 of 37), and only 2 of 37 give the concept the model
-picked instead, so a missed word holds little of any concept.
+As a baseline for recreating images, we first draw the 50 average representations: ConvNeXt-Tiny labels 40 of the 50
+pictures (0.80, interval 0.70 to 0.90) as their own object, so the bridge and the decoder can draw our
+objects. Words that DINOv3-H gets right give a picture of their own object for 10 of 20 words (0.50,
+0.25 to 0.70). Words it gets wrong almost never do (1 of 37), and only 2 of 37 give the object the model
+picked instead, so a missed word holds little of any object.
 
 The pictures follow the language pattern (Figure~\ref{fig:decode}). English and Spanish \word{lemon} give
 fruit, and \word{bathtub} gives a bathtub in English, Spanish and Russian. Japanese and Mandarin words

@@ -1,11 +1,11 @@
 \begin{abstract}
 \citet{gjoelbye2026} report that image-only vision transformers place a picture of a written word, such
 as ``lemon'', near their photos of lemons. We repeat a smaller version of their test on 50 ImageNet
-concepts in seven languages, with DINOv3-H (images only), CLIP-B/16 (English captions) and an untrained
+objects in seven languages, with DINOv3-H (images only), CLIP-B/16 (English captions) and an untrained
 ViT-B. DINOv3-H matches 70\% of English word images to the right photos among 50, and also
 42\% of Spanish and 30\% of Russian words, but no Arabic, Japanese or Mandarin words. We then turn word
 vectors into pictures with a diffusion model. Photo vectors are redrawn as the right object 80\% of the
 time, words that DINOv3-H gets right 50\%, and words it gets wrong almost never, so a missed word holds
-little of any concept. A vision-language model, Qwen2.5-VL, links all seven languages to photos, but only
+little of any object. A vision-language model, Qwen2.5-VL, links all seven languages to photos, but only
 in its last layers.
 \end{abstract}

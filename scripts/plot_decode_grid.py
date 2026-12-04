@@ -1,6 +1,6 @@
 """Report figure: pictures Stable unCLIP draws from DINOv3-H vectors, for a few concepts in all languages.
 
-Columns: the concept's photo mean (best case), then its word image in each of the seven languages. Frame:
+Columns: the average photo representation (baseline), then its word image in each of the seven languages. Frame:
 green when ConvNeXt-Tiny (restricted to the 50 concepts) sees the word's own concept, red when it sees the
 concept DINOv3-H picked at rank 1, grey for neither. Reads results/uffe0520/core/nn_decode_dinov3_h.csv and
 the single pictures under <pictures>/generated/dinov3_h/nn_decode/ (gitignored, so pass --root to a
@@ -27,7 +27,7 @@ TABLE = ROOT / CORE / "nn_decode_dinov3_h.csv"
 OUT = ROOT / "overleaf" / "figures" / "decode_grid.png"
 
 CONCEPTS = ["lemon", "bathtub", "bell", "wool"]
-COLUMNS = [("photo", "photo mean"), ("en", "English"), ("es", "Spanish"), ("fr", "French"),
+COLUMNS = [("photo", "average photo"), ("en", "English"), ("es", "Spanish"), ("fr", "French"),
            ("ru", "Russian"), ("ar", "Arabic"), ("ja", "Japanese"), ("zh", "Mandarin")]
 FRAME = {"true": "#2ca02c", "pick": "#d62728", "neither": "#999999"}
 

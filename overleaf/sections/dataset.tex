@@ -1,10 +1,11 @@
 \section{Dataset}
 \label{sec:dataset}
 
-\paragraph{Concepts and photos.}
+\paragraph{Objects and photos.}
 We draw 50 class names at random (seed~0) from the 200 curated ImageNet class names of
-\citet{gjoelbye2026} (Appendix~\ref{app:concepts}). Each concept has 20 ImageNet validation photos
-\citep{russakovsky2015imagenet}, and we use their mean vector as the concept's photo representation.
+\citet{gjoelbye2026} (Appendix~\ref{app:concepts}). Each object has 20 ImageNet validation photos
+\citep{russakovsky2015imagenet}, and we use the mean of their vectors as the object's \emph{average representation}. So the word image
+``\word{lemon}'' is compared with an average representation of lemon photos, not with one single photo.
 
 \paragraph{Word images in seven languages.}
 Each name is translated into Spanish, French, Russian, Arabic, Japanese and Mandarin, which gives 350
