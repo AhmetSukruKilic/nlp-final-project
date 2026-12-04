@@ -15,6 +15,7 @@ experiments locally on our own computers, where DINOv3-H only gets through about
 the smaller version the main test takes a few minutes. Even with the smaller tests we get similar results, although the numbers are not directly comparable with the paper's.
 
 \subsection{Retrieval score}
+\label{sec:retrieval}
 Each set of vectors (for example, the 50 Spanish word images, or the 50 photo means) has its own mean
 subtracted, and vectors are compared by cosine similarity. For each query (the word image
 ``\word{ant}'') the 50 candidates (the 50 photo means) are ranked, and a \emph{hit} is the correct
@@ -65,24 +66,29 @@ look-alike when this is 0.5 or more. Scores are reported separately for look-ali
     the floor.
 \end{itemize}
 
-\subsection{How we test Qwen2.5-VL} 
-We run \texttt{Qwen/Qwen2.5-VL-3B-Instruct} (36 blocks, width 2048) on the same 50 concepts in English,
-Spanish, Russian and Mandarin. Each concept enters by three routes through one template that asks
-nothing: (a) \emph{pixels}, the word image with an empty text slot; (b) \emph{text}, a blank white image
-with the word typed in the slot; (c) \emph{photo}, a photo with an empty slot, hidden states averaged
-over the concept's 20 photos. We read each layer in two ways, both fixed before any result was seen:
-\emph{last}, the hidden state at the final template token, and \emph{mean}, the mean over all token
-positions. Retrieval is scored as above, per layer.
+\subsection{How we test Qwen2.5-VL}
+We run \texttt{Qwen/Qwen2.5-VL-3B-Instruct} (36 layers) on the same 50 concepts in English, Spanish,
+Russian and Mandarin. We give it each concept in three ways, with the same prompt that asks nothing:
+\begin{itemize}
+  \item \emph{word image}: the picture of the word, and no text;
+  \item \emph{typed word}: a blank white image, with the word typed as text;
+  \item \emph{photo}: a photo of the concept, and no text. We average over its 20 photos.
+\end{itemize}
+At each layer we take two vectors: the hidden state of the last token (\emph{last}), and the mean over all
+tokens (\emph{mean}). We chose both before seeing any results. Retrieval is then scored as in
+Section~\ref{sec:retrieval}, layer by layer.
 
-On top of this we run three probes on the same model:
-a \emph{logit lens} at the last token, tracking the rank of the Mandarin and the English name among the
-151{,}936 vocabulary tokens;
-a \emph{conflict test}, where each photo carries the written name of a different concept in a white label
-box, against two baselines (no text, and a random non-word of the same length);
-and a \emph{behaviour test}, where the model is asked (greedy decoding) for the English word for what the
-input shows, and word images are also asked to read the word back.
-A font test repeats the word-image-to-photo retrieval for all models with four styles (sans, serif, bold,
-handwriting) and two size rules.
+We also run three extra tests on the model:
+\begin{itemize}
+  \item \emph{Logit lens}: at the last token of each layer, we check how high the Mandarin and the English
+    name rank among all 151{,}936 tokens.
+  \item \emph{Conflict test}: each photo gets the written name of a different concept in a white box. We
+    compare with photos with no text and with a random non-word of the same length.
+  \item \emph{Behaviour test}: we ask the model for the English word for what it sees, and ask it to read
+    the word images back.
+\end{itemize}
+Finally, a font test repeats the word image to photo retrieval for all models, with four font styles
+(sans, serif, bold, handwriting) and two size rules.
 
 \subsection{From vectors to pictures, and seven-language agreement}
 To see what a word vector holds, we turn it into a picture. A ridge regression maps DINOv3-H vectors
