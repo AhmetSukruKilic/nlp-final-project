@@ -1,5 +1,6 @@
 """Frozen encoders. Embedding = class token of the final transformer block, before the final norm
-(the paper's choice), no projection head."""
+(the paper's choice), no projection head. `enc(images, every_block=True)` returns the class token after
+every block instead, (N, L, D), in block order 1..L; its last block equals `enc(images)`."""
 
 from __future__ import annotations
 
@@ -58,10 +59,34 @@ class Encoder:
             cls = self._model(pixel_values=x, output_hidden_states=True).hidden_states[-1][:, 0]
         return cls.float().cpu().numpy()
 
-    def __call__(self, images: np.ndarray, batch_size: int = BATCH_SIZE) -> np.ndarray:
-        """(N,224,224,3) uint8 -> (N,D) float32."""
+    @torch.no_grad()
+    def _forward_blocks(self, images: np.ndarray) -> np.ndarray:
+        """(B,224,224,3) uint8 -> (B,L,D): class token after each transformer block, before the final norm."""
+        x = torch.from_numpy(images).to(self._device).float() / 255.0
+        x = (x.permute(0, 3, 1, 2) - self._mean) / self._std
+        if self._spec.loader == "timm":
+            outs: list[torch.Tensor] = []
+            hooks = [blk.register_forward_hook(lambda mod, inp, out: outs.append(out[:, 0]))
+                     for blk in self._model.blocks]
+            try:
+                self._model.forward_features(x)
+            finally:
+                for h in hooks:
+                    h.remove()
+                self._pre_norm.pop("x", None)
+            cls = torch.stack(outs, dim=1)
+        else:
+            hidden = self._model(pixel_values=x, output_hidden_states=True).hidden_states[1:]
+            cls = torch.stack([h[:, 0] for h in hidden], dim=1)
+        return cls.float().cpu().numpy()
+
+    def __call__(self, images: np.ndarray, batch_size: int = BATCH_SIZE, every_block: bool = False) -> np.ndarray:
+        """(N,224,224,3) uint8 -> (N,D) float32; with every_block=True, (N,L,D), one class token per block."""
         if images.ndim != 4 or images.shape[1:] != (224, 224, 3) or images.dtype != np.uint8:
             raise ValueError(f"expected (N,224,224,3) uint8, got {images.shape} {images.dtype}")
+        if every_block:
+            return np.concatenate([self._forward_blocks(images[i:i + batch_size])
+                                   for i in range(0, len(images), batch_size)])
         return np.concatenate([self._forward(images[i:i + batch_size]) for i in range(0, len(images), batch_size)])
 
 

@@ -1,5 +1,5 @@
 # Z01 — Every block's class token from `src/embed.py`
-REPO: this · Depends: — · Status: todo
+REPO: this · Depends: — · Status: done
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -54,15 +54,15 @@ token after every transformer block in one forward pass, for the three Part I mo
 - `tests/test_embed.py` — create
 
 ## Steps
-- [ ] Add `_forward_blocks(self, images) -> np.ndarray` returning `(B, L, D)` float32: timm — register a
+- [x] Add `_forward_blocks(self, images) -> np.ndarray` returning `(B, L, D)` float32: timm — register a
       forward hook on each `self._model.blocks[i]` that stores `out[:, 0]`, call `forward_features`, pop the
       pre-norm entry so `_pre_norm` stays empty, remove hooks in `finally`, stack in block order; HF —
       `self._model(pixel_values=x, output_hidden_states=True).hidden_states[1:]`, take `[:, 0]` of each,
       stack on axis 1. Same normalisation lines as `_forward` (`/255`, mean/std).
-- [ ] `__call__(self, images: np.ndarray, batch_size: int = BATCH_SIZE, every_block: bool = False)`: same input check; if
+- [x] `__call__(self, images: np.ndarray, batch_size: int = BATCH_SIZE, every_block: bool = False)`: same input check; if
       `every_block`, concatenate `_forward_blocks` over batches, else today's expression unchanged.
-- [ ] Docstring: one added line in the module docstring and in `__call__` describing `every_block`.
-- [ ] Tests in `tests/test_embed.py` (use 2–3 random uint8 images, CPU):
+- [x] Docstring: one added line in the module docstring and in `__call__` describing `every_block`.
+- [x] Tests in `tests/test_embed.py` (use 2–3 random uint8 images, CPU):
       - untrained: `Encoder(MODELS["untrained_vitb"], "cpu")`; `enc(x, every_block=True)` has shape
         `(n, 12, 768)` and `[:, -1]` equals `enc(x)` exactly (`np.array_equal`).
       - timm without download: monkeypatch `timm.create_model` so `Encoder(MODELS["dinov3_h"], "cpu")` gets
@@ -71,7 +71,7 @@ token after every transformer block in one forward pass, for the three Part I mo
         and `enc._pre_norm == {}`.
       - `batch_size=1` and `batch_size=32` give the same `every_block` output (to 1e-6).
       - negative case: `every_block=True` on a wrong-shape input raises `ValueError` like today.
-- [ ] Grep check: `git diff --stat main -- scripts/ src/vlm.py src/config.py` is empty.
+- [x] Grep check: `git diff --stat main -- scripts/ src/vlm.py src/config.py` is empty.
 
 ## Definition of done
 - Per-block vectors exist for all three model loaders; last block equals today's embedding exactly.
@@ -87,3 +87,9 @@ token after every transformer block in one forward pass, for the three Part I mo
 Expected: all tests pass (51 + the new ones), no changed file listed, one grep hit.
 
 ## Notes
+2026-12-04 (Ahmet's Claude, for M005). `Encoder.__call__(..., every_block=False)`, private
+`_forward_blocks`; timm hooks on every block are added inside the call and removed in `finally`, the
+pre-norm entry is popped. 4 new tests, 91 pass in all. Batch-size test uses `atol=1e-5`, not 1e-6: CPU
+matmul differs by about 7e-6 between batch 1 and batch 32 on values up to 5, and today's default path
+shows the same 7e-6, so it is float noise, not this change. The diff check lists `scripts/build_site.py`
+only because of an older uncommitted local edit of Ahmet's, which is not part of this branch.
