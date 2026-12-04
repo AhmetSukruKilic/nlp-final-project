@@ -75,18 +75,20 @@ not the font: with four font styles and two size rules, DINOv3-H stays between 0
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{language_matrix.png}
-\caption{Rank-1 accuracy of a word image (row language) against the 50 word images of another language
-(column). Qwen2.5-VL-3B: last token at layer 36.}
+\includegraphics[width=\textwidth]{language_matrix_dinov3.png}
+\caption{DINOv3-H, word image in language A against the 50 word images of language B. Left: rank-1
+accuracy (chance 0.02). Right: centered gap, the mean cosine between a word and its own translation minus
+the mean cosine to the other 49 words.}
 \label{fig:langmatrix}
 \end{figure*}
 
 We also match word images between languages (Figure~\ref{fig:langmatrix}). For DINOv3-H, English,
-Spanish, French and Russian form one group (0.22 to 0.50), while Arabic, Japanese and Mandarin are not
-matched to any other language. The one exception is Mandarin to Japanese (0.14), but the untrained network
-gets the same (0.16), so this comes from the characters the two languages share, not from meaning. CLIP
-links the Latin-script languages, and Japanese and Mandarin through their shared characters. Qwen2.5-VL links every pair, most strongly English and Mandarin
-(0.78 and 0.76).
+Spanish, French and Russian form one group (rank-1 accuracy 0.22 to 0.50, gap 0.18 to 0.35), while Arabic
+is not linked to any other language. Japanese and Mandarin are only linked to each other (gap 0.16 both
+ways, against about 0.01 to the rest). The untrained network matches them just as well (0.16), so this
+comes from the characters the two languages share, not from meaning. The same matrices for CLIP and
+Qwen2.5-VL are in the appendix (Figure~\ref{fig:langmatrix-all}): CLIP links the Latin-script languages,
+and Qwen2.5-VL links every pair, most strongly English and Mandarin.
 
 \subsection{Qwen2.5-VL reads all seven languages}
 \label{sec:res-vlm}
