@@ -10,7 +10,22 @@ We draw 50 class names at random (seed~0) from the 200 curated ImageNet class na
 \paragraph{Word images in seven languages.}
 Each name is translated into Spanish, French, Russian, Arabic, Japanese and Mandarin, which gives 350
 words. Each word is rendered once, black on white, in one font per script, with long words drawn smaller
-so that they fit (Figure~\ref{fig:lemon}). Like \citet{gjoelbye2026}, who vary the typography, we check
+so that they fit (Figure~\ref{fig:words}).
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{word_examples.png}
+\caption{Word images for three of the 50 objects, rendered as the models see them (cropped to the middle
+half in height). \word{volcano} is a look-alike in Spanish and French, \word{ant} is spelled differently
+in every language, and Japanese and Mandarin write \word{volcano} with the same characters.}
+\label{fig:words}
+\end{figure*}
+
+The scripts give quite different pictures. The median word has 6 to 7 letters in the Latin-script
+languages and Russian, but 3 characters in Japanese and 2 in Mandarin, so Japanese and Mandarin words are
+drawn large: the text covers 9\% of the image for Mandarin against about 3\% for the Latin-script
+languages. Long words are drawn smaller, 7 of the 50 in English and about 20 in Spanish, French and
+Russian. Like \citet{gjoelbye2026}, who vary the typography, we check
 that the results do not depend on the font. We draw the English, Spanish, Russian and Mandarin words in
 four styles (sans, serif, bold and handwriting) and with two size rules (each language's own size, or
 64 pixels for all), which gives 8 renderings per word.

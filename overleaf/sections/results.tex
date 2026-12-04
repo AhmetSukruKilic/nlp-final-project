@@ -25,7 +25,9 @@ English word with a little noise. Table~\ref{tab:spelling} therefore splits the 
 On look-alikes DINOv3-H and CLIP score the same (0.77 for Spanish), so these hits can come from the
 English-looking letters alone. On words with a different spelling, such as \word{hormiga} (ant) and
 \word{cerdo} (pig), CLIP falls to chance (0.05), while DINOv3-H still gets 0.30 right. These words cannot
-be matched through English, so this is our evidence that DINOv3-H reads some Spanish. French words with
+be matched through English, so this is our evidence that DINOv3-H reads some Spanish. The difference is
+significant: on 9 of these words DINOv3-H is right and CLIP wrong, and on none the other way around
+(McNemar $p = 0.02$ after correction, Table~\ref{tab:spelling}). French words with
 a different spelling mostly fail for both models. Russian shares no letters with English, and DINOv3-H
 still matches 30\% of the Russian words, including \ru{муха} (fly) and \ru{носок} (sock), against 6\%
 for CLIP.
@@ -33,18 +35,19 @@ for CLIP.
 \begin{table}[htbp]
 \centering
 \caption{Rank-1 accuracy of Spanish and French word images, split into words spelled like the English name
-(look-alikes) and words spelled differently. $n$: number of words.}
+(look-alike) and words spelled differently (different). $n$: number of words. $p$: McNemar test of DINOv3-H against
+CLIP on the same words, Holm--Bonferroni corrected over the four rows.}
 \label{tab:spelling}
 \small
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{lccc}
+\begin{tabular}{lcccc}
 \toprule
-words & $n$ & DINOv3-H & CLIP-B/16 \\
+words & $n$ & DINOv3-H & CLIP-B/16 & $p$ \\
 \midrule
-Spanish, look-alike & 13 & 0.77 & 0.77 \\
-Spanish, different spelling & 37 & \textbf{0.30} & 0.05 \\
-French, look-alike & 15 & 0.60 & 0.60 \\
-French, different spelling & 35 & 0.09 & 0.06 \\
+Spanish, look-alike & 13 & 0.77 & 0.77 & 1.00 \\
+Spanish, different & 37 & \textbf{0.30} & 0.05 & \textbf{0.02} \\
+French, look-alike & 15 & 0.60 & 0.60 & 1.00 \\
+French, different & 35 & 0.09 & 0.06 & 1.00 \\
 \bottomrule
 \end{tabular}
 \end{table}
