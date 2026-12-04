@@ -253,6 +253,10 @@ analysis.
   Part I set (50 concepts, 7 languages, 1,000 photos). For each block: rank-1 share of word against
   photos, per language, plus the spelling-only score (word against the English word) to see where form
   and meaning separate. Photos are embedded once per block; about 4 minutes extra per model.
+  Built (2026-12-04, ADR-ZL09) as `src/layers.py` + `scripts/run_layers.py` for DINOv3-H and CLIP-B/16,
+  word → photos only: `block` is 1-based (1 = output of the first block); `layers.csv` adds `lang,
+  against, n, ci_low, ci_high, median_rank`; `layers.png` puts both models next to Qwen's `last` read-out
+  on relative depth; `layers_onset.csv` gives the first block whose interval stays above chance.
 - **Output:** `why_regression.csv` (`model, lang, feature, coef, ci_low, ci_high, auc`), `layers.csv`
   (`model, block, pair, top1`), `layers_<model>.png`.
 

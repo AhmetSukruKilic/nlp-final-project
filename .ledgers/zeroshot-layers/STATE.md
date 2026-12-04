@@ -56,8 +56,8 @@ Statuses: todo → in_progress → done → (blocked if waiting on user).
 
 | ID | Title | Repo | Status | Depends on |
 |----|-------|------|--------|------------|
-| Z01 | Every block's class token from `src/embed.py` | | todo | — |
-| Z02 | D2 run: rank-1 share at every block | | todo | Z01 |
+| Z01 | Every block's class token from `src/embed.py` | | done | — |
+| Z02 | D2 run: rank-1 share at every block (narrowed, ADR-ZL09) | | done | Z01 |
 | Z03 | D2 write-up: FINDINGS section and results-page plot | | todo | Z02 |
 | Z04 | Zero-shot metrics module | | todo | — |
 | Z05 | 200-class photo manifest and centering set | | todo | — |
@@ -92,5 +92,7 @@ D2: Z01 → Z02 → Z03. C: (owner confirms ADRs → Z07) + (word-vectors E0 →
   trigger: owner asks for multilingual CLIP comparison after Z08.
 - **D2 for C** (classification accuracy per block) — trigger: Z02 shows a clear block where meaning appears
   and the owner wants it on 200 classes.
+- **Rest of Z02 (ADR-ZL09 skipped it):** `<lang>_en` per block, `untrained_vitb`, `layers_<model>.png` —
+  trigger: owner wants form vs meaning per block after the report.
 - **Reuse `bridge_dinov3_h.npz` rows for the centering set** to save about 10 minutes of DINOv3-H — trigger:
   Z08's run time is a problem.
