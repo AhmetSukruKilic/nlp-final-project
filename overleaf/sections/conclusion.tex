@@ -3,12 +3,15 @@
 
 Can an image model read? Partly. DINOv3-H, trained on images alone, matches 70\% of written English words
 to their photos among 50 candidates, and it also links Spanish and Russian words, including many that do
-not look like English. Neither it nor CLIP reads Arabic, Japanese or Mandarin, in any font we tried.
-Qwen2.5-VL, which has a language model trained on Chinese and English, links Mandarin word images to
-photos as well as English ones, late in the network.
+not look like English. No vision model reads Arabic, Japanese or Mandarin. The diffusion pictures show
+that words the model gets right often carry the concept, while missed words carry little of any concept.
+Qwen2.5-VL links all seven languages to photos, but only once its language model is involved.
 
-Next steps would be a native review of the translations, a multilingual CLIP as a further reference, and
-a check of whether the image-only models can tell Arabic, Japanese and Mandarin words apart at all.
+\paragraph{Limitations.}
+With 50 concepts one word is 2 points, and no difference between DINOv3-H and CLIP survives the
+correction. One person translated all six languages, without a native review. The diffusion results rest
+on 57 example words and one seed per picture.
 
-\paragraph{Code and data.} All numbers in this report come from the project repository
-(\texttt{results/<user>/core/}); each experiment is one script (see the repository README).
+\paragraph{Future work.}
+A native review of the translations, all 350 words through the diffusion model with several seeds, and a
+better bridge than a linear map, still trained only on photos of untested classes.

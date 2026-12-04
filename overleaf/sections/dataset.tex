@@ -1,0 +1,30 @@
+\section{Dataset}
+\label{sec:dataset}
+
+\paragraph{Concepts and photos.}
+We draw 50 class names at random (seed~0) from the 200 curated ImageNet class names of
+\citet{gjoelbye2026} (Appendix~\ref{app:concepts}). Each concept has 20 ImageNet validation photos
+\citep{russakovsky2015imagenet}, and we use their mean vector as the concept's photo representation.
+
+\paragraph{Word images in seven languages.}
+Each name is translated into Spanish, French, Russian, Arabic, Japanese and Mandarin, which gives 350
+words. Each word is rendered once, black on white, in one font per script, with long words drawn smaller
+so that they fit (Figure~\ref{fig:lemon}).
+
+\paragraph{Look-alike spellings.}
+Many Spanish and French names are spelled like the English one (\word{bikini}, \word{volcán}), so a model
+could match them by shape alone. We define spelling similarity as one minus the edit distance over
+length, with accents removed, and call a word a look-alike when this is 0.5 or more. This holds for 13
+Spanish and 15 French words. Russian, Arabic, Japanese and Mandarin share no letters with English.
+
+\paragraph{Photos for the diffusion bridge.}
+For the diffusion step (Section~\ref{sec:method-gen}) we use 5 photos from each of the 950 ImageNet
+classes outside our 50, 4{,}750 photos in all. They never include a word image or a tested class.
+
+\paragraph{Why the dataset is small.}
+This is a reduced version of the paper's protocol. The paper averages each word over 96 photo
+backgrounds and 24 rendering settings and subtracts a scrambled-letter control; we use one plain
+rendering, and rank among 50 candidates rather than 1{,}000. We cut it down to be able to run the
+experiments locally on our own computers, where DINOv3-H only gets through about 7 images per second.
+With the smaller version the main test takes a few minutes. Even with the smaller tests we get similar
+results, although the numbers are not directly comparable with the paper's.
