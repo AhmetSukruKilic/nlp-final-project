@@ -1,4 +1,4 @@
-"""Qwen2.5-VL-3B embeddings at every stage, 7 languages, shared by the crosslang and qwen-lora ledgers (C11).
+"""Qwen2.5-VL-3B embeddings at every stage, 7 languages, used by the crosslang ledger (C11).
 
     python -m scripts.run_qwen_states --smoke   # 3 concepts, 2 photos each: checks shapes and hooks, writes nothing
     python -m scripts.run_qwen_states           # 50 concepts, 7 languages: word images, typed words, 1,000 photos

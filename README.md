@@ -26,8 +26,8 @@ Interactive results page: open `site/index.html` in a browser. Rebuild it after 
 - `scripts/fetch_photos.py`, `scripts/run_core.py`, `scripts/seed_check.py` (same test on other random samples),
   `scripts/nearest_photos.py` (nearest single photos per word), `scripts/generate.py` (draw pictures from
   word embeddings with a diffusion decoder; about 7 GB of downloads, 11 s per picture).
-- `legacy/`: the earlier full reproduction pipeline, frozen and unused. Its imports assume the old
-  layout; to run it, check out `feature/reproduction-pipeline`.
+- `legacy/`: only the frozen renderer (`legacy/src`) and photo backgrounds that `scripts/paper_protocol.py`
+  loads for the paper's own word-vector method. The full earlier pipeline is on `feature/reproduction-pipeline`.
 
 ## Team rules
 
