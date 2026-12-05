@@ -7,7 +7,7 @@ We draw 50 class names at random (seed~0) from the 200 curated ImageNet class na
 \citep{russakovsky2015imagenet}, and we use the mean of their vectors as the object's \emph{average representation}. So the word image
 ``\word{lemon}'' is compared with an average representation of lemon photos, which is created by the mean embedding of 20 photos labelled ``lemon''.
 
-\paragraph{Translated word images in seven languages.}
+\paragraph{Translating word images in seven languages.}
 Each word is translated into Spanish, French, Russian, Arabic, Japanese and Mandarin, which gives 350
 words. Each word is rendered once, black on white, in one font per script, with long words drawn smaller
 so that they fit (see the examples in Figure~\ref{fig:words}).
@@ -22,16 +22,16 @@ in every language, and Japanese and Mandarin write \word{volcano} with the same 
 \end{figure*}
 
 Looking at the seven scripts, the median word has 6 to 7 letters in the Latin-script
-languages and Russian, but 3 characters in Japanese and 2 in Mandarin, so Japanese and Mandarin words are made larger: the text covers 9\% of the image for Mandarin against about 3\% for the Latin based languages. The longer words are drawn smaller, which affected 7 of the 50 words in English and about 20 in Spanish, French and
-Russian. Like \citet{gjoelbye2026}, who vary the typography, we also check
+languages and Russian, but 3 characters in Japanese and 2 in Mandarin, so Japanese and Mandarin words are made larger: the text covers 9\% of the image for Mandarin against about 3\% for the Latin based languages. The longer words are drawn smaller, which affected 14\% of the English words and about 40\% of the Spanish, French and
+Russian words. Like \citet{gjoelbye2026}, who vary the typography, we also check
 that the results are independent of the font. We draw the English, Spanish, Russian and Mandarin words in
 four styles (sans, serif, bold and handwriting) and with two sizes (each language's own size, or
 64 pixels for all), which gives 8 renderings per word.
 
 \paragraph{Similar spellings.}
 Many Spanish and French names are spelled like the English one (\word{bikini} or \word{volcán}), so a model could match them by shape alone. We define a spelling similarity measure as one minus the edit distance over length, with accents removed. We define a word as a \emph{look-alike} when this is 0.5 or more, and has a
-\emph{different spelling} otherwise. 13 Spanish and 15 French words are look-alikes. Russian, Arabic,
-Japanese and Mandarin share no letters with English, but Japanese and Mandarin write 5 of the 50 words with the same characters, such as \zh{火山} (volcano).
+\emph{different spelling} otherwise. 26\% of the Spanish and 30\% of the French words are look-alikes. Russian, Arabic,
+Japanese and Mandarin share no letters with English, but Japanese and Mandarin write 10\% of the words with the same characters, such as \zh{火山} (volcano).
 
 \paragraph{Photos for the diffusion bridge.}
 For the diffusion step (Section~\ref{sec:method-gen}) we use 5 photos from each of the 950 ImageNet classes outside our 50, 4{,}750 photos in all. We use them to align the representation space of DINOv3-H with the space that the image generator encodes. The alignment uses only these photos, and not any of our word images or the photos we test on.
@@ -43,5 +43,5 @@ rendering, and rank among 50 candidates rather than 1{,}000. We cut it down to b
 experiments locally on our own computers, where DINOv3-H only gets through about 7 images per second.
 With the smaller version the main test takes a few minutes. We also recreated the paper's own method
 (96 backgrounds, scrambled-letter control) on our 50 English words, and it gives almost the same scores as
-our plain version: 0.68 against 0.70 for DINOv3-H and 0.88 against 0.90 for CLIP. It's still worth noting that the numbers are
+our plain version: 68\% against 70\% for DINOv3-H and 88\% against 90\% for CLIP. It's still worth noting that the numbers are
 not directly comparable with the paper's, which ranks among 1{,}000 classes, but we concluded that the results were fairly comparable.

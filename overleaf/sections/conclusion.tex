@@ -6,8 +6,8 @@ images to their photos among 50 objects. It also matches Spanish and Russian wor
 Spanish words that do not look like English, where CLIP only gets the look-alikes. None of the vision
 models match Arabic, Japanese or Mandarin words. This fits the paper's suggested cause, text inside
 training photos, which is mostly in Latin script, but we cannot test it without the training data.
-Qwen2.5-VL matches words to photos in all seven languages, best in English (0.90) and Mandarin (0.84) and
-worst in Arabic (0.20).
+Qwen2.5-VL matches words to photos in all seven languages, best in English (90\%) and Mandarin (84\%) and
+worst in Arabic (20\%).
 
 In DINOv3-H and CLIP a word only reaches its photos in the last few blocks. Qwen2.5-VL also links most
 words late, apart from a weak early link for English and Mandarin, and counted over its full path it
@@ -16,7 +16,7 @@ gets right are drawn as the object they name, while missed words almost never ar
 often a real match.
 
 \paragraph{Limitations.}
-With 50 objects the 95\% intervals are about $\pm 0.12$ wide, so small differences between languages or
+With 50 objects the 95\% intervals are about $\pm 12$ percentage points wide, so small differences between languages or
 blocks cannot be told apart. We correct the pairwise tests within each language (three tests). We chose
 this after seeing the results. With one correction over all 21 tests, the differences between DINOv3-H
 and CLIP, and between DINOv3-H and the untrained network on Russian, would no longer be significant.

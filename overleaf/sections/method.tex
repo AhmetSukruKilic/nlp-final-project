@@ -45,7 +45,7 @@ Each set of vectors (for example, the 50 Spanish word images, or the 50 average 
 subtracted, and vectors are compared by cosine similarity. For each query (the word image
 ``\word{ant}'') the 50 candidates (the average representations of the 50 objects) are ranked, and a \emph{hit} is the correct
 object at rank~1. The score is the percentage of hits among the 50 queries, the rank-1 accuracy. A guessing baseline would
-give an expected accuracy of $1/50 = 0.02$.
+give an expected accuracy of $1/50 = 2\%$.
 
 Qwen2.5-VL has no class tokens. We instead give it each image in a fixed chat template that asks no question, and
 take the vector of the last token, where the model would start its reply. The photos go through
@@ -63,7 +63,7 @@ we compare word images between languages, to see which languages look alike to t
 \paragraph{Statistics.}
 To check that a score is above random chance, we shuffle which photos belong to which word and see how often the shuffled match is as good as the real one. We do this 10{,}000 times for the vision models and 1{,}000 times for Qwen2.5-VL. For the 95\% intervals we bootstrap: we draw the 50 objects with replacement
 1{,}000 times, compute the score each time, and keep the middle 95\% of the scores. With 50 objects the
-intervals are about $\pm 0.12$ wide.
+intervals are about $\pm 12$ percentage points wide.
 
 To compare the vision models, we test each pair of the three (DINOv3-H, CLIP and the untrained network)
 within each language, on the same 50 objects. The p-value comes from a McNemar test, which only looks at
@@ -90,8 +90,7 @@ original paper: we turn the vector into a picture and see if it shows the object
     DINOv3-H \emph{picked} at rank~1, or as \emph{neither}. The pictures from a small diffusion model are
     noisy and harder to classify than real photos, so this is a rough check, not a precise score.
 \end{enumerate}
-We train nothing on word images or on our 50 objects, so the pipeline cannot have learned the answers
-from the test words. As a baseline, we also send the 50 average representations through it. If those
+As a baseline, we also send the 50 average representations through it. If those
 come out right, a word picture that shows the wrong thing is due to the word vector, and not to the
 bridge or the decoder: the model has not linked the word \word{lemon} to lemons. We decode 57 example
 words across the seven languages, 20 that DINOv3-H gets right at rank~1 and 37 that it gets wrong.
