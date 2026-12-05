@@ -1,7 +1,7 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-How much can a vision transformer read? DINOv3-H, trained on images alone, matches 70\% of English word
+DINOv3-H, trained on images alone, matches 70\% of English word
 images to their photos among 50 objects. It also matches Spanish and Russian words, and 30\% of the
 Spanish words that do not look like English, where CLIP only gets the look-alikes. None of the vision
 models match Arabic, Japanese or Mandarin words. This fits the paper's suggested cause, text inside
@@ -32,3 +32,13 @@ Testing this, for example by comparing vision-language models with and without m
 outside the scope of this project. So was finding out why Qwen2.5-VL matches Mandarin in its first layers,
 loses it and finds it again late. Other next steps are all 350 words through the diffusion model with
 several pictures per word, and a bridge that is also checked on images with text.
+
+\section*{Contributions}
+All code is our own and written for this project. From \citet{gjoelbye2026} we only take the list of 200
+class names in their public repository (MIT licence), and we wrote our own version of their word-vector
+method for the comparison in Table~\ref{tab:paper}. The models are public pretrained weights (DINOv3,
+CLIP, Qwen2.5-VL, Stable unCLIP and ConvNeXt-Tiny).
+
+Our own contributions are the extension to six more languages (the translations, the look-alike split and the comparison between languages), the comparison with Qwen2.5-VL, the test after every block or layer, the statistical tests, and the diffusion step: the regression bridge from DINOv3-H to Stable unCLIP and the scoring of the pictures. 
+
+Generative AI has been used to help write the code as well as some editing for the text.

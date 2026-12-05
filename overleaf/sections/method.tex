@@ -1,10 +1,7 @@
 \section{Methodology}
 \label{sec:method}
 
-The project has three steps. First, we repeat a smaller version of the paper's test in English, to
-compare with their results. Second, we run the same test in six more languages, and look at where in each
-network a word image reaches its photos. Finally, we turn word vectors into pictures with a diffusion
-model, to see what the model takes a word to mean.
+We run project in three steps. First, we repeat a smaller version of the paper's test in English, to compare with their results. Second, we run the same test in six more languages, and look at where in each network a word image reaches its photos. Finally, we turn word vectors into pictures with a diffusion model to investigate what the model might might see by recreating the embeddings, and see the resulting image.
 
 \subsection{Models}
 \label{sec:models}
@@ -13,10 +10,10 @@ The models differ in what they were trained on, and in particular in how much te
 \begin{itemize}
   \item \textbf{DINOv3-H} (DINOv3 ViT-H+) \citep{simeoni2025dinov3}: unsupervised on images without text.
   \item \textbf{CLIP-B/16} \citep{radford2021clip}: trained to match photos with their captions; we use
-    only the image encoder. This is our reference for a model that has an understanding of language.
+    only the image encoder. This is our reference for a model trained with language supervision.
   \item \textbf{Untrained ViT-B} \citep{dosovitskiy2021vit}: random weights. Whatever it scores comes
     from letter shapes alone; it is the floor.
-  \item \textbf{Qwen2.5-VL-3B} \citep{bai2025qwen25vl}: a vision encoder followed by a language model
+  \item \textbf{Qwen2.5-VL-3B} \citep{bai2025qwen25vl}: is a vision encoder followed by a language model
     (36 layers). We add it to investigate the language side. It is trained to read text in images
     (OCR), so it can get the word directly from the pixels.
 \end{itemize}
@@ -38,23 +35,26 @@ Qwen2.5-VL-3B & image--text data, mostly Chinese and English; a language model t
 \end{tabular}
 \end{table}
 
-None of the vision models was built for multilingual reading, so their training data decides what they
-can read. We expect text inside web photos to be mostly in Latin script, and CLIP's captions are mostly
-English, so we expect a bias towards English and other Latin-script languages. We cannot measure how
-much text of each script is in the training data, as none of the data sets is public in a form we could
-check.
+None of the vision models was built for multilingual reading, so their training data decides what they are capable of understanding. We expect text inside web photos to be mostly in Latin script, and CLIP's captions are mostly
+English, so we expect a bias towards English and other Latin-script languages. Just like that, we also expect that the Qwen model, being trained in china would be exposed to more mandarin characters, and thus also perform better on those scripts. We cannot measure how
+much text of each script is in the training data, as we are unable to get access to the training datasets.
 
 \subsection{Retrieval score}
 \label{sec:retrieval}
 Each set of vectors (for example, the 50 Spanish word images, or the 50 average representations) has its own mean
 subtracted, and vectors are compared by cosine similarity. For each query (the word image
 ``\word{ant}'') the 50 candidates (the average representations of the 50 objects) are ranked, and a \emph{hit} is the correct
-object at rank~1. The score is the share of hits among the 50 queries, the rank-1 accuracy; guessing
-gives $1/50 = 0.02$. For Qwen2.5-VL we take the hidden state of the last token, where the model starts
-its answer, at each of its 36 language-model layers, and score it the same way against the model's own
-vectors for the photos. For DINOv3-H and CLIP we also score the class token after every block, not only
-after the last, to see where in the network a word image reaches its photos. The \emph{onset} is the
-first block from which the 95\% interval (see \emph{Statistics} below) stays above chance.
+object at rank~1. The score is the percentage of hits among the 50 queries, the rank-1 accuracy. A guessing baseline would
+give an expected accuracy of $1/50 = 0.02$.
+
+Qwen2.5-VL has no class tokens. We instead give it each image in a fixed chat template that asks no question, and
+take the vector of the last token, where the model would start its reply. The photos go through
+Qwen2.5-VL in the same way, so a word image is compared with Qwen2.5-VL's own average for each object,
+not with the vectors of the other models.
+
+To see where in the network a word image linkts with its photos, we score the vectors after every block of
+DINOv3-H and CLIP, and after every one of Qwen2.5-VL's 36 language-model layers. The we define \emph{onset} as the
+first block from which the 95\% interval (see \emph{Statistics} below) stays above random chance.
 
 To test whether a word image carries its meaning, we compare it against \emph{photos}, not against the
 English word image, since similar spellings are similar pictures. Only in Section~\ref{sec:res-lang} do
@@ -84,8 +84,7 @@ original paper: we turn the vector into a picture and see if it shows the object
   \item \emph{Bridging the models.} The image generator only takes vectors from its own space, CLIP ViT-L/14. We train a
     regression model to map the DINOv3-H embedding space onto that space, using the
     4{,}750 bridge photos (held-out cosine 0.62).
-  \item \emph{Decoder.} Stable unCLIP \citep{ramesh2022unclip} is a diffusion model: it starts from random
-    noise and removes the noise step by step, guided by the vector, until a picture is left. We give it
+  \item \emph{Decoder.} Stable unCLIP \citep{ramesh2022unclip} is a diffusion model that draws a picture from a CLIP image vector. We give it
     no text prompt, so the picture depends only on the vector, and the same starting noise for every
     picture, so that the pictures only differ because the vectors differ.
   \item \emph{Scoring.} A separate image classifier, ConvNeXt-Tiny \citep{liu2022convnext}, labels each

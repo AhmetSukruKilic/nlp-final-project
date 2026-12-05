@@ -2,8 +2,8 @@
 \label{sec:introduction}
 
 \citet{gjoelbye2026} claim that a vision transformer can learn what written words mean from images alone.
-Take a picture of the letters L-E-M-O-N, printed black on white (Figure~\ref{fig:lemon}), and feed it to
-the model. The model only sees pixels and is never told that \textit{lemon} is a yellow fruit, but it
+If you take an image of just the text "lemon" (Figure~\ref{fig:lemon}), and feed it to
+the model, it only sees pixels and is never told that \textit{lemon} is a yellow fruit, but it
 still places this picture close to real photos of lemons. This could mean that it has learned something
 about what the word means.
 
@@ -17,7 +17,7 @@ about what the word means.
 To test this, they render words onto photo backgrounds, subtract a control image in which the letters are
 scrambled, and compare the result with photos of the object (Figure~\ref{fig:paper-method}). They find
 that the word vectors of DINOv3-H, a vision transformer trained by self-supervision on images with no
-text, retrieve the right ImageNet class far above chance. Their suggested explanation, which they do not
+text, retrieve the right ImageNet class far above random chance. Their suggested explanation, which they do not
 test, is text inside the training photos, for example on signs, packaging, labels and captions burned
 into images.
 
@@ -41,7 +41,7 @@ which layer each model starts to link a word image to photos of the right object
 
 Both the paper and our tests rank the objects by how close their photos are to the word vector. The
 paper counts a word as read if the right class is among the 10 closest of 1{,}000, and we count it if
-the right object is the closest of 50. But closest does not have to mean close. If all 50 objects are far
+the right object is the closest of 50, to make our simpler test more comparable. But closest does not have to mean close. If all 50 objects are far
 from the word vector, the right one can still come out first by a small margin, and we would count the
 word as read. A rank-1 score cannot tell these two cases apart. To check what the word vector holds, we
 turn it back into a picture with a diffusion model. If the model sees the word image ``lemon'' as a

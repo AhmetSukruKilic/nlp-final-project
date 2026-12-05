@@ -1,14 +1,16 @@
 \begin{abstract}
-\citet{gjoelbye2026} show that a vision transformer trained only on images places a picture of the
-written word ``lemon'' close to photos of lemons. They suggest that the model learned to read from text
-inside its training photos. If that is true, it should mostly read the languages and scripts that are
-common in web photos. We test this with a smaller version of their test, on 50 ImageNet objects written
-in seven languages. We compare DINOv3-H (trained on images only), CLIP-B/16 (trained on English
-captions), an untrained ViT-B and the vision-language model Qwen2.5-VL-3B. DINOv3-H matches 70\% of the
-English words to the right object among 50, 42\% of the Spanish and 30\% of the Russian words, but no
-Arabic, Japanese or Mandarin words. On Spanish words that are not spelled like the English word it still
-gets 30\%, where CLIP is at chance. Qwen2.5-VL links all seven languages, from 20\% on Arabic to 90\% on
-English. In DINOv3-H and CLIP the link only appears in the last few blocks. Finally, we turn the word
-vectors into pictures with a diffusion model. Half of the words DINOv3-H gets right are drawn as the
-right object, while the words it gets wrong almost never are.
+\citet{gjoelbye2026} show that DINOv3, a vision transformer trained only on images, places a picture of
+the written word ``lemon'' close to photos of lemons. They suggest that it learned to read from text
+inside its training photos. If so, it should mostly read the languages and scripts that are common in
+web photos. We test this with a smaller version of their test, on 50 ImageNet objects written in seven
+languages, and compare DINOv3-H with CLIP-B/16 (trained with English captions), an untrained ViT-B and
+the vision-language model Qwen2.5-VL-3B. DINOv3-H matches 70\% of the English words to the right object
+among 50, 42\% of the Spanish and 30\% of the Russian words, but none of the Arabic, Japanese or Mandarin
+words. On Spanish words that are not spelled like the English word it still gets 30\%, while CLIP is at
+chance. Qwen2.5-VL does as well as or better than the vision models in every language, and reads
+Mandarin (84\%) almost as well as English (90\%). In DINOv3-H and CLIP the link from a word to its photos
+only appears in the last few blocks, and in Qwen2.5-VL mostly in the last part of its language model.
+Finally, we turn the word vectors of DINOv3-H into pictures with a diffusion model, to see what the model
+``sees''. Half of the words it gets right are drawn as the right object, while the words it gets wrong
+almost never are.
 \end{abstract}
