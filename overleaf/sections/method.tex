@@ -1,7 +1,7 @@
 \section{Methodology}
 \label{sec:method}
 
-We run project in three steps. First, we repeat a smaller version of the paper's test in English, to compare with their results. Second, we run the same test in six more languages, and look at where in each network a word image reaches its photos. Finally, we turn word vectors into pictures with a diffusion model to investigate what the model might might see by recreating the embeddings, and see the resulting image.
+We run the project in three steps. First, we repeat a smaller version of the paper's test in English, to compare with their results. Second, we run the same test in six more languages, and look at where in each network a word image reaches its photos. Finally, we turn word vectors into pictures with a diffusion model to investigate what the model might see by recreating the embeddings, and see the resulting image.
 
 \subsection{Models}
 \label{sec:models}
@@ -13,7 +13,7 @@ The models differ in what they were trained on, and in particular in how much te
     only the image encoder. This is our reference for a model trained with language supervision.
   \item \textbf{Untrained ViT-B} \citep{dosovitskiy2021vit}: random weights. Whatever it scores comes
     from letter shapes alone; it is the floor.
-  \item \textbf{Qwen2.5-VL-3B} \citep{bai2025qwen25vl}: is a vision encoder followed by a language model
+  \item \textbf{Qwen2.5-VL-3B} \citep{bai2025qwen25vl}: a vision encoder followed by a language model
     (36 layers). We add it to investigate the language side. It is trained to read text in images
     (OCR), so it can get the word directly from the pixels.
 \end{itemize}
@@ -36,7 +36,7 @@ Qwen2.5-VL-3B & image--text data, mostly Chinese and English; a language model t
 \end{table}
 
 None of the vision models was built for multilingual reading, so their training data decides what they are capable of understanding. We expect text inside web photos to be mostly in Latin script, and CLIP's captions are mostly
-English, so we expect a bias towards English and other Latin-script languages. Just like that, we also expect that the Qwen model, being trained in china would be exposed to more mandarin characters, and thus also perform better on those scripts. We cannot measure how
+English, so we expect a bias towards English and other Latin-script languages. In the same way, we expect that the Qwen model, being trained in China, would be exposed to more Mandarin characters, and thus also perform better on those scripts. We cannot measure how
 much text of each script is in the training data, as we are unable to get access to the training datasets.
 
 \subsection{Retrieval score}
@@ -52,8 +52,8 @@ take the vector of the last token, where the model would start its reply. The ph
 Qwen2.5-VL in the same way, so a word image is compared with Qwen2.5-VL's own average for each object,
 not with the vectors of the other models.
 
-To see where in the network a word image linkts with its photos, we score the vectors after every block of
-DINOv3-H and CLIP, and after every one of Qwen2.5-VL's 36 language-model layers. The we define \emph{onset} as the
+To see where in the network a word image links with its photos, we score the vectors after every block of
+DINOv3-H and CLIP, and after every one of Qwen2.5-VL's 36 language-model layers. We define the \emph{onset} as the
 first block from which the 95\% interval (see \emph{Statistics} below) stays above random chance.
 
 To test whether a word image carries its meaning, we compare it against \emph{photos}, not against the
@@ -61,16 +61,14 @@ English word image, since similar spellings are similar pictures. Only in Sectio
 we compare word images between languages, to see which languages look alike to the models.
 
 \paragraph{Statistics.}
-To check that a score is above chance, we shuffle which photos belong to which word and see how often the
-shuffled match is as good as the real one. We do this 10{,}000 times for the vision models and 1{,}000
-times for Qwen2.5-VL. For the 95\% intervals we bootstrap: we draw the 50 objects with replacement
+To check that a score is above random chance, we shuffle which photos belong to which word and see how often the shuffled match is as good as the real one. We do this 10{,}000 times for the vision models and 1{,}000 times for Qwen2.5-VL. For the 95\% intervals we bootstrap: we draw the 50 objects with replacement
 1{,}000 times, compute the score each time, and keep the middle 95\% of the scores. With 50 objects the
 intervals are about $\pm 0.12$ wide.
 
 To compare the vision models, we test each pair of the three (DINOv3-H, CLIP and the untrained network)
 within each language, on the same 50 objects. The p-value comes from a McNemar test, which only looks at
 the objects where one model is right and the other is wrong. The question is which model reads a given
-language best, so we correct the three p-values of each language with a Holm--Bonferroni correction.
+language best, so we correct the three p-values of each language with a Holm-Bonferroni correction.
 
 \subsection{Drawing word vectors with a diffusion model}
 \label{sec:method-gen}
