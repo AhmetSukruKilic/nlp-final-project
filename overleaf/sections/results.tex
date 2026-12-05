@@ -95,12 +95,8 @@ the mean cosine to the other 49 words.}
 We also match word images between languages (Figure~\ref{fig:langmatrix}). This helps with the spelling
 question: if two languages are matched only by their letters, the untrained network should match them
 too. For DINOv3-H, English,
-Spanish, French and Russian form one group (rank-1 accuracy 22\% to 50\%, gap 0.18 to 0.35), while Arabic
-is not linked to any other language. Japanese and Mandarin are only linked to each other (difference of 0.16 for both ways, against about 0.01 to the rest). The untrained network matches them just as well (0.16), so this
-comes from the similar characters the two languages share, not from meaning. The same matrices for CLIP and
-Qwen2.5-VL are in the appendix (Figure~\ref{fig:langmatrix-all}): CLIP matches a word to its translation
-mostly between the Latin-script languages, and Qwen2.5-VL does so for almost every pair of languages, most
-often between English and Mandarin (78\%).
+Spanish, French and Russian form one group (rank-1 accuracy 22\% to 50\%, gap 0.18 to 0.35), while Arabic is not linked to any other language. Japanese and Mandarin are only linked to each other (with a difference of 0.16 for both ways, against about 0.01 to the rest). The untrained network matches them just as well (0.16), so this
+comes from the similar characters the two languages share, not from shared meaning. The same matrices for CLIP and Qwen2.5-VL are in the appendix (Figure~\ref{fig:langmatrix-all}): CLIP matches a word to its translation mostly between the Latin-script languages, and Qwen2.5-VL does so for almost every pair of languages, most often between English and Mandarin (78\%).
 
 \subsection{When do the models link a word to its object?}
 \label{sec:res-layers}
