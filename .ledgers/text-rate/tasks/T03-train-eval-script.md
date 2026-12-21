@@ -1,5 +1,5 @@
 # T03 — Train and eval script `scripts/textrate_train.py`
-REPO: this · Depends: T01, T02 · Status: todo
+REPO: this · Depends: T01, T02 · Status: done
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -48,23 +48,23 @@ clean extension points (an `ARCHS` dict and a `TRAINERS` dict) but do not implem
 - `tests/test_textrate_train.py` — create
 
 ## Steps
-- [ ] Dataset class over `train.npz` in RAM: random-resized crop (scale 0.35–1) to 224, flip, paste if in
+- [x] Dataset class over `train.npz` in RAM: random-resized crop (scale 0.35–1) to 224, flip, paste if in
       subset (fresh rng per sample from `(seed, epoch, index)`), normalise. Eval transform: center crop 224
       of the 256 images; word images are already 224.
-- [ ] `ARCHS = {"resnet18": build_resnet18}` returning `(model, feature_fn)` where `feature_fn` gives the
+- [x] `ARCHS = {"resnet18": build_resnet18}` returning `(model, feature_fn)` where `feature_fn` gives the
       512-d pooled features; `TRAINERS = {"sup": train_supervised}`.
-- [ ] Supervised training loop per ADR-TR03 (SGD nesterov, lr 0.2 × batch/256, wd 5e-4, 3 warm-up epochs,
+- [x] Supervised training loop per ADR-TR03 (SGD nesterov, lr 0.2 × batch/256, wd 5e-4, 3 warm-up epochs,
       cosine, 60 epochs, AMP on cuda only). Checkpoint (`model`, `optimizer`, `scheduler`, `scaler`,
       `epoch`, rng states) to `--ckpt-dir/<run_id>.pt` every epoch; resume if present.
-- [ ] `evaluate(model, feature_fn, val, device) -> (rows, photo_acc)`: class means of val features; for
+- [x] `evaluate(model, feature_fn, val, device) -> (rows, photo_acc)`: class means of val features; for
       `lang in TEST_LANGS` (`en`, `ru`, `en_scr`) and each block of 10 from `word_images(lang)`, `S = similarity(words, means,
       centered=True)`, `ranks = correct_ranks(S)`; head argmax on word images and val photos.
-- [ ] Write `runs/<run_id>.csv` (REFERENCE columns) and `runs/<run_id>.json` (REFERENCE keys, `git_sha` from
+- [x] Write `runs/<run_id>.csv` (REFERENCE columns) and `runs/<run_id>.json` (REFERENCE keys, `git_sha` from
       `git rev-parse --short HEAD` or `"unknown"`).
-- [ ] CLI: `--data`, `--arch resnet18`, `--train sup`, `--rate`, `--seed`, `--epochs` (default 60),
+- [x] CLI: `--data`, `--arch resnet18`, `--train sup`, `--rate`, `--seed`, `--epochs` (default 60),
       `--batch-size 256`, `--workers` (default min(8, cpu count)), `--ckpt-dir`, `--out`, `--force-eval`,
       `--max-per-class` (smoke only). Untrained (`--epochs 0`) needs only `val.npz` and ignores `--rate`.
-- [ ] Tests (named, CPU, `--workers 0`, tiny synthetic npz written to `tmp_path`: 4 images per class at
+- [x] Tests (named, CPU, `--workers 0`, tiny synthetic npz written to `tmp_path`: 4 images per class at
       256×256, 2 epochs, batch 8): `test_untrained_run_writes_csv_and_json` (360 rows, columns exact);
       `test_run_id_format`; `test_random_init_differs_by_seed`;
       `test_resume_matches_uninterrupted` (1+1 epochs with resume equals 2 epochs: final state_dict equal on CPU);
@@ -94,3 +94,28 @@ for r in ['resnet18-sup-r50-s0','resnet18-untrained-s0']:
 Expected: tests pass; two lines printed with 360 rows each. Numbers are meaningless at this size.
 
 ## Notes
+2026-12-22, done.
+
+- **Verification:** `tests/test_textrate_train.py` 7 passed; full suite 115 passed (108 + 7), about 66 s now
+  (the three eval-running tests take about 50 s on CPU). Smoke on MPS: `resnet18-sup-r50-s0` (300 photos,
+  150 with text, 1 epoch, 26 s) and `resnet18-untrained-s0`, 360 rows each, photo_acc 0.10 both (chance;
+  meaningless at this size). Rerun printed "done"; `--force-eval` gave identical numbers. Smoke outputs
+  stay in `.downloads/textrate_smoke/runs` (gitignored); smoke checkpoint deleted.
+- **Randomness:** crop, flip and paste of photo i in epoch e use `np.random.default_rng((seed, e, i))`
+  (crop, then flip, then `paste_word` draws, one Generator). RandomResizedCrop is re-implemented on that
+  rng (torchvision's algorithm, PIL bilinear) so workers never touch torch's global rng. Shuffle order of
+  epoch e: `torch.Generator().manual_seed(seed * 1_000_003 + e)`, a fresh DataLoader per epoch. So resume
+  needs no data-loader state; the checkpoint still saves torch/numpy/python/cuda rng states.
+- **Schedule:** LambdaLR stepped per batch: linear warm-up `(step+1)/warm` over 3 epochs, then cosine to 0.
+  With fewer than 3 epochs (smoke, tests) the run is warm-up only. Weight decay on all parameters
+  (ADR-TR03 names no exclusions). `drop_last` only when the last batch would hold one photo (BatchNorm).
+- **Untrained rows:** `train` = `untrained`, `rate` empty in the CSV and `null` in the json, `n_train` 0.
+- **`head_pred`** is the class word (`CLASSES[argmax]`), not the index.
+- **Extra CLI flag `--device`** (default `pick_device()`): tests need CPU. Not in the task's flag list.
+- **`--force-eval`** loads `<ckpt-dir>/<run_id>.pt` and refuses unless its epoch equals `--epochs`; it keeps
+  `n_train`, `n_text_photos`, `train_seconds` from the old json. A finished checkpoint with no json just
+  evaluates (training loop is a no-op).
+- **Extra test** `test_dataset_paste_only_in_subset` (text only on subset photos; same (seed, epoch, i)
+  gives the same sample). `run(args, stop_after=N)` is the test hook for a disconnect.
+- **Colab note for T04:** a fresh DataLoader per epoch restarts workers each epoch; with fork on Linux the
+  in-RAM npz is shared, so the cost is small. On macOS (spawn) many workers would copy the arrays.

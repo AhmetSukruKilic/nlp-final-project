@@ -20,7 +20,7 @@ tigers? Part I result: DINOv3-H, image-only, matches 70% of 50 English word imag
 ## Commands
 
 ```bash
-.venv/bin/python -m pytest -q tests                       # whole suite, about 10 s, no downloads
+.venv/bin/python -m pytest -q tests                       # whole suite, about 70 s (T03 tests run ResNet-18 on CPU), no downloads
 .venv/bin/python -m pytest -q tests/test_textrate.py      # this ledger's tests (after T02)
 # smoke data (T01): 30 train photos per class; downloads the shards holding the classes one at a time
 # (train shards are sorted by label, ADR-TR15), at most one (about 0.45 GB) on disk at once
