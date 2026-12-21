@@ -29,6 +29,7 @@ def results_user() -> str:
 RESULTS_DIR = ROOT / "results" / results_user()
 CORE_DIR = RESULTS_DIR / "core"            # metrics and figures (committed)
 EMBEDDINGS_DIR = RESULTS_DIR / "embeddings"  # gitignored
+TEXTRATE_DIR = RESULTS_DIR / "textrate"    # text-rate experiment results (committed, text only)
 
 # The paper's 200 curated single-word ImageNet-1k class names (its Table 2), from
 # github.com/gjoelbye/vision-word-semantics lexicon/class_names.tsv (MIT), rows with decision = keep.

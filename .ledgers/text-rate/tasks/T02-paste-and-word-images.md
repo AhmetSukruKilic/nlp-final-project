@@ -1,5 +1,5 @@
 # T02 — Pasting and word images `src/textrate.py`
-REPO: this · Depends: — · Status: todo
+REPO: this · Depends: — · Status: done
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -47,21 +47,21 @@ existing tests.
 - `tests/test_textrate.py` — create
 
 ## Steps
-- [ ] Constants: `CLASSES` (ADR-TR01 list), `CLASS_INDEX` (word → ImageNet index), `TRAIN_FONTS`,
+- [x] Constants: `CLASSES` (ADR-TR01 list), `CLASS_INDEX` (word → ImageNet index), `TRAIN_FONTS`,
       `TEST_FONTS`, `UNSEEN_FONTS`, `TEST_SIZES = (32, 52, 72)`, `RU_TRANSLIT` (ADR-TR07 table),
       `TEST_LANGS = ("en", "ru", "en_scr")`.
-- [ ] `text_subset(labels: np.ndarray, rate: int, seed: int) -> np.ndarray[bool]` per ADR-TR05.
-- [ ] `paste_word(img: np.ndarray, word: str, rng: np.random.Generator) -> np.ndarray` per ADR-TR05
+- [x] `text_subset(labels: np.ndarray, rate: int, seed: int) -> np.ndarray[bool]` per ADR-TR05.
+- [x] `paste_word(img: np.ndarray, word: str, rng: np.random.Generator) -> np.ndarray` per ADR-TR05
       (height in [0.12, 0.30]×size, width ≤ 0.9×size, box with p = 0.5, luminance contrast ≥ 0.4,
       fits fully). Luminance = 0.2126 R + 0.7152 G + 0.0722 B on 0–1 values.
-- [ ] `translit_ru(word: str) -> str` (lowercase; unknown characters kept as is).
-- [ ] `scramble(word: str, seed: int) -> str` per ADR-TR14; run it once with `SEED` from `src/config.py`
+- [x] `translit_ru(word: str) -> str` (lowercase; unknown characters kept as is).
+- [x] `scramble(word: str, seed: int) -> str` per ADR-TR14; run it once with `SEED` from `src/config.py`
       and write the result into `SCRAMBLED = {word: scrambled}` as a literal dict.
-- [ ] `word_images(lang: str) -> tuple[np.ndarray, pd.DataFrame]`: images `(120, 224, 224, 3)` and a table
+- [x] `word_images(lang: str) -> tuple[np.ndarray, pd.DataFrame]`: images `(120, 224, 224, 3)` and a table
       `lang, font, font_seen, size, word, label` in order font → size → class, so each consecutive block
       of 10 is one (font, size) set in `CLASSES` order. For `ru` the `word` column holds the Russian word, for `en_scr` the scrambled word.
-- [ ] Add `TEXTRATE_DIR` to `src/config.py`.
-- [ ] Tests (named): `test_classes_match_manifest_draw` (seed-0 draw over `data/photos/manifest.json` equals `CLASSES`);
+- [x] Add `TEXTRATE_DIR` to `src/config.py`.
+- [x] Tests (named): `test_classes_match_manifest_draw` (seed-0 draw over `data/photos/manifest.json` equals `CLASSES`);
       `test_text_subset_rate_per_class` (rate 20 → round(0.2 n) per class; rate 0 → none; rate 100 → all);
       `test_text_subset_deterministic_and_seed_varies`;
       `test_paste_changes_pixels_and_keeps_input` (output differs, input unchanged, shape and dtype kept);
@@ -87,3 +87,27 @@ existing tests.
 Expected: both runs pass; `src/config.py` shows `1 insertion(+)`.
 
 ## Notes
+2026-12-21, done.
+
+- **Verification:** `tests/test_textrate.py` 13 passed; full suite 108 passed (95 + 13);
+  `src/config.py` 1 insertion.
+- **Font size = "text height".** ADR-TR05's height in [0.12, 0.30] × 224 is implemented as the font size in
+  px (27–67 px), then shrunk in 1 px steps until the ink width is ≤ 0.9 × side. The ink box of a lowercase
+  word is shorter than the font size (no capitals). The box padding (4 px) is around the ink box; the
+  position is drawn so ink plus padding lies inside the image.
+- **Contrast fallback:** none. Colour redraws stop after 10,000 tries with a `RuntimeError` (never hit).
+  Luminance of a region = mean per-pixel luminance.
+- **rng draw order** in `paste_word`: font, size, box yes/no, left, top, text colour, then box colour
+  (boxed) or redrawn text colour (no box). T03 must pass one `Generator` per photo or a shared one; either
+  is deterministic.
+- **`SCRAMBLED`** (seed 0): accordion cnoiarodc, acorn onrac, backpack apkbkcac, bikini inibik, castle
+  tselca, crib birc, jay yja, leopard oapdrle, pelican lcinape, scorpion oonpicsr.
+- **Russian look-alike split (real):** `spelling_similarity(translit_ru(ru), en)` ≥ 0.5 for bikini 1.0,
+  leopard 1.0, scorpion 0.875, pelican 0.857, accordion 0.667 (the five ADR-TR07 expected); below for
+  backpack 0.375 (рюкзак → ryukzak), castle 0.167, crib 0.125, acorn 0.0, jay 0.0.
+- **Contact sheet** (scratchpad, not committed): 20 smoke train photos (2 per class, resized to 224) with
+  their class word pasted. All 20 words readable and fully inside; about half on boxes. Unboxed words on
+  textured photos (leopard on fur, light "jay" on grey wood) are the hardest to read, but still legible. A
+  second sheet of `word_images` (en, ru, en_scr at 32 px in all 4 fonts) shows black centered text; Caveat
+  is visibly smaller at the same start size.
+- `UNSEEN_FONTS` added (task step) though REFERENCE's table does not list it.
