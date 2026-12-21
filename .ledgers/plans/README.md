@@ -19,4 +19,5 @@ Ledgers are folders with `PLAN.md`, `DECISIONS.md`, `STATE.md` and numbered task
   - `qwen-lora-4-eval/` (Q10–Q14, Q16): adapter evaluation, outside benchmarks, write-up.
 - `vlm-completion/`: the rest of Part V: route agreement on 500 words, V+2 activation patching, the polysemy mini-test.
 - `word-vectors/`: SPEC E0 (MUSE vocabulary, embedding cache, fastText) plus B translation, D1 regression and A3 space comparison (tasks W01–W10).
+- `text-rate/` (2026-12-21): causal test of the text-in-photos explanation. ResNet-18 from random weights on 10 classes with English class words pasted into 0/5/20/50% of training photos; English and Russian word images scored with the Part I centered-cosine rank-1. Untrained baseline first; ViT-Small and SimCLR follow-ups gated (T01–T08). Training on Colab.
 - `zeroshot-layers/`: SPEC C (classify photos of 200 classes from a written label) and D2 (the Part I test at every transformer block).
