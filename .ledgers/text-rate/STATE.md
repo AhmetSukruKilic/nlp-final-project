@@ -1,7 +1,7 @@
 # Text-rate experiment — State
 
 Last updated: 2026-12-22
-Last session ended: **T04 done (2026-12-22).** `scripts/fetch_fonts.sh` (setup.sh calls it), `notebooks/textrate_colab.ipynb` (9 cells, `RUNS` list in the settings cell, `PUSH = False`), README line. Cells 3–5 checked on the Mac with smoke data. `feature/text-rate` is not on GitHub yet: push it before T05.
+Last session ended: **T04 done (2026-12-22).** `scripts/fetch_fonts.sh` (setup.sh calls it), `notebooks/textrate_colab.ipynb` (9 cells, `RUNS` list in the settings cell, `PUSH = False`), README line. Cells 3–5 checked on the Mac with smoke data. `feature/text-rate` pushed to GitHub at 549583b (2026-12-22).
 Prior: **T03 done (2026-12-22).** `scripts/textrate_train.py` (`ARCHS`, `TRAINERS`,
 `TextRateTrain`, `train_supervised`, `evaluate`, `run`), 7 tests; suite 115 passed. Smoke on MPS: sup r50 and
 untrained s0 both 360 rows. Resume after a stop equals an uninterrupted run (CPU, exact state_dict). Extra flag
@@ -37,8 +37,8 @@ the notebook on Colab first (see Open blockers). Read T04's Notes for the notebo
 
 ## Open blockers / decisions for the user
 
-- **T05 needs the owner** to push `feature/text-rate` to GitHub (not there yet on 2026-12-22), then run
-  `notebooks/textrate_colab.ipynb` on Colab Pro. For the optional push cell, the owner adds Colab secrets `GH_TOKEN`, `GIT_NAME`,
+- **T05 needs the owner** to run `notebooks/textrate_colab.ipynb` on Colab Pro (`feature/text-rate` is on
+  GitHub since 2026-12-22). For the optional push cell, the owner adds Colab secrets `GH_TOKEN`, `GIT_NAME`,
   `GIT_EMAIL`.
 
 ## Task ledger (T01–T08)
