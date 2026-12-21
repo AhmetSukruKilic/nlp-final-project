@@ -1,11 +1,12 @@
 # Text-rate experiment — State
 
 Last updated: 2026-12-22
-Last session ended: **T03 done (2026-12-22).** `scripts/textrate_train.py` (`ARCHS`, `TRAINERS`,
+Last session ended: **T04 done (2026-12-22).** `scripts/fetch_fonts.sh` (setup.sh calls it), `notebooks/textrate_colab.ipynb` (9 cells, `RUNS` list in the settings cell, `PUSH = False`), README line. Cells 3–5 checked on the Mac with smoke data. `feature/text-rate` is not on GitHub yet: push it before T05.
+Prior: **T03 done (2026-12-22).** `scripts/textrate_train.py` (`ARCHS`, `TRAINERS`,
 `TextRateTrain`, `train_supervised`, `evaluate`, `run`), 7 tests; suite 115 passed. Smoke on MPS: sup r50 and
 untrained s0 both 360 rows. Resume after a stop equals an uninterrupted run (CPU, exact state_dict). Extra flag
 `--device`; untrained rows have `train=untrained`, empty `rate`.
-Prior: **T02 done (2026-12-21).** `src/textrate.py` (constants, `text_subset`, `paste_word`,
+(older) **T02 done (2026-12-21).** `src/textrate.py` (constants, `text_subset`, `paste_word`,
 `translit_ru`, `scramble`, `word_images`), `TEXTRATE_DIR` in config, 13 tests; suite 108 passed. Real Russian
 look-alikes = the five ADR-TR07 expected. Contact sheet: all pasted words readable.
 (older) **T01 done (2026-12-21).** `scripts/textrate_fetch.py` + 6 tests. Train shards turned
@@ -22,8 +23,8 @@ this file's ledger row, "Current task" pointer, and "Last session ended" line �
 
 ## Current task
 
-**T04 — Colab notebook and `scripts/fetch_fonts.sh`** (this repo). Depends on T03 (done).
-Read T03's Notes for the run command, `--device`, resume and `--force-eval` behaviour.
+**T05 — Untrained baseline, 12-run grid, summary, gate.** Depends on T04 (done). Needs the owner to run
+the notebook on Colab first (see Open blockers). Read T04's Notes for the notebook layout.
 
 ## Environment
 
@@ -36,8 +37,8 @@ Read T03's Notes for the run command, `--device`, resume and `--force-eval` beha
 
 ## Open blockers / decisions for the user
 
-- **T05 needs the owner** to run `notebooks/textrate_colab.ipynb` on Colab Pro after T04 is merged into
-  `feature/text-rate`. For the optional push cell, the owner adds Colab secrets `GH_TOKEN`, `GIT_NAME`,
+- **T05 needs the owner** to push `feature/text-rate` to GitHub (not there yet on 2026-12-22), then run
+  `notebooks/textrate_colab.ipynb` on Colab Pro. For the optional push cell, the owner adds Colab secrets `GH_TOKEN`, `GIT_NAME`,
   `GIT_EMAIL`.
 
 ## Task ledger (T01–T08)
@@ -50,7 +51,7 @@ Statuses: todo → in_progress → done → (blocked if waiting on user).
 | T01 | Data prep script `scripts/textrate_fetch.py` | | done | — |
 | T02 | Pasting and word images `src/textrate.py` | | done | — |
 | T03 | Train and eval script `scripts/textrate_train.py` | | done | T01, T02 |
-| T04 | Colab notebook and `scripts/fetch_fonts.sh` | | todo | T03 |
+| T04 | Colab notebook and `scripts/fetch_fonts.sh` | | done | T03 |
 | T05 | Untrained baseline, 12-run grid, summary, gate | | todo | T04 |
 | T06 | ViT-Small confirm (gated) | | todo | T05 |
 | T07 | SimCLR ResNet-18 (gated) | | todo | T05 |

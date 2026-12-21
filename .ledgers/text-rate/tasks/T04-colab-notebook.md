@@ -1,5 +1,5 @@
 # T04 — Colab notebook and `scripts/fetch_fonts.sh`
-REPO: this · Depends: T03 · Status: todo
+REPO: this · Depends: T03 · Status: done
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -45,8 +45,8 @@ both `setup.sh` and Colab call. T05 is the owner running it.
 - `README.md` — edit (one line under Layout pointing to the notebook and the ledger)
 
 ## Steps
-- [ ] Move fonts into `scripts/fetch_fonts.sh` (idempotent: skip a file that exists). Make `setup.sh` call it.
-- [ ] Notebook cells: (1) `nvidia-smi`, mount Drive; (2) clone or pull `feature/text-rate` into
+- [x] Move fonts into `scripts/fetch_fonts.sh` (idempotent: skip a file that exists). Make `setup.sh` call it.
+- [x] Notebook cells: (1) `nvidia-smi`, mount Drive; (2) clone or pull `feature/text-rate` into
       `/content/nlp-final-project`, `pip install -q -r requirements.txt` minus torch (Colab has it);
       (3) `bash scripts/fetch_fonts.sh`; (4) `python -m scripts.textrate_fetch --out /content/textrate_data`
       unless both npz exist (about 20–30 min); (5) run list: `resnet18-untrained-s{0,1,2}` then
@@ -54,9 +54,9 @@ both `setup.sh` and Colab call. T05 is the owner running it.
       `--ckpt-dir /content/drive/MyDrive/textrate/ckpt --out /content/drive/MyDrive/textrate/results/runs`,
       skipping a run whose json exists; (6) copy the Drive results into the clone's
       `results/ahmetsukrukilic/textrate/runs/`; (7) optional push.
-- [ ] A `RUNS` variable at the top lets T06 and T07 add their runs without editing cell code.
-- [ ] Clear outputs; check the notebook is valid JSON with `python -m json.tool`.
-- [ ] README line.
+- [x] A `RUNS` variable at the top lets T06 and T07 add their runs without editing cell code.
+- [x] Clear outputs; check the notebook is valid JSON with `python -m json.tool`.
+- [x] README line.
 
 ## Definition of done
 - `bash scripts/setup.sh` still fetches the same fonts (dry check: `bash scripts/fetch_fonts.sh` on the Mac
@@ -79,3 +79,25 @@ RESULTS_USER=smoke .venv/bin/python -m scripts.textrate_train --data .downloads/
 Expected: font count unchanged (13), `notebook ok N cells`, and the json path printed.
 
 ## Notes
+2026-12-22, done.
+
+- **Verification:** passed as written: `fetch_fonts.sh` reported 13 files and downloaded nothing, `notebook ok
+  9 cells`, `resnet18-untrained-s1.json` written. `bash -n scripts/setup.sh` clean.
+- **Fonts:** `fetch_fonts.sh` holds the same 10 `fetch` lines as `setup.sh` had. The Mac has 13 because
+  `ArefRuqaa-Regular.ttf`, `NotoNaskhArabic-Regular.ttf`, `NotoSansArabic-Bold.ttf` came from elsewhere (no
+  script fetches them); a fresh Colab gets 10. Text-rate needs only NotoSans Regular/Bold, NotoSerif, Caveat.
+- **Notebook layout (9 cells):** intro; settings (`RESULTS_USER`, paths, `PUSH = False`, `RUNS`, `run_id`,
+  `sh` helper that streams output and raises on a non-zero exit); then cells 1–7 as in Steps. `RUNS` entries
+  are dicts `arch, train, rate, seed` (`train="untrained"` means `--epochs 0`) plus optional `extra` CLI
+  args, so T06/T07 append entries, e.g. `dict(arch="vit_s", train="untrained", seed=0)`. Runs skip on the
+  notebook side when the Drive json exists (the script would skip too, but only after loading data).
+- **Local check of the cells:** executed the settings cell and cells 3–5 from the notebook JSON with paths
+  swapped to `.downloads/textrate_smoke`: fonts ok, data skipped (npz present), `resnet18-untrained-s2`
+  written, rerun skipped it. Also a `sup r50` run with `extra=["--epochs", 1]` (sup branch of the command),
+  cell 6 copy into a scratch clone, cell 7 with `PUSH = False`. Scratch outputs deleted. Cells 1, 2 and the
+  push path need Colab; not run.
+- **Push cell:** stages `results/ahmetsukrukilic/textrate/runs/*` (git pathspec), commits only if something
+  is staged, then `pull --rebase` and `push` to a token URL; the token is never written to git config and is
+  masked in printed output.
+- **Before T05:** `feature/text-rate` exists only locally (no `origin/feature/text-rate`). Colab clones from
+  GitHub, so the branch must be pushed first.
