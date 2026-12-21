@@ -65,7 +65,7 @@ step, written as a blocker.
 - **Fixed before seen (ADR-TR13):** never change a setting after looking at word-image numbers. A new
   method detail is an appended ADR in `DECISIONS.md` before the run that uses it. A result that
   contradicts a task's `## Before / After` goes into `## Notes`, not into an edit of that table.
-- **Disk:** the Mac has about 26 GB free. Never download all 40 train shards locally; use `--max-shards 1`.
+- **Disk:** the Mac has about 26 GB free. Never fetch full classes locally; use `--per-class 30` (one shard on disk at a time, ADR-TR15).
 - **Data hygiene:** never commit `.venv`, `*.npz`, `*.pt`, ImageNet pixels, `.downloads/`, `.env`.
   Results only under `results/<user>/textrate/` via `src.config.TEXTRATE_DIR`.
 - **Git:** work on `feature/text-rate`; merge into `main` only through a PR (README "Team rules").

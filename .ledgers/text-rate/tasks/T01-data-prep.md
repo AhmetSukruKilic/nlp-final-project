@@ -1,5 +1,5 @@
 # T01 — Data prep script `scripts/textrate_fetch.py`
-REPO: this · Depends: — · Status: todo
+REPO: this · Depends: — · Status: done
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal
@@ -48,20 +48,21 @@ the manifest with the same seed-0 draw and T02's test checks both agree.
 - `tests/test_textrate_fetch.py` — create
 
 ## Steps
-- [ ] Function `classes_from_manifest(manifest) -> list[dict]`: the seed-0 draw of ADR-TR01, sorted by word,
+- [x] Function `classes_from_manifest(manifest) -> list[dict]`: the seed-0 draw of ADR-TR01, sorted by word,
       each `{word, imagenet_index}`. Assert it equals accordion, acorn, backpack, bikini, castle, crib, jay,
       leopard, pelican, scorpion.
-- [ ] Function `select_rows(labels: np.ndarray, index_to_label: dict[int, int], limit: int | None) -> list[tuple[int, int]]`
+- [x] Function `select_rows(labels: np.ndarray, index_to_label: dict[int, int], limit: int | None) -> list[tuple[int, int]]`
       returning `(row, label)` pairs in file order (limit per class for val = 50).
-- [ ] CLI: `--out` (default `DOWNLOAD_DIR / "textrate"`), `--max-shards N` (default 40), `--shards 0,1,…`
-      (optional explicit list), `--keep-shards` (debug only). Read each train shard with only the `label`
+- [x] CLI: `--out` (default `DOWNLOAD_DIR / "textrate"`), ~~`--max-shards N` (default 40)~~ `--per-class N`
+      (ADR-TR15: shards are sorted by label; the shards holding the classes are found from parquet footers),
+      `--shards 0,1,…` (optional explicit list), `--keep-shards` (debug only). Read each train shard with only the `label`
       column first, then the image rows needed (`pq.ParquetFile.read_row_group` or `read(columns=...)` then
       take), decode with PIL to uint8, append; delete the shard file and its HF cache copy.
-- [ ] Val: first 50 rows per class across the two val shards in file order.
-- [ ] Write `train.npz`, `val.npz` with `np.savez` (uncompressed: faster load) and `fetch_meta.json`
+- [x] Val: first 50 rows per class across the two val shards in file order.
+- [x] Write `train.npz`, `val.npz` with `np.savez` (uncompressed: faster load) and `fetch_meta.json`
       (`classes`, per-class counts for train and val, shards read, sha256 of each npz, UTC time).
-- [ ] Print a per-class count table at the end.
-- [ ] Tests (named): `test_classes_from_manifest_seed0` (real `data/photos/manifest.json`, expected list);
+- [x] Print a per-class count table at the end.
+- [x] Tests (named): `test_classes_from_manifest_seed0` (real `data/photos/manifest.json`, expected list);
       `test_select_rows_keeps_only_classes` (synthetic labels with other classes → only mapped ones returned, labels remapped 0–9);
       `test_select_rows_limit_per_class` (limit 2 → at most 2 per class, file order kept);
       `test_select_rows_empty` (no matching labels → empty list, no error).
@@ -75,13 +76,27 @@ the manifest with the same seed-0 draw and T02's test checks both agree.
 ## Verification
 ```bash
 .venv/bin/python -m pytest -q tests/test_textrate_fetch.py && \
-.venv/bin/python -m scripts.textrate_fetch --max-shards 1 --out .downloads/textrate_smoke && \
+.venv/bin/python -m scripts.textrate_fetch --per-class 30 --out .downloads/textrate_smoke && \
 .venv/bin/python -c "
 import numpy as np; t=np.load('.downloads/textrate_smoke/train.npz'); v=np.load('.downloads/textrate_smoke/val.npz')
 print(t['images'].shape, t['images'].dtype, np.bincount(t['labels'], minlength=10)); print(v['images'].shape, np.bincount(v['labels'], minlength=10))
 assert t['images'].shape[1:]==(256,256,3) and (np.bincount(t['labels'],minlength=10)>0).all() and (np.bincount(v['labels'],minlength=10)==50).all()" && \
 find .downloads -name 'train-*.parquet' | wc -l
 ```
-Expected: tests pass; train counts all > 0 (about 30 each); val counts all 50; the last line prints `0`.
+Expected: tests pass; train counts all > 0 (30 each); val counts all 50; the last line prints `0`.
 
 ## Notes
+- **Plan fact was wrong:** train shards are sorted by label (shard 0 = labels 0–24, 32,030 rows), not mixed.
+  The first smoke run with `--max-shards 1` gave 1,300 `jay` photos and nothing else. Owner chose a
+  per-class cap (ADR-TR15). The verification command now uses `--per-class 30`; the Before/After row
+  "`--max-shards 1` gives about 30 per class" no longer applies (kept as written).
+- **What the script does:** reads the 40 train footers (row-group `label` min/max, about 1 s each after
+  connecting) via `HfFileSystem`, downloads only the shards holding the 10 classes to
+  `.downloads/imagenet_train/`, deletes each right after reading (and the folder at the end). Val reuses
+  `.downloads/imagenet_val/`. Class-name check uses `load_class_names()` (the manifest has no `class_name`).
+- **Extra functions and tests:** `shard_label_ranges`, `shards_for`, `cap_rows` (cap counted across shards,
+  a class split over two shards is capped once); tests `test_shards_for_sorted_ranges`,
+  `test_cap_rows_counts_across_shards` besides the four named ones.
+- **Verification (2026-12-21):** 6 tests passed; smoke read shards 0, 2, 5, 11, 16, 17, 19, 20, 39; train
+  `(300, 256, 256, 3) uint8`, 30 per class; val 50 per class; 0 train shards left. Full suite: 95 passed.
+- **For T04:** the full Colab fetch downloads about 9–11 shards (about 4–5 GB) instead of 40.

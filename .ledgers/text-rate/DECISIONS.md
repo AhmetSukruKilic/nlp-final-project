@@ -159,3 +159,23 @@ into training photos. Interpretation, fixed now: English rising with rate while 
 are reported, neither enters the gate (ADR-TR11 stays on English only).
 
 **Consequences:** Run CSVs hold 360 rows. The `lang` column takes `en`, `ru`, `en_scr`. No extra training runs.
+
+## ADR-TR15 — 2026-12-21 — Train shards are sorted by label: fetch only the shards holding the classes
+
+**Context:** ADR-TR02 and T01 assumed every train shard mixes all 1,000 classes, so one shard would give
+about 30 photos per class for the smoke run. T01's first smoke run showed otherwise: `train-00000` holds
+labels 0–24 only (32,030 rows, sorted), so `--max-shards 1` gave 1,300 `jay` photos and no other class.
+Owner chose the per-class cap over remote row-group reads or blocking T01 (2026-12-21).
+
+**Decision:** `scripts/textrate_fetch.py` reads each train shard's parquet footer (row-group min/max of
+`label`, no image bytes) to find the shards whose label range holds one of the 10 classes, and downloads
+only those, one at a time, deleting each after reading. `--max-shards` is dropped; `--per-class N` caps
+train photos per class (first in file order, counted across shards) and skips shards whose classes are
+already full. Smoke = `--per-class 30`. `--shards` stays as a debug override.
+
+**Why not remote row-group reads:** smallest transfer, but remote reads were slow when tried and add a code
+path Colab does not need.
+
+**Consequences:** The full run downloads about 9–11 of the 40 shards (about 4–5 GB, not 17.6 GB); with
+`--per-class 30` it read shards 0, 2, 5, 11, 16, 17, 19, 20, 39. Train photos and file layout are as in
+ADR-TR02. T01's verification command uses `--per-class 30` instead of `--max-shards 1`.

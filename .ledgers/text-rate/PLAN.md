@@ -34,7 +34,7 @@ notebooks/textrate_colab.ipynb                        scripts/textrate_summary.p
   │ bash scripts/fetch_fonts.sh                         writes textrate_metrics.csv,
   │ python -m scripts.textrate_fetch                    textrate_gate.csv, textrate_trend.png
   │   HF benjamin-paine/imagenet-1k-256x256
-  │   40 train shards (17.6 GB, streamed, deleted)
+  │   only train shards holding the 10 classes (sorted by label, ADR-TR15; deleted after read)
   │   2 val shards
   │   -> /content/textrate_data/{train,val}.npz
   │ python -m scripts.textrate_train --arch --train --rate --seed

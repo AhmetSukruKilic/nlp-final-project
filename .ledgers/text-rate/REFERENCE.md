@@ -22,8 +22,9 @@ tigers? Part I result: DINOv3-H, image-only, matches 70% of 50 English word imag
 ```bash
 .venv/bin/python -m pytest -q tests                       # whole suite, about 10 s, no downloads
 .venv/bin/python -m pytest -q tests/test_textrate.py      # this ledger's tests (after T02)
-# smoke data (T01): one train shard, about 0.45 GB download, about 30 photos per class
-.venv/bin/python -m scripts.textrate_fetch --max-shards 1 --out .downloads/textrate_smoke
+# smoke data (T01): 30 train photos per class; downloads the shards holding the classes one at a time
+# (train shards are sorted by label, ADR-TR15), at most one (about 0.45 GB) on disk at once
+.venv/bin/python -m scripts.textrate_fetch --per-class 30 --out .downloads/textrate_smoke
 # smoke train (T03): 1 epoch on the smoke data, MPS
 .venv/bin/python -m scripts.textrate_train --data .downloads/textrate_smoke --arch resnet18 --train sup \
     --rate 50 --seed 0 --epochs 1 --ckpt-dir .downloads/textrate_smoke/ckpt
@@ -40,7 +41,8 @@ Run everything from the repo root as `.venv/bin/python -m ...`. On Colab: `pytho
   - `RESULTS_DIR` :29, `CORE_DIR` :30, `EMBEDDINGS_DIR` :31 — T02 adds `TEXTRATE_DIR = RESULTS_DIR / "textrate"`.
   - `DATA_DIR` :12, `PHOTO_MANIFEST` :39, `DOWNLOAD_DIR` :40 (`.downloads/`, gitignored).
   - `IMAGENET_REPO` :43, `IMAGENET_VAL_FILES` :44 — HF dataset `benjamin-paine/imagenet-1k-256x256`.
-    Train shards: `data/train-000NN-of-00040.parquet`, NN = 00–39.
+    Train shards: `data/train-000NN-of-00040.parquet`, NN = 00–39, **sorted by label** (about 25 classes
+    per shard, 32,030 rows), so the 10 classes live in a handful of shards (ADR-TR15).
   - `IMG_SIZE` :47 = 224, `MAX_TEXT_WIDTH` = 200, `FONT_SIZE` :62, `N_PERM` :64, `N_BOOT` :65, `SEED` :66.
 - `scripts/fetch_photos.py` `main` :26 — how to read the parquet: `hf_hub_download(..., repo_type="dataset")`,
   `pq.ParquetFile`, label names from `schema_arrow.metadata[b"huggingface"]`, image bytes in column
