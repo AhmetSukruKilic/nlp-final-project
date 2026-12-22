@@ -23,8 +23,8 @@ into the paper (Overleaf) is the team's call, not this task's.
 ## Non-negotiables
 - Every number copied from a CSV, with its interval. No claim stronger than the gate (ADR-TR11, the main test) allows.
 - State the limits: pasted text is never mirrored or cut (ADR-TR05); supervised labels and one architecture only (ADR-TR17);
-  10 classes; ImageNet already contains some text (affects all rates equally); rate 20 trained in fp32 on
-  the Mac, the other rates in fp16 on Colab (ADR-TR16).
+  10 classes; ImageNet already contains some text (affects all rates equally); `r20-s0` trained in fp32 on
+  the Mac, every other run in fp16 on Colab (ADR-TR16, ADR-TR18).
 - Use the wording rule from FINDINGS (accuracies as percentages, chance level stated: 10%).
 - Run the `verify-findings` skill on the new section before committing.
 

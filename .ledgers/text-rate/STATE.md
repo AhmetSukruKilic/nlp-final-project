@@ -1,7 +1,7 @@
 # Text-rate experiment — State
 
 Last updated: 2026-12-23
-Last session ended: **T04 follow-ups (2026-12-23).** Resume crashed on CUDA (rng state on GPU), fixed in 40827fd. Notebook split into `textrate_colab_A/B/C.ipynb` (disjoint run parts, three Colab sessions at once), written by `scripts/textrate_notebooks.py`. Grid on Drive: 5 of 15 runs done, r00-s2 mid-run. Part B (r20 × 3) training on the Mac since 2026-12-23 (ADR-TR16; `.downloads/run_B.sh`, log `.downloads/textrate_B.log`, rerun the script to resume); Colab does A and C.
+Last session ended: **T04 follow-ups (2026-12-23).** Resume crashed on CUDA (rng state on GPU), fixed in 40827fd. Notebook split into `textrate_colab_A/B/C.ipynb` (disjoint run parts, three Colab sessions at once), written by `scripts/textrate_notebooks.py`. Grid on Drive: 5 of 15 runs done, r00-s2 mid-run. `r20-s0` training on the Mac (ADR-TR16, ADR-TR18; log `.downloads/textrate_B.log`, `bash .downloads/run_B.sh` resumes it); Colab does A, C and B (B = r20-s1, s2 only).
 Prior: **T04 done (2026-12-22).** `scripts/fetch_fonts.sh` (setup.sh calls it), `notebooks/textrate_colab.ipynb` (9 cells, `RUNS` list in the settings cell, `PUSH = False`), README line. Cells 3–5 checked on the Mac with smoke data. `feature/text-rate` pushed to GitHub at 549583b (2026-12-22).
 (older) **T03 done (2026-12-22).** `scripts/textrate_train.py` (`ARCHS`, `TRAINERS`,
 `TextRateTrain`, `train_supervised`, `evaluate`, `run`), 7 tests; suite 115 passed. Smoke on MPS: sup r50 and

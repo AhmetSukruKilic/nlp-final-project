@@ -214,3 +214,17 @@ the main result, not as a gate that unlocks anything. T08 writes up the ResNet-1
 appear without labels" and "does it hold for a ViT" stay open. ADR-TR10's `vit_s-untrained` runs are not
 needed. Older task Notes and ADRs that mention T06/T07 or the gate unlocking them were true when written.
 `scripts/textrate_train.py` keeps only `resnet18` and `sup` (they were never added), so no code changes.
+
+## ADR-TR18 — 2026-12-23 — Only r20 seed 0 on the Mac; seeds 1 and 2 on Colab (supersedes ADR-TR16 in part)
+
+**Context:** What changed since ADR-TR16: the Mac measured about 85 s per epoch (about 85 min per run, about
+4 h for part B), and the owner now has Colab time for more runs (2026-12-23: "do first one then update b i
+will continue on colab"). Decided before any trained word-image number was read.
+
+**Decision:** `resnet18-sup-r20-s0` finishes on the Mac (MPS, fp32), as started under ADR-TR16.
+`resnet18-sup-r20-s1` and `-s2` train on Colab with notebook B. The notebooks hold a set `ELSEWHERE =
+{"resnet18-sup-r20-s0"}` that no notebook ever trains, whatever `SHARD` is.
+
+**Consequences:** One run of 15 is fp32 on MPS; the other 14 trained runs and baselines are fp16 on CUDA. The
+json `device` field marks it, and T08 names it in the limits. ADR-TR16's text (all three r20 seeds on the
+Mac) was true when written.

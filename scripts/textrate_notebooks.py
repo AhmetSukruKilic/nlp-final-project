@@ -10,7 +10,7 @@ NB_DIR = Path(__file__).resolve().parent.parent / "notebooks"
 # since the skip check only sees a finished json and both would write the same checkpoint.
 SHARDS = {
     "A": "untrained baselines, rate 0 and rate 5",
-    "B": "rate 20",
+    "B": "rate 20, seeds 1 and 2 (seed 0 trains on the Mac, ADR-TR18)",
     "C": "rate 50",
 }
 
@@ -77,6 +77,11 @@ def run_id(r):
     if r["train"] == "untrained":
         return f'{r["arch"]}-untrained-s{r["seed"]}'
     return f'{r["arch"]}-{r["train"]}-r{r["rate"]:02d}-s{r["seed"]}'
+
+
+# Runs trained on another machine: never trained here, whatever SHARD is (ADR-TR18: r20-s0 on the Mac).
+ELSEWHERE = {"resnet18-sup-r20-s0"}
+RUNS = [r for r in RUNS if run_id(r) not in ELSEWHERE]
 
 
 def sh(cmd, cwd=None):

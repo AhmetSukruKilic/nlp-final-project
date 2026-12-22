@@ -107,4 +107,6 @@ Expected: font count unchanged (13), `notebook ok N cells`, and the json path pr
   `RUNS` to a disjoint part: A = untrained + rate 0 + rate 5, B = rate 20, C = rate 50 (ResNet-18 sup only;
   T06/T07 runs belong to no part, so they run with `SHARD = None`). Checked: parts disjoint, union = the 15
   runs, verification checks pass on all four. Edit the script, not the notebooks.
-
+- **Follow-up 2026-12-23 (ADR-TR18):** settings cell has `ELSEWHERE = {"resnet18-sup-r20-s0"}`, removed from
+  `RUNS` in every notebook (trained on the Mac). Part B = r20-s1, s2. Checked: parts disjoint, union = the 14
+  Colab runs, r20-s0 in none.
