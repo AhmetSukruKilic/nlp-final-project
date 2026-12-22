@@ -1,0 +1,6 @@
+condition,value,ci_low,ci_high,pass
+a_seed0_r50_minus_r00,0.7417,,,True
+a_seed1_r50_minus_r00,0.8000,,,True
+a_seed2_r50_minus_r00,0.7250,,,True
+b_pooled_r50_minus_r00,0.7556,0.5860,0.8667,True
+gate,,,,True
