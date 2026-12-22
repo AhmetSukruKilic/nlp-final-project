@@ -119,3 +119,8 @@ Expected: tests pass; two lines printed with 360 rows each. Numbers are meaningl
   gives the same sample). `run(args, stop_after=N)` is the test hook for a disconnect.
 - **Colab note for T04:** a fresh DataLoader per epoch restarts workers each epoch; with fork on Linux the
   in-RAM npz is shared, so the cost is small. On macOS (spawn) many workers would copy the arrays.
+- **Fix 2026-12-22 (found on Colab, T05):** resume crashed on CUDA with `TypeError: RNG state must be a
+  torch.ByteTensor`: `torch.load(map_location=device)` moves the saved rng tensors to the GPU. `_set_rng_state`
+  now calls `.cpu()` on them. The CPU-only resume test could not catch it; new test
+  `test_rng_state_restores_after_load_to_gpu` (skips without cuda/mps). Resume checked on MPS end to end.
+  Training math unchanged; runs resumed after this fix carry the newer `git_sha`.

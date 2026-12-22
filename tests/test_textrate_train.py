@@ -98,6 +98,22 @@ def test_resume_matches_uninterrupted(data, tmp_path):
     assert m["n_train"] == 40 and m["n_text_photos"] == 20  # round(50% of 4) = 2 per class
 
 
+_GPU = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else None
+
+
+@pytest.mark.skipif(_GPU is None, reason="needs a cuda or mps device")
+def test_rng_state_restores_after_load_to_gpu():
+    # Resume loads the checkpoint with map_location=device, which moves the saved rng ByteTensors to the GPU.
+    torch.manual_seed(123)
+    state = tt._rng_state()
+    expected = torch.rand(3)
+    state["torch"] = state["torch"].to(_GPU)
+    if "cuda" in state:
+        state["cuda"] = [t.to(_GPU) for t in state["cuda"]]
+    tt._set_rng_state(state)
+    assert torch.equal(torch.rand(3), expected)
+
+
 def test_val_never_in_training(data, tmp_path, monkeypatch):
     seen = {}
 

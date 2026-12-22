@@ -185,11 +185,12 @@ def _rng_state() -> dict:
 
 
 def _set_rng_state(state: dict) -> None:
-    torch.set_rng_state(state["torch"])
+    # torch.load(map_location=device) moves these ByteTensors to the GPU; the setters need them on the CPU.
+    torch.set_rng_state(state["torch"].cpu())
     np.random.set_state(state["numpy"])
     random.setstate(state["python"])
     if "cuda" in state and torch.cuda.is_available():
-        torch.cuda.set_rng_state_all(state["cuda"])
+        torch.cuda.set_rng_state_all([s.cpu() for s in state["cuda"]])
 
 
 def train_supervised(model: nn.Module, train_ds: TextRateTrain, *, epochs: int, batch_size: int, workers: int,
