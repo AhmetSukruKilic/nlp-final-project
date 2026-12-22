@@ -1,5 +1,8 @@
 # T06 — ViT-Small confirm (gated)
-REPO: this · Depends: T05 · Status: todo
+
+> **Retired 2026-12-23 by ADR-TR17** (owner: "skip vit and simclr parts"). Kept as a record; do not execute.
+
+REPO: this · Depends: T05 · Status: retired
 Read first: STATE.md, REFERENCE.md, then this.
 
 ## Goal

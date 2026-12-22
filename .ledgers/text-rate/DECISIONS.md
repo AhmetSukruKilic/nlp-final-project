@@ -198,3 +198,19 @@ and copy the train arrays into each worker every epoch, so the worker count is s
 Mac before the runs; results do not depend on it (per-photo rng from (seed, epoch, index), T03). Timing (3,000 photos, one epoch): 0
 workers 20 s, 4 workers 44 s, 8 workers 67 s, identical loss; so `--workers 0`. Full epoch about 80 s, about
 80 min per run, so the Mac is GPU-bound and a second run beside it would not shorten the total.
+
+## ADR-TR17 — 2026-12-23 — Drop the follow-ups T06 and T07 (supersedes ADR-TR11's role as a gate)
+
+**Context:** What changed since ADR-TR11: real runs cost more than planned (about 49 min per ResNet-18 run on
+Colab, about 80 min on the Mac, ADR-TR16, not 20–30), Colab gives the owner only one GPU session at a time,
+and the owner decided (2026-12-23): "skip vit and simclr parts". Decided before any trained word-image number
+was read.
+
+**Decision:** T06 (ViT-Small confirm) and T07 (SimCLR ResNet-18) are `retired`; no `vit_s` or `simclr` runs.
+ADR-TR11's two conditions are still computed by T05 exactly as written, but as the pre-registered test of
+the main result, not as a gate that unlocks anything. T08 writes up the ResNet-18 supervised grid only.
+
+**Consequences:** The write-up lists supervised labels and one architecture among the limits; "does reading
+appear without labels" and "does it hold for a ViT" stay open. ADR-TR10's `vit_s-untrained` runs are not
+needed. Older task Notes and ADRs that mention T06/T07 or the gate unlocking them were true when written.
+`scripts/textrate_train.py` keeps only `resnet18` and `sup` (they were never added), so no code changes.

@@ -44,7 +44,7 @@ the notebook on Colab first (see Open blockers). Read T04's Notes for the notebo
 
 ## Task ledger (T01–T08)
 
-Statuses: todo → in_progress → done → (blocked if waiting on user).
+Statuses: todo → in_progress → done → (blocked if waiting on user; retired if dropped by an ADR).
 `Depends on`: only tasks whose code this one needs — not "comes after".
 
 | ID | Title | Repo | Status | Depends on |
@@ -54,11 +54,11 @@ Statuses: todo → in_progress → done → (blocked if waiting on user).
 | T03 | Train and eval script `scripts/textrate_train.py` | | done | T01, T02 |
 | T04 | Colab notebook and `scripts/fetch_fonts.sh` | | done | T03 |
 | T05 | Untrained baseline, 12-run grid, summary, gate | | todo | T04 |
-| T06 | ViT-Small confirm (gated) | | todo | T05 |
-| T07 | SimCLR ResNet-18 (gated) | | todo | T05 |
+| T06 | ViT-Small confirm (gated) | | retired | T05 |
+| T07 | SimCLR ResNet-18 (gated) | | retired | T05 |
 | T08 | Write-up in FINDINGS.md | | todo | T05 |
 
-T08 also covers T06 and T07 if they ran; it does not wait for them if they are `blocked` by the gate.
+T06 and T07 retired 2026-12-23 (ADR-TR17, owner: skip ViT and SimCLR); T08 covers the ResNet-18 grid only.
 
 ## Critical path
 

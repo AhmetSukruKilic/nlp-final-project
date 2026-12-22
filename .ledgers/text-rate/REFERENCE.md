@@ -90,7 +90,7 @@ Under `results/<user>/textrate/` (`src.config.TEXTRATE_DIR`):
 - `runs/<run_id>.json` — `run_id, arch, train, rate, seed, epochs, photo_acc, train_seconds, device,
   git_sha, n_train, n_text_photos, finished_utc`.
 - `run_id` = `{arch}-{train}-r{rate:02d}-s{seed}` for trained runs (`resnet18-sup-r50-s0`) and
-  `{arch}-untrained-s{seed}` for `--epochs 0`. `arch` ∈ `resnet18`, `vit_s`; `train` ∈ `sup`, `simclr`.
+  `{arch}-untrained-s{seed}` for `--epochs 0`. `arch` = `resnet18`, `train` = `sup` (`vit_s`, `simclr` dropped with T06/T07, ADR-TR17).
 - `textrate_metrics.csv`, `textrate_gate.csv`, `textrate_trend.png` — from T05.
 
 ## Conventions

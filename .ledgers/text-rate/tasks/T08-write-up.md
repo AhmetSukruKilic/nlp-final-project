@@ -8,7 +8,7 @@ Owner's ask:
 > if we do it with cnn would it be easier and can we still prove our point
 
 One new FINDINGS section reporting what the runs show, positive or null, with every number from the CSVs.
-Covers T06 and T07 if they are `done`; if they are `blocked` by the gate, says so. Whether any of this goes
+Covers the ResNet-18 supervised grid only: T06 and T07 are retired (ADR-TR17). Whether any of this goes
 into the paper (Overleaf) is the team's call, not this task's.
 
 ## Before / After
@@ -21,23 +21,24 @@ into the paper (Overleaf) is the team's call, not this task's.
 **Unchanged on purpose:** every other FINDINGS section; `overleaf/`; `site/`; slides.
 
 ## Non-negotiables
-- Every number copied from a CSV, with its interval. No claim stronger than the gate allows.
-- State the limits: pasted text is never mirrored or cut (ADR-TR05); supervised labels (unless T07 ran);
-  10 classes; ImageNet already contains some text (affects all rates equally).
+- Every number copied from a CSV, with its interval. No claim stronger than the gate (ADR-TR11, the main test) allows.
+- State the limits: pasted text is never mirrored or cut (ADR-TR05); supervised labels and one architecture only (ADR-TR17);
+  10 classes; ImageNet already contains some text (affects all rates equally); rate 20 trained in fp32 on
+  the Mac, the other rates in fp16 on Colab (ADR-TR16).
 - Use the wording rule from FINDINGS (accuracies as percentages, chance level stated: 10%).
 - Run the `verify-findings` skill on the new section before committing.
 
 ## Context (anchors)
 - `FINDINGS.md` — section numbering and style (tables, short bullets, file paths for sources).
 - `results/ahmetsukrukilic/textrate/textrate_metrics.csv`, `textrate_gate.csv`, `textrate_trend.png`.
-- `.ledgers/text-rate/tasks/T05-grid-and-gate.md` Notes (and T06/T07 Notes if done).
+- `.ledgers/text-rate/tasks/T05-grid-and-gate.md` Notes.
 
 ## Files touched
 - `FINDINGS.md` — edit (new section at the end)
 
 ## Steps
 - [ ] Draft the section: question, setup (one paragraph), table (rate × English/Russian/scrambled English × seen/unseen
-      font, untrained row, chance), gate verdict, T06/T07 rows or "not run: gate failed", limits.
+      font, untrained row, chance), gate verdict, limits (ViT and SimCLR not run, ADR-TR17).
 - [ ] Run `verify-findings` on it; fix every mismatch.
 - [ ] Commit.
 

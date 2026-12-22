@@ -10,8 +10,8 @@ Owner's ask:
 > do both we might first need to check as baseline before training too
 
 The main result. The owner runs the notebook on Colab (3 untrained + 12 trained runs). This session writes
-the summary script, checks the runs arrived complete, computes the trend and decides the gate (ADR-TR11)
-that unlocks T06 and T07.
+the summary script, checks the runs arrived complete, computes the trend and decides the gate (ADR-TR11). Since ADR-TR17 the gate
+unlocks nothing (T06, T07 retired): it is the pre-registered test of the main result.
 
 ## Before / After
 
@@ -19,7 +19,7 @@ that unlocks T06 and T07.
 |---|---|---|
 | "Does word reading rise with text rate?" | No data | `textrate_metrics.csv`: English, Russian and scrambled-English rank-1 per run and per rate (mean over seeds, class-bootstrap 95% interval), split by seen/unseen font, plus photo accuracy and head accuracy |
 | The floor | Unknown | Untrained ResNet-18 rows (3 seeds) in the same table |
-| Can T06/T07 start? | Undecided | `textrate_gate.csv` with both conditions of ADR-TR11, their values and `pass` True/False; STATE.md updated |
+| Does the main test pass (ADR-TR11, ADR-TR17)? | Undecided | `textrate_gate.csv` with both conditions of ADR-TR11, their values and `pass` True/False; STATE.md updated |
 | A picture | none | `textrate_trend.png`: rank-1 vs rate, English, Russian and scrambled English, seen and unseen fonts, untrained and chance lines |
 
 **Unchanged on purpose:** the run files from Colab (read, never rewritten); hyperparameters (ADR-TR13).
@@ -57,7 +57,7 @@ that unlocks T06 and T07.
 - [ ] Tests (named): `test_gate_passes_on_rising_synthetic`, `test_gate_fails_on_flat_synthetic` (negative case),
       `test_bootstrap_over_classes_not_images` (10 values passed to bootstrap_ci),
       `test_incomplete_run_raises` (CSV with 359 rows → error).
-- [ ] Update STATE.md with the gate verdict; if it fails, set T06 and T07 to `blocked` with the reason.
+- [ ] Update STATE.md with the gate verdict (T06 and T07 are retired, ADR-TR17: nothing to unblock).
 
 ## Definition of done
 - 15 runs committed (text only), three summary files committed.

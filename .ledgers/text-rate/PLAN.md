@@ -57,10 +57,13 @@ notebooks/textrate_colab.ipynb                        scripts/textrate_summary.p
 | TR08 | Metric | Main: rank-1 by centered cosine on penultimate features vs class-mean val photos (`src/compare.py`). Second: head accuracy on word images | Paper's method; carries over to SimCLR |
 | TR09 | Word images | 10 classes × 4 fonts × 3 sizes per language, black on white, `src.render.render_word`; ranked in sets of 10; bootstrap over classes | 10 trials alone are too coarse |
 | TR10 | Baseline | Each architecture measured untrained (random weights, seeds 0–2) with the same eval | The floor, like the paper's untrained ViT-B |
-| TR11 | Gate for T06/T07 | English rank-1 at 50% beats 0% in all 3 seeds, and the class-bootstrap 95% interval of the 50%−0% difference excludes 0 | Fixed before any result |
+| TR11 | Gate for T06/T07 (gates nothing since TR17; main test) | English rank-1 at 50% beats 0% in all 3 seeds, and the class-bootstrap 95% interval of the 50%−0% difference excludes 0 | Fixed before any result |
 | TR12 | Compute | All training on Colab Pro; checkpoints to Drive with resume; CSVs back via Drive or a push to `feature/text-rate` | Owner's choice; Mac stays free |
 | TR13 | Hyperparameters | Fixed in DECISIONS before runs; only photo accuracy of the 0% run may guide a change, never word-image numbers | Prevents tuning toward the hypothesis |
 | TR14 | Second control | Scrambled English (`en_scr`, letters shuffled, no letter in place), never pasted | Separates whole-word reading from matching letter shapes |
+| TR15 | Train shards | Locate the classes' shards from parquet footers; `--per-class N` for smoke | Train shards are sorted by label |
+| TR16 | Part B compute | r20 × 3 on the Mac (MPS, fp32, `--workers 0`); A and C on Colab | Colab allowed one GPU session |
+| TR17 | Follow-ups | T06 ViT-Small and T07 SimCLR retired; TR11 kept as the main test, gates nothing | Owner: skip ViT and SimCLR; runs cost more than planned |
 
 ## Core mechanic: one run
 
@@ -81,7 +84,7 @@ notebooks/textrate_colab.ipynb                        scripts/textrate_summary.p
 1. Building blocks (T01 data prep, T02 paste and word images) — run in parallel
 2. Training (T03 train/eval script, T04 Colab notebook)
 3. Main result (T05 untrained baseline + 12-run grid + summary + gate)
-4. Gated follow-ups (T06 ViT-Small, T07 SimCLR) — run in parallel, only if TR11 passes
+4. Gated follow-ups (T06 ViT-Small, T07 SimCLR) — retired, ADR-TR17
 5. Write-up (T08)
 
 ## Out of scope (post-initiative)
