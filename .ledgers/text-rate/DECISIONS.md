@@ -179,3 +179,22 @@ path Colab does not need.
 **Consequences:** The full run downloads about 9–11 of the 40 shards (about 4–5 GB, not 17.6 GB); with
 `--per-class 30` it read shards 0, 2, 5, 11, 16, 17, 19, 20, 39. Train photos and file layout are as in
 ADR-TR02. T01's verification command uses `--per-class 30` instead of `--max-shards 1`.
+
+## ADR-TR16 — 2026-12-23 — Part B (rate 20) trains on the Mac
+
+**Context:** Colab would not give the owner two GPU sessions at once (Pro+, 2026-12-23), and runs take about
+49 min each on Colab, not 20–30. Owner: "run B in my local". Recorded before the runs (ADR-TR13).
+
+**Decision:** `resnet18-sup-r20-s{0,1,2}` (notebook part B) train on the owner's Mac (M4 Pro, MPS) with the
+full data fetched to `.downloads/textrate/`, with the same script, flags and hyperparameters; results go to
+`results/ahmetsukrukilic/textrate/runs/`. Colab trains only parts A and C. This overrides, for these three
+runs only, ADR-TR12 (all training on Colab) and the "no full fetch on the Mac" guardrail (about 3 GB of npz;
+24 GB free).
+
+**Consequences:** On CUDA the script trains with fp16 autocast; on MPS it trains in fp32. So rate 20 differs
+from the other rates in numeric precision as well as rate. Accepted as small; the json `device` field says
+which runs are affected (`mps`), and the T08 write-up mentions it. The data loader workers on macOS use spawn
+and copy the train arrays into each worker every epoch, so the worker count is set from a short timing on the
+Mac before the runs; results do not depend on it (per-photo rng from (seed, epoch, index), T03). Timing (3,000 photos, one epoch): 0
+workers 20 s, 4 workers 44 s, 8 workers 67 s, identical loss; so `--workers 0`. Full epoch about 80 s, about
+80 min per run, so the Mac is GPU-bound and a second run beside it would not shorten the total.
