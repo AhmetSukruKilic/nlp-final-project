@@ -116,3 +116,6 @@ Expected: font count unchanged (13), `notebook ok N cells`, and the json path pr
   `--workers cpu_count // runs at once`); a failed run does not stop the others, the cell raises at the end.
   Checked on the Mac with training stubbed: 11 done skipped, 4 to train (r05-s2, r20-s1, r20-s2, r50-s2),
   started together.
+- **Follow-up 2026-12-23 (first Colab try of ADR-TR19):** a 2-CPU runtime killed all 4 runs at once (exit
+  code -9, out of RAM: each run holds the 2.6 GB train array). The run cell now caps runs at once by free RAM
+  (`RAM_PER_RUN_GB = 6`, psutil) and warns when there are 4 CPUs or fewer.

@@ -117,8 +117,17 @@ print(len(RUNS) - len(todo), "done, skipped;", len(todo), "to train:", ", ".join
 for r in todo:
     ck = CKPT / f"{run_id(r)}.pt"
     print(f"  {run_id(r)}: " + ("resumes from checkpoint on Drive" if ck.exists() else "starts from epoch 1"))
-WORKERS = max(1, (os.cpu_count() or 1) // max(1, min(PARALLEL, len(todo))))
-print(f"{os.cpu_count()} CPUs: up to {PARALLEL} runs at once, {WORKERS} data workers each")
+# Each run holds all 13000 train photos in RAM (2.6 GB) plus torch and CUDA, about 6 GB in all. Too many at
+# once and the kernel kills them all (exit code -9), so the free RAM caps PARALLEL.
+import psutil
+RAM_PER_RUN_GB = 6
+free_gb = psutil.virtual_memory().available / 1e9
+at_once = max(1, min(PARALLEL, len(todo), int(free_gb // RAM_PER_RUN_GB)))
+WORKERS = max(1, (os.cpu_count() or 1) // at_once)
+print(f"{free_gb:.0f} GB RAM free, {os.cpu_count()} CPUs: {at_once} runs at once (PARALLEL = {PARALLEL}), "
+      f"{WORKERS} data workers each")
+if (os.cpu_count() or 1) <= 4:
+    print("warning: few CPUs, so data loading limits speed. Runtime -> Change runtime type -> H100 or A100, High-RAM.")
 
 
 def train(r):
@@ -135,7 +144,7 @@ def train(r):
         return f"{run_id(r)}: {e}"
 
 
-with ThreadPoolExecutor(max_workers=PARALLEL) as pool:
+with ThreadPoolExecutor(max_workers=at_once) as pool:
     failed = [f for f in pool.map(train, todo) if f]
 if failed:
     raise RuntimeError("failed runs (run this cell again to retry them): " + "; ".join(failed))
