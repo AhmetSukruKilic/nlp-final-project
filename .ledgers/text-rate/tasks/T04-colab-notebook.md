@@ -119,3 +119,9 @@ Expected: font count unchanged (13), `notebook ok N cells`, and the json path pr
 - **Follow-up 2026-12-23 (first Colab try of ADR-TR19):** a 2-CPU runtime killed all 4 runs at once (exit
   code -9, out of RAM: each run holds the 2.6 GB train array). The run cell now caps runs at once by free RAM
   (`RAM_PER_RUN_GB = 6`, psutil) and warns when there are 4 CPUs or fewer.
+- **Follow-up 2026-12-23 (last 4 runs, a1e4edd):** Colab T4 runtime (H100 not available), 48 CPUs, 187 GB:
+  4 at once, 12 workers each, 3–8 s per epoch (earlier Colab runs about 49 s; data loading on the CPU is
+  the limit, not the GPU). `r05-s2` resumed after epoch 31, `r50-s2` after 34, `r20-s2` from scratch.
+  `r20-s1`'s epoch-2 checkpoint had an empty GradScaler state (saved without CUDA fp16), so resume failed;
+  the checkpoint was deleted and `r20-s1` retrained from epoch 1 on CUDA. All 15 runs in the repo; the json
+  `device` is `cuda` for these four but the GPU model (T4 vs others) is not recorded.

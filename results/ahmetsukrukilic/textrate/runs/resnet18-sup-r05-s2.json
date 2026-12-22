@@ -1,0 +1,15 @@
+{
+ "run_id": "resnet18-sup-r05-s2",
+ "arch": "resnet18",
+ "train": "sup",
+ "rate": 5,
+ "seed": 2,
+ "epochs": 60,
+ "photo_acc": 0.898,
+ "train_seconds": 219.2,
+ "device": "cuda",
+ "git_sha": "a1e4edd",
+ "n_train": 13000,
+ "n_text_photos": 650,
+ "finished_utc": "2026-12-22T22:29:12+00:00"
+}
