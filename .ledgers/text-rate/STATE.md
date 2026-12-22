@@ -66,6 +66,7 @@ T01 + T02 → T03 → T04 → T05 (owner runs Colab) → T08.
 
 ## Backlog (deferred, unnumbered — promote to a task when its trigger fires)
 
+- **Bring back T06 (ViT-Small)** — trigger: owner decides after T05's gate (2026-12-23: "lets wait for now"). Cost estimate: 6 trained runs × 150 epochs, about 2 h each on Colab, about 12 h in all (8 h each on the Mac, not worth it). Revive with a new ADR superseding ADR-TR17 for T06 only; code step can run before the gate.
 - **Russian pasted alongside English** — trigger: T05 shows English reading and the team wants the
   "reads the languages it saw" claim tested directly.
 - **Lower rates (1%)** — trigger: 5% already gives clear reading, so the onset lies below 5%.
