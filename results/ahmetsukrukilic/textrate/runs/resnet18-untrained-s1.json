@@ -1,0 +1,15 @@
+{
+ "run_id": "resnet18-untrained-s1",
+ "arch": "resnet18",
+ "train": "untrained",
+ "rate": null,
+ "seed": 1,
+ "epochs": 0,
+ "photo_acc": 0.1,
+ "train_seconds": 0.0,
+ "device": "cuda",
+ "git_sha": "549583b",
+ "n_train": 0,
+ "n_text_photos": 0,
+ "finished_utc": "2026-12-21T17:23:37+00:00"
+}
