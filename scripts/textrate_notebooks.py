@@ -1,18 +1,11 @@
-"""Write the text-rate Colab notebooks: notebooks/textrate_colab.ipynb (all runs, one session) and
-textrate_colab_A/B/C.ipynb (the same cells, each limited to one share of RUNS so three Colab sessions train at
-once). Edit this script, not the notebooks, then rerun: python scripts/textrate_notebooks.py
+"""Write the text-rate Colab notebook notebooks/textrate_colab.ipynb. One session trains every run not yet
+finished, up to PARALLEL at once on its one GPU. Edit this script, not the notebook, then rerun:
+python scripts/textrate_notebooks.py
 """
 import json
 from pathlib import Path
 
 NB_DIR = Path(__file__).resolve().parent.parent / "notebooks"
-# Which runs each parallel notebook trains. Disjoint on purpose: two sessions must never train the same run,
-# since the skip check only sees a finished json and both would write the same checkpoint.
-SHARDS = {
-    "A": "untrained baselines, rate 0 and rate 5",
-    "B": "rate 20, seeds 1 and 2 (seed 0 trains on the Mac, ADR-TR18)",
-    "C": "rate 50",
-}
 
 
 def md(s): return {"cell_type": "markdown", "metadata": {}, "source": s.strip("\n").splitlines(True)}
@@ -21,30 +14,26 @@ def md(s): return {"cell_type": "markdown", "metadata": {}, "source": s.strip("\
 def code(s): return {"cell_type": "code", "metadata": {}, "execution_count": None, "outputs": [], "source": s.strip("\n").splitlines(True)}
 
 
-def cells_for(shard):
-    title = "# Text-rate experiment on Colab" + (f", part {shard} of 3" if shard else "")
-    if shard:
-        scope = (f"**This notebook trains only part {shard}: {SHARDS[shard]}.** Parts A, B and C split the runs "
-                 "with no overlap: open each in its own Colab session (own GPU) and run all three at once. Do not "
-                 "also run `textrate_colab.ipynb` while they run, and do not open the same part twice.")
-    else:
-        scope = ("This notebook trains every run in one session. To train in three sessions at once, use "
-                 "`textrate_colab_A.ipynb`, `_B` and `_C` instead (never together with this one).")
-    shard_line = f'SHARD = "{shard}"' if shard else "SHARD = None"
+def cells():
     return [
-md(title + "\n\n" + scope + """
+md("""
+# Text-rate experiment on Colab
 
-Driver for the `.ledgers/text-rate/` ledger (ADR-TR12). Set **Runtime → Change runtime type → A100 or L4 GPU**,
+One session trains every run that is not finished yet, up to `PARALLEL` at once on the one GPU.
+Never open this notebook in two sessions at the same time: both would train the same runs.
+
+Driver for the `.ledgers/text-rate/` ledger (ADR-TR12). Set **Runtime → Change runtime type → H100 or A100 GPU**,
 then **Runtime → Run all**. The notebook only runs the repo's scripts with arguments; it never edits code.
 
 - Checkpoints: `MyDrive/textrate/ckpt/`. Results: `MyDrive/textrate/results/runs/`.
-- If the session dies, run all cells again: finished runs (json on Drive) are skipped and the current run
-  resumes from its last epoch checkpoint.
+- A run is skipped when its json is on Drive or already committed in the repo
+  (`results/ahmetsukrukilic/textrate/runs/`). If the session dies, run all cells again: unfinished runs
+  resume from their last epoch checkpoint on Drive.
 - To push the result files to `feature/text-rate`, add Colab secrets `GH_TOKEN`, `GIT_NAME`, `GIT_EMAIL`
   and set `PUSH = True` below. Otherwise copy `MyDrive/textrate/results/runs/` into the repo by hand.
 """),
 code("""
-# Settings. T06 and T07 add their runs to RUNS here; no other cell needs editing.
+# Settings. New runs go into RUNS here; no other cell needs editing.
 import os, subprocess, sys
 from pathlib import Path
 
@@ -57,20 +46,12 @@ DRIVE = Path("/content/drive/MyDrive/textrate")
 CKPT = DRIVE / "ckpt"
 OUT = DRIVE / "results" / "runs"
 PUSH = False
-""" + shard_line + """
+PARALLEL = 4   # runs at once on the one GPU; the CPUs are split between them. 1 = one after another.
 
 # Untrained baselines first (ADR-TR10), then the 12 supervised runs (ADR-TR04).
 # Each entry: arch, train ("untrained" means --epochs 0), rate (percent), seed; optional "extra" CLI args.
 RUNS = [dict(arch="resnet18", train="untrained", seed=s) for s in (0, 1, 2)]
 RUNS += [dict(arch="resnet18", train="sup", rate=r, seed=s) for r in (0, 5, 20, 50) for s in (0, 1, 2)]
-
-# Parallel parts (textrate_colab_A/B/C.ipynb): each keeps a disjoint share of RUNS. Runs added later
-# (T06, T07) belong to no part: train them with SHARD = None.
-PARTS = {"A": lambda r: r["train"] == "untrained" or (r["train"] == "sup" and r.get("rate") in (0, 5)),
-         "B": lambda r: r["train"] == "sup" and r.get("rate") == 20,
-         "C": lambda r: r["train"] == "sup" and r.get("rate") == 50}
-if SHARD is not None:
-    RUNS = [r for r in RUNS if r["arch"] == "resnet18" and PARTS[SHARD](r)]
 
 
 def run_id(r):
@@ -79,23 +60,18 @@ def run_id(r):
     return f'{r["arch"]}-{r["train"]}-r{r["rate"]:02d}-s{r["seed"]}'
 
 
-# Runs trained on another machine: never trained here, whatever SHARD is (ADR-TR18: r20-s0 on the Mac).
-ELSEWHERE = {"resnet18-sup-r20-s0"}
-RUNS = [r for r in RUNS if run_id(r) not in ELSEWHERE]
-
-
-def sh(cmd, cwd=None):
-    \"\"\"Run a command, stream its output, stop the notebook if it fails.\"\"\"
-    print("$", cmd if isinstance(cmd, str) else " ".join(map(str, cmd)), flush=True)
+def sh(cmd, cwd=None, prefix=""):
+    \"\"\"Run a command, stream its output (each line after `prefix`), stop the notebook if it fails.\"\"\"
+    print(prefix + "$", cmd if isinstance(cmd, str) else " ".join(map(str, cmd)), flush=True)
     p = subprocess.Popen(cmd, cwd=cwd, shell=isinstance(cmd, str), stdout=subprocess.PIPE,
                          stderr=subprocess.STDOUT, text=True, bufsize=1)
     for line in p.stdout:
-        print(line, end="", flush=True)
+        print(prefix + line, end="", flush=True)
     if p.wait() != 0:
         raise RuntimeError(f"exit code {p.returncode}")
 
 
-print(f"part {SHARD}:" if SHARD else "all parts:", len(RUNS), "runs:", ", ".join(run_id(r) for r in RUNS))
+print(len(RUNS), "runs in the grid")
 """),
 code("""
 # 1. GPU and Google Drive
@@ -129,20 +105,40 @@ else:
     sh([sys.executable, "-m", "scripts.textrate_fetch", "--out", str(DATA)], cwd=REPO)
 """),
 code("""
-# 5. Runs, in RUNS order. A run whose json is on Drive is skipped; an unfinished one resumes from its checkpoint.
-for r in RUNS:
-    rid = run_id(r)
-    if (OUT / f"{rid}.json").exists():
-        print(f"{rid}: done, skipped")
-        continue
+# 5. Runs not finished yet, PARALLEL at a time, started in RUNS order. Done = json on Drive or committed in the
+# repo. An unfinished run resumes from its checkpoint on Drive. Output lines carry the run id. Results do not
+# depend on PARALLEL or on the worker count: each photo's crop, flip and paste come from (seed, epoch, index).
+from concurrent.futures import ThreadPoolExecutor
+
+COMMITTED = REPO / "results" / os.environ["RESULTS_USER"] / "textrate" / "runs"
+done = lambda r: (OUT / f"{run_id(r)}.json").exists() or (COMMITTED / f"{run_id(r)}.json").exists()
+todo = [r for r in RUNS if not done(r)]
+print(len(RUNS) - len(todo), "done, skipped;", len(todo), "to train:", ", ".join(run_id(r) for r in todo))
+for r in todo:
+    ck = CKPT / f"{run_id(r)}.pt"
+    print(f"  {run_id(r)}: " + ("resumes from checkpoint on Drive" if ck.exists() else "starts from epoch 1"))
+WORKERS = max(1, (os.cpu_count() or 1) // max(1, min(PARALLEL, len(todo))))
+print(f"{os.cpu_count()} CPUs: up to {PARALLEL} runs at once, {WORKERS} data workers each")
+
+
+def train(r):
     cmd = [sys.executable, "-m", "scripts.textrate_train", "--data", str(DATA), "--arch", r["arch"],
-           "--seed", str(r["seed"]), "--ckpt-dir", str(CKPT), "--out", str(OUT)]
+           "--seed", str(r["seed"]), "--ckpt-dir", str(CKPT), "--out", str(OUT), "--workers", str(WORKERS)]
     if r["train"] == "untrained":
         cmd += ["--epochs", "0"]
     else:
         cmd += ["--train", r["train"], "--rate", str(r["rate"])]
     cmd += [str(a) for a in r.get("extra", [])]
-    sh(cmd, cwd=REPO)
+    try:
+        sh(cmd, cwd=REPO, prefix=f"[{run_id(r)}] ")
+    except Exception as e:
+        return f"{run_id(r)}: {e}"
+
+
+with ThreadPoolExecutor(max_workers=PARALLEL) as pool:
+    failed = [f for f in pool.map(train, todo) if f]
+if failed:
+    raise RuntimeError("failed runs (run this cell again to retry them): " + "; ".join(failed))
 print("all runs finished:", sorted(p.stem for p in OUT.glob("*.json")))
 """),
 code("""
@@ -180,15 +176,14 @@ else:
     ]
 
 
-def write(shard):
-    nb = {"cells": cells_for(shard), "metadata": {"accelerator": "GPU", "colab": {"provenance": []},
+def write():
+    nb = {"cells": cells(), "metadata": {"accelerator": "GPU", "colab": {"provenance": []},
           "kernelspec": {"display_name": "Python 3", "name": "python3"}, "language_info": {"name": "python"}},
           "nbformat": 4, "nbformat_minor": 0}
-    path = NB_DIR / (f"textrate_colab_{shard}.ipynb" if shard else "textrate_colab.ipynb")
+    path = NB_DIR / "textrate_colab.ipynb"
     path.write_text(json.dumps(nb, indent=1, ensure_ascii=False) + "\n")
     print("wrote", path.relative_to(NB_DIR.parent))
 
 
 if __name__ == "__main__":
-    for shard in (None, *SHARDS):
-        write(shard)
+    write()

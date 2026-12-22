@@ -1,7 +1,8 @@
 # Text-rate experiment — State
 
 Last updated: 2026-12-23
-Last session ended: **T04 follow-ups (2026-12-23).** Resume crashed on CUDA (rng state on GPU), fixed in 40827fd. Notebook split into `textrate_colab_A/B/C.ipynb` (disjoint run parts, three Colab sessions at once), written by `scripts/textrate_notebooks.py`. Grid on Drive: 5 of 15 runs done, r00-s2 mid-run. `r20-s0` training on the Mac (ADR-TR16, ADR-TR18; log `.downloads/textrate_B.log`, `bash .downloads/run_B.sh` resumes it); Colab does A, C and B (B = r20-s1, s2 only).
+Last session ended: **T04 follow-up, one notebook (2026-12-23, ADR-TR19).** 11 of 15 runs finished and copied into `results/ahmetsukrukilic/textrate/runs/` (r20-s0 from the Mac, photo_acc 0.904; the rest from two Drives; r00 CSVs byte-identical across Drives). A/B/C notebooks deleted; `textrate_colab.ipynb` trains the 4 left (r05-s2, r20-s1, r20-s2, r50-s2) in parallel, skipping runs committed in the repo.
+Prior: **T04 follow-ups (2026-12-23).** Resume crashed on CUDA (rng state on GPU), fixed in 40827fd. Notebook split into `textrate_colab_A/B/C.ipynb` (disjoint run parts, three Colab sessions at once), written by `scripts/textrate_notebooks.py`. Grid on Drive: 5 of 15 runs done, r00-s2 mid-run. `r20-s0` training on the Mac (ADR-TR16, ADR-TR18; log `.downloads/textrate_B.log`, `bash .downloads/run_B.sh` resumes it); Colab does A, C and B (B = r20-s1, s2 only).
 Prior: **T04 done (2026-12-22).** `scripts/fetch_fonts.sh` (setup.sh calls it), `notebooks/textrate_colab.ipynb` (9 cells, `RUNS` list in the settings cell, `PUSH = False`), README line. Cells 3–5 checked on the Mac with smoke data. `feature/text-rate` pushed to GitHub at 549583b (2026-12-22).
 (older) **T03 done (2026-12-22).** `scripts/textrate_train.py` (`ARCHS`, `TRAINERS`,
 `TextRateTrain`, `train_supervised`, `evaluate`, `run`), 7 tests; suite 115 passed. Smoke on MPS: sup r50 and
@@ -38,8 +39,8 @@ the notebook on Colab first (see Open blockers). Read T04's Notes for the notebo
 
 ## Open blockers / decisions for the user
 
-- **T05 needs the owner** to run `notebooks/textrate_colab.ipynb` on Colab Pro (`feature/text-rate` is on
-  GitHub since 2026-12-22). For the optional push cell, the owner adds Colab secrets `GH_TOKEN`, `GIT_NAME`,
+- **T05 needs the owner** to run `notebooks/textrate_colab.ipynb` on Colab Pro for the 4 runs left
+  (r05-s2, r20-s1, r20-s2, r50-s2; ADR-TR19), with all checkpoints (`r05-s2.pt` included) in the mounted Drive. For the optional push cell, the owner adds Colab secrets `GH_TOKEN`, `GIT_NAME`,
   `GIT_EMAIL`.
 
 ## Task ledger (T01–T08)

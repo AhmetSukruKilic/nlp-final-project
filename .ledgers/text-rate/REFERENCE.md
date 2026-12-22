@@ -68,8 +68,7 @@ Run everything from the repo root as `.venv/bin/python -m ...`. On Colab: `pytho
 | `src/textrate.py` | T02 | `CLASSES`, `CLASS_INDEX` (word → ImageNet index), `TRAIN_FONTS`, `TEST_FONTS`, `TEST_SIZES`, `SCRAMBLED`, `TEST_LANGS = ("en", "ru", "en_scr")`, `text_subset(labels, rate, seed)`, `paste_word(img, word, rng)`, `translit_ru(word)`, `scramble(word, seed)`, `word_images(lang)` |
 | `scripts/textrate_fetch.py` | T01 | writes `<out>/train.npz`, `<out>/val.npz`, `<out>/fetch_meta.json` |
 | `scripts/textrate_train.py` | T03 | train + eval one run; writes `runs/<run_id>.csv` and `runs/<run_id>.json` |
-| `notebooks/textrate_colab.ipynb` | T04 | Colab driver |
-| `notebooks/textrate_colab_A/B/C.ipynb`, `scripts/textrate_notebooks.py` | T04 | same driver split in 3 disjoint parts for parallel sessions; the script writes all four notebooks |
+| `notebooks/textrate_colab.ipynb`, `scripts/textrate_notebooks.py` | T04 | Colab driver (`PARALLEL` runs at once, skips runs with a json on Drive or committed); the script writes it (ADR-TR19) |
 | `scripts/fetch_fonts.sh` | T04 | font lines moved out of `setup.sh` |
 | `scripts/textrate_summary.py` | T05 | `textrate_metrics.csv`, `textrate_gate.csv`, `textrate_trend.png` |
 | `tests/test_textrate.py`, `tests/test_textrate_train.py` | T02, T03 | |

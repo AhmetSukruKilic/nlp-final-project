@@ -110,3 +110,9 @@ Expected: font count unchanged (13), `notebook ok N cells`, and the json path pr
 - **Follow-up 2026-12-23 (ADR-TR18):** settings cell has `ELSEWHERE = {"resnet18-sup-r20-s0"}`, removed from
   `RUNS` in every notebook (trained on the Mac). Part B = r20-s1, s2. Checked: parts disjoint, union = the 14
   Colab runs, r20-s0 in none.
+- **Follow-up 2026-12-23 (ADR-TR19):** `textrate_colab_A/B/C.ipynb` deleted; `SHARD` and `ELSEWHERE` gone.
+  One notebook: a run is done when its json is on Drive or in the clone's `results/ahmetsukrukilic/textrate/runs/`;
+  the rest train `PARALLEL = 4` at a time (threads, one subprocess each, output lines prefixed with the run id,
+  `--workers cpu_count // runs at once`); a failed run does not stop the others, the cell raises at the end.
+  Checked on the Mac with training stubbed: 11 done skipped, 4 to train (r05-s2, r20-s1, r20-s2, r50-s2),
+  started together.

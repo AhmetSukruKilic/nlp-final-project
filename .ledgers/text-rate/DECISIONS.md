@@ -228,3 +228,22 @@ will continue on colab"). Decided before any trained word-image number was read.
 **Consequences:** One run of 15 is fp32 on MPS; the other 14 trained runs and baselines are fp16 on CUDA. The
 json `device` field marks it, and T08 names it in the limits. ADR-TR16's text (all three r20 seeds on the
 Mac) was true when written.
+
+## ADR-TR19 — 2026-12-23 — One notebook, unfinished runs in parallel on one GPU (supersedes ADR-TR18 in part)
+
+**Context:** What changed since ADR-TR18: 11 of 15 runs are finished (copied into
+`results/ahmetsukrukilic/textrate/runs/`), nothing is running, and the four left (`r05-s2`, `r20-s1`,
+`r20-s2`, `r50-s2`) are spread over two Google Drives from separate sessions. The owner asked (2026-12-23)
+to delete the A/B/C notebooks and have one notebook that trains the remaining runs in parallel. The r00 runs
+were trained on both Drives at different commits and gave byte-identical CSVs, so where a run trains does
+not change its result. Decided before any trained word-image number was read.
+
+**Decision:** `textrate_colab_A/B/C.ipynb`, `SHARD` and `ELSEWHERE` are removed. `textrate_colab.ipynb`
+skips a run whose json is on Drive or committed in the repo, and trains the rest `PARALLEL` (default 4) at a
+time, one subprocess each, the CPUs split between them as `--workers`. `r20-s0` is skipped because its json
+is committed, not through a set.
+
+**Consequences:** The finished runs must be committed and pushed before the notebook runs, or it trains them
+again. A run's checkpoint resumes only if it is in the Drive the session mounts, so the owner moves
+`r05-s2.pt` into the Drive that holds the others. ADR-TR18's text (notebook B, `ELSEWHERE`) was true when
+written.
