@@ -63,8 +63,8 @@ notebooks/textrate_colab.ipynb                        scripts/textrate_summary.p
 | TR14 | Second control | Scrambled English (`en_scr`, letters shuffled, no letter in place), never pasted | Separates whole-word reading from matching letter shapes |
 | TR15 | Train shards | Locate the classes' shards from parquet footers; `--per-class N` for smoke | Train shards are sorted by label |
 | TR16 | Part B compute | r20 × 3 on the Mac (MPS, fp32, `--workers 0`); A and C on Colab — narrowed by TR18 | Colab allowed one GPU session |
-| TR18 | r20 split | r20-s0 on the Mac; r20-s1, s2 on Colab (notebook B); `ELSEWHERE` set in the notebooks | Mac about 85 min per run; owner has Colab time |
 | TR17 | Follow-ups | T06 ViT-Small and T07 SimCLR retired; TR11 kept as the main test, gates nothing | Owner: skip ViT and SimCLR; runs cost more than planned |
+| TR18 | r20 split | r20-s0 on the Mac; r20-s1, s2 on Colab (notebook B); `ELSEWHERE` set in the notebooks | Mac about 85 min per run; owner has Colab time |
 
 ## Core mechanic: one run
 
