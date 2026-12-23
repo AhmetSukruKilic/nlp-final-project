@@ -1,9 +1,12 @@
 """HTML slide deck for the 8-minute talk: one file, images embedded, every number read from our results.
 
     python -m scripts.build_slides [--out site/slides.html]
+    python -m scripts.build_slides --deck elec4542 --out site/slides_elec4542.html
+
+--deck picks which title slide to keep: a <section> with data-deck="<other deck>" is dropped.
 
 Sources (all committed): results/ahmetsukrukilic/core/ (metrics.csv, ranks.csv, site_data.json,
-spelling_split.csv, rendering.csv, words.png, nearest/*.png, generated/dinov3_h/*/lemon.jpg),
+spelling_split.csv, rendering.csv, words.png, scrambled.csv, textrate/textrate_metrics.csv, textrate/textrate_gate.csv, nearest/*.png, generated/dinov3_h/*/lemon.jpg),
 results/k3ngi-b/core/crosslang_embeddings.csv, data/paper_table2.csv, and site/slides_assets/
 (the ViT diagram from Wikipedia, CC BY 4.0; the recipe tiles from scripts/slide_word_vector.py --tiles).
 
@@ -17,6 +20,7 @@ import argparse
 import base64
 import io
 import json
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -25,6 +29,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 CORE = ROOT / "results" / "ahmetsukrukilic" / "core"
 CROSS = ROOT / "results" / "k3ngi-b" / "core"
+TEXTRATE = ROOT / "results" / "ahmetsukrukilic" / "textrate"
 ASSETS = ROOT / "site" / "slides_assets"
 TEMPLATE = ROOT / "site" / "slides_template.html"
 WORD = "lemon"
@@ -139,16 +144,48 @@ def numbers(site: dict) -> dict:
         "en_ru_cross": {r.model: float(r.top1) for r in cross.itertuples()},
         "hand_en_dino": float(hand.iloc[0]),
         "paper_protocol": json.loads((ROOT / "results" / "uffe0520" / "core" / "paper_protocol.json").read_text()),
+        "textrate": textrate(),
     }
+
+
+def textrate() -> dict:
+    """Text-rate slide: rank-1 per rate (all fonts, all words, mean of 3 seeds) and the ADR-TR11 gate."""
+    m = pd.read_csv(TEXTRATE / "textrate_metrics.csv")
+    m = m[(m.level == "rate") & (m.fonts == "all") & (m.words == "all")]
+    rows = {}
+    for r in m.itertuples():
+        key = "untrained" if r.train == "untrained" else f"r{int(r.rate)}"
+        rows.setdefault(key, {})[r.lang] = {"rank1": r.rank1, "ci_low": r.ci_low, "ci_high": r.ci_high}
+    g = pd.read_csv(TEXTRATE / "textrate_gate.csv").set_index("condition")
+    pooled = g.loc["b_pooled_r50_minus_r00"]
+    scr = pd.read_csv(CORE / "scrambled.csv").set_index(["model", "lang"]).top1
+    return {"rows": rows, "gate_pass": bool(g.loc["gate", "pass"]), "dino_scr": float(scr["dinov3_h", "en_scr"]),
+            "diff": float(pooled.value), "diff_low": float(pooled.ci_low), "diff_high": float(pooled.ci_high),
+            "seeds_pass": int(g.loc[[c for c in g.index if c.startswith("a_seed")], "pass"].sum())}
+
+
+DECKS = ("nlp", "elec4542")
+
+
+def select_deck(html: str, deck: str) -> str:
+    """Drop every <section> tagged for another deck (data-deck="..."); untagged slides stay in all decks."""
+    for other in DECKS:
+        if other != deck:
+            html = re.sub(rf'\n*<section [^>]*data-deck="{other}"[^>]*>.*?</section>', "", html, flags=re.S)
+    if 'data-deck="' + deck + '"' not in html:
+        raise ValueError(f"no slide tagged data-deck=\"{deck}\" in {TEMPLATE.name}")
+    return html
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=ROOT / "site" / "slides.html")
+    ap.add_argument("--deck", choices=DECKS, default="nlp",
+                    help="nlp: team talk (default); elec4542: individual ELEC4542 video")
     args = ap.parse_args()
     site = json.loads((CORE / "site_data.json").read_text())
     payload = {"img": images(site), "num": numbers(site)}
-    html = TEMPLATE.read_text()
+    html = select_deck(TEMPLATE.read_text(), args.deck)
     if html.count("/*DATA*/") != 1:
         raise ValueError(f"{TEMPLATE.name} must contain /*DATA*/ once")
     args.out.write_text(html.replace("/*DATA*/", json.dumps(payload, ensure_ascii=False)))

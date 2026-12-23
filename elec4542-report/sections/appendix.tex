@@ -1,0 +1,378 @@
+\section{The 50 objects}
+\label{app:concepts}
+These are the 50 ImageNet class names we test, drawn at random (seed~0) from the 200 names of
+\citet{gjoelbye2026}. Each one is also translated into Spanish, French, Russian, Arabic, Japanese and
+Mandarin.
+
+\begin{table}[htbp]
+\centering
+\caption{The 50 objects, in alphabetical order.}
+\label{tab:concepts}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lllll}
+\toprule
+accordion & burrito & hay & liner & scorpion \\
+acorn & castle & jay & mosque & shovel \\
+ant & coast & jean & necklace & sock \\
+backpack & crib & knot & ostrich & spindle \\
+badger & daisy & lakeside & pelican & syringe \\
+bagel & dock & lemon & pig & tripod \\
+bathtub & fly & leopard & pineapple & volcano \\
+bell & hammer & library & printer & washer \\
+bikini & hamper & lighthouse & quail & weasel \\
+bubble & hare & limo & robin & wool \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Data details}
+\label{app:data}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.4\linewidth]{lemon_example.png}
+\caption{The word image for the object \word{lemon}.}
+\label{fig:lemon}
+\end{figure}
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\textwidth]{gjoelbyfig2.png}
+\caption{The method of \citet{gjoelbye2026} for the word \word{tiger}. Top: the mean vector of 50 tiger
+photos. Bottom: the mean difference between images with the word and with its scrambled letters, over 96
+backgrounds. The two vectors are compared by cosine similarity. Figure from \citet{gjoelbye2026}.}
+\label{fig:paper-method}
+\end{figure*}
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\textwidth]{word_examples.png}
+\caption{Word images for three of the 50 objects, rendered as the models see them (cropped to the middle
+half in height). \word{volcano} is a look-alike in Spanish and French, \word{ant} is spelled differently
+in every language, and Japanese and Mandarin write \word{volcano} with the same characters.}
+\label{fig:words}
+\end{figure*}
+
+\paragraph{Scripts and sizes.}
+Looking at the seven scripts, the median word has 6 to 7 letters in the Latin-script
+languages and Russian, but 3 characters in Japanese and 2 in Mandarin, so Japanese and Mandarin words are made larger: the text covers 9\% of the image for Mandarin against about 3\% for the Latin based languages. The longer words are drawn smaller, which affected 14\% of the English words and about 40\% of the Spanish, French and
+Russian words. Like \citet{gjoelbye2026}, who vary the typography, we also check
+that the results are independent of the font. We draw the English, Spanish, Russian and Mandarin words in
+four styles (sans, serif, bold and handwriting) and with two sizes (each language's own size, or
+
+\paragraph{Similar spellings.}
+Spelling similarity is one minus the edit distance over length, with accents removed. Russian, Arabic,
+Japanese and Mandarin share no letters with English, but Japanese and Mandarin write 10\% of the words
+with the same characters, such as \zh{火山} (volcano).
+
+\paragraph{Photos for the diffusion bridge.}
+For the diffusion step (Section~\ref{sec:method-gen}) we use 5 photos from each of the 950 ImageNet classes outside our 50, 4{,}750 photos in all. We use them to align the representation space of DINOv3-H with the space that the image generator encodes. The alignment uses only these photos, and not any of our word images or the photos we test on.
+
+\paragraph{Text-rate training.}
+\label{app:tr-train}
+The 10 classes are drawn with seed~0, and each run's seed picks which photos get the word; each class has about
+1{,}300 train photos. Training uses SGD with Nesterov momentum, learning rate 0.2 for batch 256, a cosine
+schedule, and random crop and flip; the word is pasted after the crop and flip, lowercase, at a fresh
+size, position and colour every epoch. Test words use NotoSerif and Caveat as new fonts, 120 images
+per language (10 classes, 4 fonts, 3 sizes), and the score uses the 512-d pooled features. No setting was
+chosen using word-image numbers.
+
+\begin{table}[htbp]
+\centering
+\caption{Rank-1 accuracy of word images per text rate: mean over 3 seeds, with the 95\% bootstrap
+interval over the 10 classes below it. All: all four fonts; training: the two training fonts; new: two fonts never used in
+training. Russian and scrambled English are never pasted (all four fonts). Chance 0.10.}
+\label{tab:tr-ci}
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lccccc}
+\toprule
+ & \multicolumn{3}{c}{English} & & scrambled \\
+rate & all & training & new & Russian & English \\
+\midrule
+untrained & 0.17 & 0.19 & 0.15 & 0.10 & 0.21 \\[-2pt]
+ & {\scriptsize 0.05--0.33} & {\scriptsize 0.06--0.36} & {\scriptsize 0.04--0.29} & {\scriptsize 0.05--0.14} & {\scriptsize 0.06--0.38} \\
+0\% & 0.13 & 0.12 & 0.13 & 0.11 & 0.10 \\[-2pt]
+ & {\scriptsize 0.01--0.32} & {\scriptsize 0.00--0.31} & {\scriptsize 0.01--0.34} & {\scriptsize 0.02--0.28} & {\scriptsize 0.01--0.24} \\
+5\% & 0.20 & 0.21 & 0.19 & 0.13 & 0.17 \\[-2pt]
+ & {\scriptsize 0.08--0.39} & {\scriptsize 0.07--0.39} & {\scriptsize 0.06--0.39} & {\scriptsize 0.02--0.29} & {\scriptsize 0.05--0.34} \\
+20\% & 0.73 & 0.93 & 0.54 & 0.29 & 0.39 \\[-2pt]
+ & {\scriptsize 0.65--0.81} & {\scriptsize 0.84--0.98} & {\scriptsize 0.43--0.66} & {\scriptsize 0.13--0.46} & {\scriptsize 0.30--0.48} \\
+50\% & 0.88 & 1.00 & 0.77 & 0.32 & 0.37 \\[-2pt]
+ & {\scriptsize 0.85--0.92} & {\scriptsize 1.00--1.00} & {\scriptsize 0.70--0.84} & {\scriptsize 0.16--0.49} & {\scriptsize 0.19--0.57} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Why the dataset is small.}
+This is a reduced version of the paper's protocol. The paper averages each word over 96 photo
+backgrounds and 24 rendering settings and subtracts a scrambled-letter control; we use one plain
+rendering, and rank among 50 candidates rather than 1{,}000. We cut it down to be able to run the
+experiments locally on our own computers, where DINOv3-H only gets through about 7 images per second.
+With the smaller version the main test takes a few minutes. We also recreated the paper's own method
+(96 backgrounds, scrambled-letter control) on our 50 English words, and it gives almost the same scores as
+our plain version: 68\% against 70\% for DINOv3-H and 88\% against 90\% for CLIP. It's still worth noting that the numbers are
+not directly comparable with the paper's, which ranks among 1{,}000 classes, but we concluded that the results were fairly comparable.
+
+\section{Method details}
+\label{app:method}
+
+\begin{table}[htbp]
+\centering
+\caption{What each model was trained on.}
+\label{tab:models}
+\small
+\begin{tabular}{p{0.24\linewidth}p{0.64\linewidth}}
+\toprule
+model & training data \\
+\midrule
+DINOv3-H & 1.7 billion web images, without text or labels \\
+CLIP-B/16 & 400 million web images with captions, mostly English \\
+Untrained ViT-B & none \\
+Qwen2.5-VL-3B & image--text data, mostly Chinese and English; a language model trained on text in many languages\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+None of the vision models was built for multilingual reading, so their training data decides what they are capable of understanding. We expect text inside web photos to be mostly in Latin script, and CLIP's captions are mostly
+English, so we expect a bias towards English and other Latin-script languages. In the same way, we expect that the Qwen model, being trained in China, would be exposed to more Mandarin characters, and thus also perform better on those scripts. We cannot measure how
+much text of each script is in the training data, as we are unable to get access to the training datasets.
+
+Qwen2.5-VL has no class tokens. We instead give it each image in a fixed chat template that asks no question, and
+take the vector of the last token, where the model would start its reply. The photos go through
+Qwen2.5-VL in the same way, so a word image is compared with Qwen2.5-VL's own average for each object,
+not with the vectors of the other models.
+
+To see where in the network a word image links with its photos, we score the vectors after every block of
+DINOv3-H and CLIP, and after every one of Qwen2.5-VL's 36 language-model layers. We define the \emph{onset} as the
+first block from which the 95\% interval (see \emph{Statistics} below) stays above random chance.
+
+\paragraph{Statistics.}
+To check that a score is above random chance, we shuffle which photos belong to which word and see how often the shuffled match is as good as the real one. We do this 10{,}000 times for the vision models and 1{,}000 times for Qwen2.5-VL. For the 95\% intervals we bootstrap: we draw the 50 objects with replacement
+1{,}000 times, compute the score each time, and keep the middle 95\% of the scores. With 50 objects the
+intervals are about $\pm 12$ percentage points wide.
+
+To compare the vision models, we test each pair of the three (DINOv3-H, CLIP and the untrained network)
+within each language, on the same 50 objects. The p-value comes from a McNemar test, which only looks at
+the objects where one model is right and the other is wrong. The question is which model reads a given
+language best, so we correct the three p-values of each language with a Holm-Bonferroni correction.
+
+\subsection*{Drawing word vectors with a diffusion model}
+\label{sec:method-gen}
+Ranking first among 50 objects is a relative score. It says that the right photos are the closest of
+the 50, not that the word vector is close to them. To check the vector itself, we add a step that is not in the
+original paper: we turn the vector into a picture and see if it shows the object.
+\begin{enumerate}
+  \item \emph{Word vector embedding.} The word image goes through DINOv3-H, and we subtract the mean of the 50 words
+    in the same language, just as in the retrieval test. This removes ``black text on white'' and keeps what
+    is specific to the word.
+  \item \emph{Bridging the models.} The image generator only takes vectors from its own space, CLIP ViT-L/14. We train a
+    regression model to map the DINOv3-H embedding space onto that space, using the
+    4{,}750 bridge photos (held-out cosine 0.62).
+  \item \emph{Decoder.} Stable unCLIP \citep{ramesh2022unclip} is a diffusion model that draws a picture from a CLIP image vector. We give it
+    no text prompt, so the picture depends only on the vector, and the same starting noise for every
+    picture, so that the pictures only differ because the vectors differ.
+  \item \emph{Scoring.} A separate image classifier, ConvNeXt-Tiny \citep{liu2022convnext}, labels each
+    picture as one of the 50 objects. A picture counts as the word's \emph{own} object, as the object
+    DINOv3-H \emph{picked} at rank~1, or as \emph{neither}. The pictures from a small diffusion model are
+    noisy and harder to classify than real photos, so this is a rough check, not a precise score.
+\end{enumerate}
+As a baseline, we also send the 50 class means through it. If those
+come out right, a word picture that shows the wrong thing is due to the word vector, and not to the
+bridge or the decoder: the model has not linked the word \word{lemon} to lemons. We decode 57 example
+words across the seven languages, 20 that DINOv3-H gets right at rank~1 and 37 that it gets wrong.
+
+\section{Further results of the seven-language probe}
+\label{app:results}
+
+\begin{table*}[htbp]
+\centering
+\caption{English word images against photos, compared with Table~2 of \citet{gjoelbye2026}. The paper
+ranks among all 1{,}000 ImageNet classes and reports top-10 accuracy. We rank among our 50 objects,
+once with the paper's word vector (word image minus a scrambled-letter control, averaged over 96
+backgrounds) and once with our plain single rendering. Ranking among 50 is much easier than among
+1{,}000, so only the order of the models can be compared, not the numbers.}
+\label{tab:paper}
+\small
+\begin{tabular}{lccccc}
+\toprule
+ & paper & \multicolumn{2}{c}{ours, paper's word vector} & \multicolumn{2}{c}{ours, plain rendering} \\
+ & top-10 of 1{,}000 & top-1 of 50 & top-10 of 50 & top-1 of 50 & top-10 of 50 \\
+\midrule
+DINOv3-H        & 0.645 & 0.68 & 0.82 & 0.70 & 0.84 \\
+CLIP-B/16       & 0.855 & 0.88 & 1.00 & 0.90 & 1.00 \\
+untrained ViT-B & 0.005 & 0.00 & 0.24 & 0.04 & 0.28 \\
+\midrule
+chance          & 0.010 & 0.02 & 0.20 & 0.02 & 0.20 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+\begin{table*}[htbp]
+\centering
+\caption{Word image against each object's class mean: share of the 50 objects at rank~1 (chance 0.02).
+Bold: permutation $p = 0.0001$ (Qwen2.5-VL-3B: $p = 0.001$, the lowest possible with 1{,}000 shuffles).
+Qwen2.5-VL-3B: last token at the final layer (36). 95\% bootstrap intervals in the second block.}
+\label{tab:core}
+\small
+\begin{tabular}{lccccccc}
+\toprule
+model & English & Spanish & French & Russian & Arabic & Japanese & Mandarin \\
+\midrule
+DINOv3-H        & \textbf{0.70} & \textbf{0.42} & \textbf{0.24} & \textbf{0.30} & 0.00 & 0.02 & 0.00 \\
+CLIP-B/16       & \textbf{0.90} & \textbf{0.24} & \textbf{0.22} & 0.06 & 0.02 & 0.02 & 0.02 \\
+untrained ViT-B & 0.04 & 0.00 & 0.00 & 0.08 & 0.02 & 0.04 & 0.02 \\
+Qwen2.5-VL-3B   & \textbf{0.90} & \textbf{0.48} & \textbf{0.58} & \textbf{0.50} & \textbf{0.20} & \textbf{0.38} & \textbf{0.84} \\
+\midrule
+DINOv3-H        & 0.58--0.82 & 0.30--0.56 & 0.12--0.36 & 0.18--0.42 & \multicolumn{3}{c}{all within 0.00--0.06} \\
+CLIP-B/16       & 0.82--0.98 & 0.12--0.36 & 0.10--0.34 & 0.00--0.14 & \multicolumn{3}{c}{all within 0.00--0.06} \\
+Qwen2.5-VL-3B   & 0.82--0.98 & 0.34--0.62 & 0.44--0.72 & 0.36--0.64 & 0.10--0.32 & 0.26--0.52 & 0.74--0.94 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:paired} compares the three vision models in pairs, within each language. CLIP is better
+than DINOv3-H on English, and DINOv3-H is better than CLIP on Spanish and Russian. On Russian, CLIP is no better than the untrained network.
+
+\begin{table}[htbp]
+\centering
+\caption{Differences in rank-1 accuracy (word image against photos) between pairs of vision models, with
+the McNemar p-value after Holm--Bonferroni correction within each language (3 comparisons) in brackets.
+Bold: adjusted $p < 0.05$. For Arabic, Japanese and Mandarin no difference is above 0.02 or significant.}
+\label{tab:paired}
+\small
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+language & DINOv3 $-$ CLIP & DINOv3 $-$ untr. & CLIP $-$ untr. \\
+\midrule
+English & $\mathbf{-0.20}$ (0.02) & $\mathbf{+0.66}$ ($<$0.001) & $\mathbf{+0.86}$ ($<$0.001) \\
+Spanish & $\mathbf{+0.18}$ (0.01) & $\mathbf{+0.42}$ ($<$0.001) & $\mathbf{+0.24}$ (0.001) \\
+French  & $+0.02$ (1.00) & $\mathbf{+0.24}$ (0.001) & $\mathbf{+0.22}$ (0.002) \\
+Russian & $\mathbf{+0.24}$ (0.02) & $\mathbf{+0.22}$ (0.03) & $-0.02$ (1.00) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Reading the word back.}
+When asked to write out the word, Qwen2.5-VL reads it back almost perfectly in English, Spanish, Russian
+and Mandarin (96\% for Russian, 100\% for the others), but gives the right English word for only 44\% of
+the Spanish, 54\% of the Russian and 58\% of the Mandarin word images. The hard step is going from the
+read word to its meaning.
+
+\subsection{Which languages look alike to the models}
+\label{sec:res-lang}
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\textwidth]{language_matrix_dinov3.png}
+\caption{DINOv3-H, word image in language A against the 50 word images of language B. Left: rank-1
+accuracy (chance 0.02). Right: centered gap, the mean cosine between a word and its own translation minus
+the mean cosine to the other 49 words.}
+\label{fig:langmatrix}
+\end{figure*}
+
+We also match word images between languages (Figure~\ref{fig:langmatrix}). This helps with the spelling
+question: if two languages are matched only by their letters, the untrained network should match them
+too. For DINOv3-H, English,
+Spanish, French and Russian form one group (rank-1 accuracy 22\% to 50\%, gap 0.18 to 0.35), while Arabic is not linked to any other language. Japanese and Mandarin are only linked to each other (with a difference of 0.16 for both ways, against about 0.01 to the rest). The untrained network matches them just as well (0.16), so this
+comes from the similar characters the two languages share, not from shared meaning. The same matrices for CLIP and Qwen2.5-VL are in the appendix (Figure~\ref{fig:langmatrix-all}): CLIP matches a word to its translation mostly between the Latin-script languages, and Qwen2.5-VL does so for almost every pair of languages, most often between English and Mandarin (78\%).
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\textwidth]{language_matrix.png}
+\caption{Rank-1 accuracy of a word image (row language) against the 50 word images of another language
+(column), for DINOv3-H, CLIP-B/16 and Qwen2.5-VL-3B (last token at layer 36).}
+\label{fig:langmatrix-all}
+\end{figure*}
+
+\subsection{When do the models link a word to its object?}
+\label{app:layers}
+\label{sec:res-layers}
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\textwidth]{layers_by_block.png}
+\caption{Rank-1 accuracy of word image against the class mean, after every block of
+DINOv3-H and CLIP-B/16 and every layer of Qwen2.5-VL-3B (last token), on relative depth (block divided by
+the number of blocks). Qwen2.5-VL's layer~0 already comes after its own vision encoder; DINOv3-H and CLIP
+start from raw image patches. Bands: 95\% bootstrap intervals; dotted line: chance (0.02). The last point
+of each line is the score in Figure~\ref{fig:rank1}. Onset blocks for all seven languages are in
+Table~\ref{tab:onset} in the appendix.}
+\label{fig:layers}
+\end{figure*}
+
+In both vision models a word image reaches its photos only at the very end (Figure~\ref{fig:layers}).
+DINOv3-H is at chance in every language up to block~28 of 32 and rises over its last four blocks. English does it
+from block~29, Russian from~30, Spanish and French from~31. With 50 objects, one or two blocks apart
+cannot be told apart. CLIP is at chance up to block~11 of 12 (English 4\%) and jumps to 90\% for English
+in its last block.
+
+Qwen2.5-VL also links most words late. In its language model, Spanish, French, Russian, Arabic, Japanese
+and Mandarin start between layer~23 and~31 of 36, and most scores jump at layer~28. There are two
+exceptions. English is weakly above chance from layer~7 (about 15\%), but only reaches 50\% at layer~28.
+Mandarin starts at about 20\% in the first layers, falls in the middle layers and rises again from
+layer~28, and we are not sure what causes this. Qwen2.5-VL's layer~0 already comes after its own vision
+encoder of 32 blocks, so its depth is not directly comparable to DINOv3-H and CLIP. Counted over the full
+path of 68 blocks, Spanish, French and Russian start at 0.81 to 0.88 of the depth, against 0.94 to 0.97
+for DINOv3-H, about a tenth earlier.
+
+\begin{table}[htbp]
+\centering
+\caption{Onset: first block (Qwen2.5-VL-3B: layer, last token) from which the 95\% interval of word image
+against photos stays above chance (0.02); relative depth in brackets. --: never. Blocks: DINOv3-H 32,
+CLIP-B/16 12, Qwen2.5-VL-3B 36 language-model layers after a vision encoder of 32 blocks. Qwen2.5-VL's
+English onset is weak: it stays between 0.10 and 0.26 until layer 27 and reaches 0.5 at layer 28.}
+\label{tab:onset}
+\small
+\begin{tabular}{lccc}
+\toprule
+language & DINOv3-H & CLIP-B/16 & Qwen2.5-VL \\
+\midrule
+English  & 29 (0.91) & 12 (1.00) & 7 (0.19) \\
+Spanish  & 31 (0.97) & 12 (1.00) & 28 (0.78) \\
+French   & 31 (0.97) & 12 (1.00) & 27 (0.75) \\
+Russian  & 30 (0.94) & -- & 23 (0.64) \\
+Arabic   & -- & -- & 31 (0.86) \\
+Japanese & -- & -- & 29 (0.81) \\
+Mandarin & -- & -- & 28 (0.78) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What the diffusion model draws from a word}
+\label{app:gen}
+\label{sec:res-gen}
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=\textwidth]{decode_grid.png}
+\caption{Pictures Stable unCLIP draws from DINOv3-H vectors, through the ridge bridge. First column: the
+object's class mean (baseline); then its word image in each language. We label each
+picture with ConvNeXt-Tiny. Frame: green when DINOv3-H matches the word to the right object and ConvNeXt-Tiny
+labels the picture correctly, red when DINOv3-H is wrong but ConvNeXt-Tiny is right, blue when DINOv3-H is
+right but ConvNeXt-Tiny is wrong, and grey when both are wrong. }
+\label{fig:decode}
+\end{figure*}
+
+As a baseline for recreating images, we first draw the 50 class means: ConvNeXt-Tiny labels 80\% of the
+pictures (interval 70\% to 90\%) as their own object, so the bridge and the decoder can draw our
+objects. Words that DINOv3-H gets right give a picture of their own object for 50\% of the 20 words (interval
+25\% to 70\%). Words it gets wrong almost never do (3\%), and only 5\% give the object the model
+picked instead, so a missed word holds little of any object. For half of the words DINOv3-H gets right,
+the nearest neighbour reflects a real match and not only a small margin.
+
+The pictures follow the language pattern (Figure~\ref{fig:decode}). English and Spanish \word{lemon} give
+fruit, and \word{bathtub} gives a bathtub in English, Spanish and Russian. Japanese and Mandarin words
+mostly give grid-like patterns that look more like blocks of text than objects, so DINOv3-H does not
+seem to link these words to any object.
+
+\section{Future work}
+\label{app:future}
+
+Qwen2.5-VL reads nearly every word back, but gives the right English word for only about half of the
+Spanish, Russian and Mandarin words, so the language model may be what turns a read word into its meaning.
+Testing this, for example by comparing vision-language models with and without multilingual training, was
+outside the scope of this project. So was finding out why Qwen2.5-VL matches Mandarin in its first layers,
+loses it and finds it again late. Other next steps are all 350 words through the diffusion model with
+several pictures per word, and a bridge that is also checked on images with text.

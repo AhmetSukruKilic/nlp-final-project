@@ -1,0 +1,64 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Seven languages in pretrained models}
+\label{sec:res-core}
+
+\begin{figure*}[t]
+\centering
+    \includegraphics[width=\textwidth]{rank1_by_language.png}
+\caption{Rank-1 accuracy of word images against each object's class mean, per language and model. Qwen2.5-VL-3B: last
+token at the final layer (36). Dashed line: chance (0.02). Table~\ref{tab:core} in the appendix gives the numbers with 95\% intervals.}
+\label{fig:rank1}
+\end{figure*}
+
+\paragraph{English.}
+CLIP and Qwen2.5-VL beat DINOv3-H, and the untrained network is at chance (Figure~\ref{fig:rank1}).
+This is the same order as in the paper's Table~2 (Table~\ref{tab:paper} in the appendix). With
+the letters of each English name shuffled so that none keeps its place (\word{lemon} becomes
+\word{mnole}), DINOv3-H falls to chance, 2\% (interval 0\% to 6\%), and CLIP to 4\%: both need the
+word, not only its letters.
+
+\paragraph{Spanish, French and Russian.}
+A Spanish word like \word{volcán} looks like \word{volcano}, so a model that only reads English can match
+it by its letters; on such look-alikes DINOv3-H and CLIP score the same (Table~\ref{tab:spelling}). On
+words spelled differently, such as \word{hormiga} (ant), only DINOv3-H stays above chance in Spanish
+($p = 0.02$). This is our evidence that it reads some Spanish. Russian uses a different alphabet, yet
+DINOv3-H matches 30\% of the Russian words, including \ru{муха} (fly), against 6\% for CLIP. Pairwise tests for all languages are in Appendix
+Table~\ref{tab:paired}.
+
+\begin{table}[htbp]
+\centering
+\caption{Rank-1 accuracy of Spanish and French word images, split into words spelled like the English name
+(look-alike) and words spelled differently (different). $n$: number of words. $p$: McNemar test of DINOv3-H against
+CLIP on the same words, Holm--Bonferroni corrected over the four rows.}
+\label{tab:spelling}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+words & $n$ & DINOv3-H & CLIP-B/16 & $p$ \\
+\midrule
+Spanish, look-alike & 13 & 0.77 & 0.77 & 1.00 \\
+Spanish, different & 37 & \textbf{0.30} & 0.05 & \textbf{0.02} \\
+French, look-alike & 15 & 0.60 & 0.60 & 1.00 \\
+French, different & 35 & 0.09 & 0.06 & 1.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Arabic, Japanese and Mandarin.}
+DINOv3-H, CLIP and the untrained network do not clearly match these words to photos (every interval includes chance), whatever the
+font and text size;
+Qwen2.5-VL does (Figure~\ref{fig:rank1}). Qwen2.5-VL differs from CLIP in two ways. First, it is trained to read text
+in images, including OCR and document data in many languages \citep{bai2025qwen25vl}, while CLIP only
+learns from mostly English captions \citep{radford2021clip}. Second, its vision encoder feeds a language
+model that already knows these words. The match to photos appears late in that language model (from
+layer~28 of 36 in most languages, Appendix~\ref{app:layers}), so the encoder likely passes on the written
+form and the language model adds the meaning.
+
+\paragraph{Layers and decoding.}
+In DINOv3-H and CLIP a word image only gets close to its photos in the last few blocks (DINOv3-H from block~29
+of 32 for English; Appendix~\ref{app:layers}). When we decode DINOv3-H word vectors into pictures with a diffusion model,
+half of the 20 words DINOv3-H gets right are drawn as their object, but only 1 of the 37 it gets wrong
+(Appendix~\ref{app:gen}).

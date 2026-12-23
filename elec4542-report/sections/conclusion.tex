@@ -1,0 +1,31 @@
+\section{Discussion and Conclusion}
+\label{sec:conclusion}
+DINOv3-H links written words to their objects in English, and also in Spanish and Russian words not
+spelled like English, where CLIP fails; none of the vision models does so for Arabic, Japanese or Mandarin.
+Qwen2.5-VL does as well or better in every language, and is best on Mandarin and English, worst on Arabic. In all models the link appears late in the network, and a diffusion model draws the right
+object for half of the words DINOv3-H gets right. This fits the idea that DINOv3 learned from text in
+its photos. In the controlled comparison, a network trained from scratch on photos in which 20\% or more carry the
+class word matches word images to photos far above chance (at 50\%, every word in a training font and
+77\% in new fonts). The test we fixed before training passes. Part of this comes from letter shapes
+(scrambled English 37\%), and the labels tie each pasted word to its class directly. So text in photos can be enough
+for the link, though this does not show that DINOv3 learned it this way.
+
+\paragraph{Limitations.}
+With 50 objects the intervals are about $\pm 12$ points wide, and we chose to correct the pairwise tests
+within each language after seeing the results; with one correction over all 21 tests, DINOv3-H against
+CLIP and against the untrained network on Russian would no longer be significant. One person translated
+all languages, without a native review, and Qwen2.5-VL is a single 3B model. We compare it with the vision
+models only by score, not with a paired test. The text-rate experiment
+uses a CNN (ResNet-18), not a vision transformer like DINOv3, and a ViT might learn the link
+differently (ViT runs were dropped for compute). It also uses only 10 classes, supervised labels (DINOv3 has none) and text that is always whole and
+readable. Future work is in Appendix~\ref{app:future}.
+
+\section*{Contributions}
+All code is our own and written for this project. From \citet{gjoelbye2026} we only take the list of 200
+class names in their public repository (MIT licence), and we wrote our own version of their word-vector
+method for Table~\ref{tab:paper}. The pretrained models we use are public weights
+(DINOv3, CLIP, Qwen2.5-VL, Stable unCLIP and ConvNeXt-Tiny); the text-rate networks are trained by us
+from random weights. Our own contributions are the extension to six more languages, the comparison with Qwen2.5-VL, the
+test after every block or layer, the statistical tests, the diffusion step, and the text-rate
+experiment: pasting words into training photos, training the networks, the controls and the
+test fixed before training.

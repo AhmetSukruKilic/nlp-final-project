@@ -1,0 +1,52 @@
+\subsection{Pasting words into training photos}
+\label{sec:res-textrate}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{textrate_trend.png}
+\caption{Rank-1 accuracy of word images against the class means of the validation photos for ResNet-18 trained
+from scratch, by the share of training photos with the class word pasted in. Left: the two training
+fonts; right: two fonts never used in training. Mean over 3 seeds, band: 95\% bootstrap interval over
+the 10 classes. Dotted: untrained ResNet-18 per language. Dashed: chance (10\%).}
+\label{fig:tr-trend}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Share of word images matched to their class (chance 0.10), mean of 3 seeds. Russian and
+scrambled English never appear in training. Intervals: Appendix Table~\ref{tab:tr-ci}.}
+\label{tab:tr-rates}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccc}
+\toprule
+word in & English, & English, & & scrambled \\
+photos & training fonts & new fonts & Russian & English \\
+\midrule
+untrained & 0.19 & 0.15 & 0.10 & 0.21 \\
+0\%  & 0.12 & 0.13 & 0.11 & 0.10 \\
+5\%  & 0.21 & 0.19 & 0.13 & 0.17 \\
+20\% & 0.93 & 0.54 & 0.29 & 0.39 \\
+50\% & \textbf{1.00} & \textbf{0.77} & 0.32 & 0.37 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Photos.}
+At every rate the trained networks classify 88\% to 90\% of the 500 validation photos correctly (mean
+over seeds), so pasting text does not stop them from learning the objects.
+
+\paragraph{English words.}
+At 0\% and 5\% English words match no better than chance or the untrained network. From 20\% on they
+do (Figure~\ref{fig:tr-trend}, Table~\ref{tab:tr-rates}): at 50\% every word in a training font is
+matched, and 77\% in new fonts.
+
+\paragraph{The test fixed before training.}
+The test passes. On English, the 50\% run scores higher than the 0\% run in every seed, and the per-class difference pooled
+over seeds is $+0.756$ (95\% interval 0.586 to 0.867).
+
+\paragraph{Controls.}
+Russian, never pasted, is not clearly above the 0\% run (the intervals overlap). Its small rise comes
+from the five words spelled like the English name (\ru{леопард}, \ru{пеликан}, \ldots), at 56\% against
+8\% for the other five. Scrambled English rises above the 0\% run at 20\% but stays far below English. Letter shapes explain
+only part of the effect.
