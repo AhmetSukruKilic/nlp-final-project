@@ -129,6 +129,18 @@ h2 { font-size: 52px; line-height: 1.08; font-weight: 800; letter-spacing: -.02e
 .langs .h { text-align: center; font-size: 20px; font-weight: 700; color: var(--muted) }
 .langs .m { font-size: 26px; font-weight: 800 }
 .langs .m span { display: block; font-size: 17px; font-weight: 500; color: var(--muted) }
+/* text-rate slide: setup list beside an empty results table (numbers pending) */
+.tr { display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; flex: 1; align-items: start }
+.tr ul { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 22px; font-size: 28px; font-weight: 500; line-height: 1.3 }
+.tr ul b { color: var(--deep) }
+.tr table { width: 100%; border-collapse: collapse; font-size: 26px; font-variant-numeric: tabular-nums }
+.tr th { font-size: 20px; font-weight: 700; color: var(--muted); text-align: center; padding: 0 0 14px }
+.tr th:first-child, .tr td:first-child { text-align: left; font-weight: 800 }
+.tr td:first-child { color: var(--navy) }
+.tr td { text-align: center; padding: 16px 0; border-top: 1px solid var(--line); color: var(--muted) }
+.tr .verdict { margin-top: 26px; background: var(--soft); padding: 20px 26px; font-size: 24px; font-weight: 700 }
+.tr td { color: var(--navy) } .tr tr.dino td { border-top: 2px solid var(--deep); color: var(--deep) } .tr td.hi { color: var(--hit); font-weight: 800 }
+.tr .verdict b.pass { color: var(--hit) } .tr .verdict b.fail { color: var(--miss) }
 .cell { height: 84px; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 800; font-variant-numeric: tabular-nums }
 
 /* russian */
@@ -155,11 +167,11 @@ h2 { font-size: 52px; line-height: 1.08; font-weight: 800; letter-spacing: -.02e
 .pipe > * { align-self: center }
 .node { display: grid; grid-template-rows: 240px 80px; justify-items: center; align-items: center; row-gap: 14px; text-align: center }
 .node .lab { align-self: start; white-space: nowrap }
-.node .tile { width: 210px; height: 210px }
+.node .tile { width: 180px; height: 180px }
 .node .lab { font-size: 26px; font-weight: 800; line-height: 1.15 }
 .node .lab small { display: block; font-size: 19px; font-weight: 400; color: var(--muted); margin-top: 6px }
-.box { width: 200px; height: 210px; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center;
-  font-size: 30px; font-weight: 800; line-height: 1.15; padding: 16px }
+.box { width: 175px; height: 180px; background: var(--navy); color: #fff; display: flex; align-items: center; justify-content: center;
+  font-size: 27px; font-weight: 800; line-height: 1.15; padding: 12px }
 .box.ridge { background: var(--deep) }
 .vec { display: grid; grid-template-columns: 26px; gap: 3px }
 .vec i { display: block; width: 26px; height: 11px; background: var(--deep) }
@@ -253,7 +265,7 @@ aside.notes { display: none }
 <div id="stage">
 
 <!-- 1 -->
-<section class="slide dark" data-time="0:15">
+<section class="slide dark" data-time="0:15" data-deck="nlp">
   <div class="title-grid">
     <div>
       <div class="kicker" style="margin-bottom:30px">NLP final project · 27 November 2026</div>
@@ -270,6 +282,21 @@ aside.notes { display: none }
   <aside class="notes">Hi, we are Ahmet, Kenji and Uffe. Our project asks one question: can a vision model that only ever saw photos, never text, still know what a written word means?</aside>
 </section>
 
+<section class="slide dark" data-time="0:15" data-deck="elec4542" id="elecTitle">
+  <div class="title-grid">
+    <div>
+      <div class="kicker" style="margin-bottom:30px">ELEC4542 Deep Learning · final project · December 2026</div>
+      <h1>Can an image model read?</h1>
+      <p class="sub" style="margin-top:28px">Investigating ViT's ability to inherently understand word meanings</p>
+      <div class="team">
+        <div><b>Ahmet</b><span>3036721492</span></div>
+      </div>
+    </div>
+    <div class="tile"><img data-img="word_en" alt="The word lemon, rendered as an image"></div>
+  </div>
+  <aside class="notes">Hi, I am Ahmet. My project asks one question: can a vision model that only ever saw photos, never text, still know what a written word means? And if it can, is text inside its training photos enough to teach it?</aside>
+</section>
+
 <!-- 2 -->
 <section class="slide" data-time="0:30">
   <h2>Trained on photos only. Does it know this word?</h2>
@@ -283,7 +310,7 @@ aside.notes { display: none }
 </section>
 
 <!-- 3 -->
-<section class="slide" data-time="0:20">
+<section class="slide" data-time="0:20" data-deck="nlp">
   <h2>A vision transformer turns an image into one vector</h2>
   <div class="vit"><img data-img="vit" alt="Vision transformer diagram: image patches, patch embeddings, transformer encoder"></div>
   <div class="src">Source: en.wikipedia.org/wiki/Vision_transformer</div>
@@ -408,15 +435,37 @@ aside.notes { display: none }
 </section>
 
 <!-- cross-language: DINOv3-H word images against each other -->
-<section class="slide" data-time="0:30">
+<section class="slide" data-time="0:30" data-deck="nlp">
   <div class="full"><img data-img="crosslang_dino" alt="DINOv3-H: each language's word images ranked against every other language's, rank-1 share and centered gap"></div>
   <aside class="notes" id="nCross"></aside>
 </section>
 
 <!-- nearest photos: 'mosque' in every language, CLIP-B/16 (Arabic row removed) -->
-<section class="slide" data-time="0:30">
+<section class="slide" data-time="0:30" data-deck="nlp">
   <div class="full tall"><img data-img="mosque_clip" alt="CLIP-B/16: the word mosque in six languages, the class it picks and its 6 nearest photos"></div>
   <aside class="notes">One word, six languages, CLIP. For English and French "mosque" lands on mosque photos. Spanish mezquita lands on flies, Russian on socks, Japanese and Mandarin on volcanoes. Green frame: a photo of the right thing; red: wrong.</aside>
+</section>
+
+<!-- section: text-rate -->
+<section class="slide section" data-time="0:20">
+  <p class="statement">DINOv3-H: did it learn from images alone,<br>or from text inside its photos?</p>
+  <aside class="notes" id="nTrQ"></aside>
+</section>
+
+<!-- text-rate: controlled test (numbers from results/ahmetsukrukilic/textrate/textrate_metrics.csv and textrate_gate.csv) -->
+<section class="slide" data-time="0:45">
+  <h2>Paste the word into training photos</h2>
+  <div class="tr">
+    <ul>
+      <li><b>ResNet-18</b> from scratch, 10 classes</li>
+      <li>In training, only English words are pasted</li>
+      <li><b>Russian</b> (замок, castle) and <b>scrambled</b> (tselca) only used in the test</li>
+    </ul>
+    <div>
+      <table id="trTable"></table>
+    </div>
+  </div>
+  <aside class="notes" id="nTr"></aside>
 </section>
 
 <!-- section: diffusion -->
@@ -446,27 +495,35 @@ aside.notes { display: none }
   <aside class="notes">How the demo works. The word image goes into DINOv3-H, the same frozen image-only model, which gives 1,280 numbers. An image generator cannot read those numbers, so we fit a simple linear map, ridge regression, into the 768-number space of CLIP that Stable unCLIP understands. The map is fitted on photos only, 4,750 photos of classes we never test, so it never sees a word. Then the diffusion model draws whatever the vector holds.</aside>
 </section>
 
+<!-- zebra demo recording (ELEC deck only) -->
+<section class="slide" data-time="0:30" data-deck="elec4542">
+  <h2>Demo: one word, three languages</h2>
+  <video class="demo" src="demo_zebra.mp4" poster="demo_zebra_poster.jpg" muted loop playsinline preload="auto"
+         style="display:block;margin:10px auto 0;max-height:690px;max-width:100%;border:1px solid #d8dde8"></video>
+  <aside class="notes">A short recording of the demo at double speed. I type zebra. The English and the Russian word both come out as a zebra. The Mandarin word does not: DINOv3 does not read Chinese. The last column is a real zebra photo through the same path, for comparison.</aside>
+</section>
+
 <!-- 11 -->
-<section class="slide" data-time="1:30">
+<section class="slide" data-time="1:30" data-deck="nlp">
   <h2>Demo: what does the model see?</h2>
   <div class="gen" id="gen"></div>
   <aside class="notes" id="n11"></aside>
 </section>
 
 <!-- section: demo -->
-<section class="slide section" data-time="0:05">
+<section class="slide section" data-time="0:05" data-deck="nlp">
   <p class="statement">Demo</p>
   <aside class="notes">Now the demo.</aside>
 </section>
 
 <!-- live demo link -->
-<section class="slide section" data-time="0:05">
+<section class="slide section" data-time="0:05" data-deck="nlp">
   <a class="statement link-out" href="https://unison-tattling-nursery.ngrok-free.dev/" target="_blank" rel="noopener">unison-tattling-nursery.ngrok-free.dev</a>
   <aside class="notes">Live demo: click the link (opens in a new tab). If the link is down, go back two slides to the pictures already drawn.</aside>
 </section>
 
 <!-- questions -->
-<section class="slide section" data-time="0:05">
+<section class="slide section" data-time="0:05" data-deck="nlp">
   <p class="statement">Questions?</p>
   <img class="monkey" data-img="monkey" alt="Puzzled monkey puppet">
   <aside class="notes">Thank you. Happy to take questions.</aside>
@@ -555,7 +612,7 @@ const img = (k, alt = "") => `<div class="tile${isWord(k) ? " w" : ""}"><img src
 })();
 
 // cross-language heatmap notes (numbers from crosslang_embeddings.csv via en_ru_cross)
-$("nCross").textContent = `Here we skip the photos and compare languages directly: DINOv3-H's word image in one language against the same 50 words in another. English, Spanish, French and Russian find each other, English to Russian ${N.en_ru_cross.dinov3_h.toFixed(2)} where the untrained network gets ${N.en_ru_cross.untrained_vitb.toFixed(2)}. Arabic, Japanese and Mandarin match nothing, except Mandarin to Japanese, which share some characters.`;
+if ($("nCross")) $("nCross").textContent = `Here we skip the photos and compare languages directly: DINOv3-H's word image in one language against the same 50 words in another. English, Spanish, French and Russian find each other, English to Russian ${N.en_ru_cross.dinov3_h.toFixed(2)} where the untrained network gets ${N.en_ru_cross.untrained_vitb.toFixed(2)}. Arabic, Japanese and Mandarin match nothing, except Mandarin to Japanese, which share some characters.`;
 
 // pipeline: vector strips, 20 cells for 1,280 numbers and 12 for 768 (shades are decoration, not data)
 (function () {
@@ -565,13 +622,38 @@ $("nCross").textContent = `Here we skip the photos and compare languages directl
 
 // 11: demo
 (function () {
+  if (!$("gen")) return;  // demo slide not in this deck
   const L = N.labels_lemon, items = [["photo", "photo average", "20 lemon photos"], ["en", L.en, "English"], ["es", L.es, "Spanish"], ["ru", L.ru, "Russian"], ["zh", L.zh, "Mandarin"]];
   $("gen").innerHTML = items.map(([k, t, s]) => `<figure class="${k === "photo" ? "photo" : ""}">${img(`gen_${k}`, `Picture drawn from the ${s} vector`)}<figcaption>${t}<small>${s}</small></figcaption></figure>`).join("");
   $("n11").textContent = `Finally: what does the model see? We take DINOv3-H's vector and let an image generator, Stable unCLIP, draw it. From the photo average it draws lemons, so the decoder works. From the English word it draws a round fruit; from Spanish limón a sliced citrus fruit. Russian лимон gives a fruit too. And Mandarin 柠檬 gives piano keys: the model has no idea, which matches its rank of ${N.lemon_rank.zh} of 50 for this word. Each picture is one random seed, so treat it as an illustration. Next slide: the live demo.`;
 })();
 
+// text-rate: rank-1 per rate (mean of 3 seeds, all fonts; chance 0.10) and the pre-registered test
+(function () {
+  if (!$("trTable")) return;
+  const T = N.textrate, rows = [["untrained", "untrained"], ["r0", "0%"], ["r5", "5%"], ["r20", "20%"], ["r50", "50%"]];
+  $("trTable").innerHTML = `<tr><th>text rate</th><th>English</th><th>Russian</th><th>scrambled</th></tr>` +
+    rows.map(([k, l]) => `<tr><td>${l}</td>${["en", "ru", "en_scr"].map(g => `<td${k === "r50" && g === "en" ? ' class="hi"' : ""}>${f2(T.rows[k][g].rank1)}</td>`).join("")}</tr>`).join("") +
+    `<tr class="dino"><td>DINOv3-H</td><td>${f2(N.top1.dinov3_h_en)}</td><td>${f2(N.top1.dinov3_h_ru)}</td><td>${f2(T.dino_scr)}</td></tr>`;
+  $("nTrQ").textContent = `So DINOv3-H, which never saw a caption, still matches ${hits(N.top1.dinov3_h_en)} of 50 English words to the right photos. But did it really learn this from looking at images alone? Web photos are full of written words: signs, labels, packaging. Maybe it learned to read from that text. We cannot see DINOv3's training data, so we test the idea directly.`;
+  const r = T.rows;
+  $("nTr").textContent = `The language pattern fits the idea that the model learned to read from text in its photos, but we cannot see DINOv3's training data. So we tested it directly: a ResNet-18 from random weights, 10 ImageNet classes, the class word pasted into 0, 5, 20 or 50 percent of the training photos, three seeds each. Chance is 0.10. With no text, English word images match their class ${f2(r.r0.en.rank1)}, the untrained network ${f2(r.untrained.en.rank1)}. At 20 percent it jumps to ${f2(r.r20.en.rank1)}, at 50 percent ${f2(r.r50.en.rank1)}. The test we fixed before the runs passes: 50 beats 0 in all three seeds, by ${f2(T.diff)}, interval ${f2(T.diff_low)} to ${f2(T.diff_high)}. Russian, never pasted, only reaches ${f2(r.r50.ru.rank1)}, carried by words spelled like English. Scrambled English reaches ${f2(r.r50.en_scr.rank1)}: letter shapes carry part of it, but the whole word carries far more. Last row, DINOv3-H on the same three kinds of words, but picking among 50 classes, so its chance is ${f2(N.chance)}, not 0.10: English ${f2(N.top1.dinov3_h_en)}, Russian ${f2(N.top1.dinov3_h_ru)}, scrambled ${f2(T.dino_scr)}, which is chance. Like our trained network, it needs the real word, not just its letters.`;
+})();
+
 // engine
 const slides = [...document.querySelectorAll(".slide")];
+// ELEC4542 solo deck: final first-person speech notes and timings, 5-minute video
+const TALK = $("elecTitle") ? "5:00" : "8:00";
+if ($("elecTitle")) {
+  const ELEC_NOTES = [["0:10", "Hi, I'm Ahmet. My question: can a model that only saw photos understand a written word?"], ["0:20", "This is a picture of the word \"lemon\". To the model, it's just pixels. If the model puts it close to real lemon photos, it understands the word."], ["0:20", "In the paper, they printed each word on many different photo backgrounds, in different fonts, sizes and colours. For each one, they also made the same image with the letters scrambled, and subtracted it, so what is left is what the real word adds. They average all of these into one vector per word, and check whether it is close to photos of that object."], ["0:10", "I compare three models. First, CLIP. It learned from photos with captions, so it has seen language. If CLIP can read words, that is expected."], ["0:10", "Second, DINOv3. It learned from photos only, with no text at all. If DINOv3 can read words, that is the surprise, and that is what this project is about."], ["0:15", "Third, the same kind of model with random weights, never trained. It shows what we get from letter shapes alone, so it is our baseline."], ["0:15", "The paper found that DINOv3, with no text, still finds the right object for most words. CLIP does better. The untrained model gets nothing."], ["0:15", "I repeated this on 50 objects and got the same result. A single plain word image works as well as their full method."], ["0:05", "Next: does it read other languages?"], ["0:30", "I translated the 50 words into Spanish, French, Russian, Japanese and Mandarin. DINOv3 still finds the right object for 42% of Spanish words and 30% of Russian words. CLIP, trained on English captions, does well on English but drops to 6% on Russian. So the model that never saw text reads more languages than the one trained with captions."], ["0:15", "Here it is as a chart. Japanese and Mandarin stay at chance for every model, so none of them reads those scripts. And the untrained model stays at chance everywhere."], ["0:15", "So where did DINOv3 learn to read? Maybe from text inside its photos, like signs and labels. I can't see its training data, so I tested this myself."], ["0:50", "I trained a small CNN, a ResNet-18, from scratch on 10 classes. I pasted the class name into some of its training photos. With no text, it can't match words to photos. With the word in half the photos, it matches almost all of them, even in new fonts. Russian, which I never pasted, stays low. Scrambled letters help a little, but the real word matters most. DINOv3 also fails on scrambled words. So text in photos is enough to teach a CNN to read. DINOv3 is a different kind of model, a transformer, so this doesn't prove it learned the same way."], ["0:05", "Last, I turned DINOv3's word vectors into pictures with a diffusion model."], ["0:15", "The word image goes into DINOv3, and a simple map, fitted on photos only, turns its vector into one the diffusion model can draw. For half of the words it got right, the picture shows the right object."], ["0:30", "Here is the demo at double speed. I type \"zebra\". The English and the Russian word both come out as a zebra. The Mandarin word does not, because DINOv3 doesn't read Chinese. Thanks for watching."]];
+  if (slides.length === ELEC_NOTES.length) slides.forEach((s, i) => {
+    s.dataset.time = ELEC_NOTES[i][0];
+    let n = s.querySelector(".notes");
+    if (!n) { n = document.createElement("aside"); n.className = "notes"; s.append(n); }
+    n.textContent = ELEC_NOTES[i][1];
+  });
+  else console.warn("ELEC notes: expected", ELEC_NOTES.length, "slides, found", slides.length);
+}
 slides.forEach((s, i) => { const n = document.createElement("div"); n.className = "num"; n.textContent = `${i + 1} / ${slides.length}`; s.append(n); });
 let cur = Math.min(slides.length - 1, Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1)), t0 = Date.now();
 function fit() { const s = Math.min(innerWidth / 1600, innerHeight / 900), st = $("stage"); st.style.transform = `scale(${s}) translate(-50%, -50%)`; }
@@ -580,10 +662,11 @@ function show(i) {
   slides.forEach((s, k) => s.classList.toggle("on", k === cur));
   history.replaceState(null, "", "#" + (cur + 1));
   const s = slides[cur];
+  document.querySelectorAll("video.demo").forEach(v => { if (s.contains(v)) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause(); });
   $("nText").textContent = s.querySelector(".notes")?.textContent || "";
   $("nMeta").textContent = `Slide ${cur + 1} of ${slides.length} · aim ${s.dataset.time || ""}`;
 }
-function clock() { const t = Math.floor((Date.now() - t0) / 1000); $("nClock").textContent = `talk ${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")} of 8:00`; }
+function clock() { const t = Math.floor((Date.now() - t0) / 1000); $("nClock").textContent = `talk ${Math.floor(t / 60)}:${String(t % 60).padStart(2, "0")} of ${TALK}`; }
 document.addEventListener("keydown", e => {
   $("help").style.display = "none";
   if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); show(cur + 1); }
