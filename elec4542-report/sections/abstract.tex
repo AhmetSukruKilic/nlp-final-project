@@ -1,0 +1,13 @@
+\begin{abstract}
+\citet{gjoelbye2026} show that DINOv3, a vision model trained only on images, places a picture of the
+word ``lemon'' close to photos of lemons, and suggest that it learned to read from text in its training
+photos. We test this in two ways. First, we write the names of 50 ImageNet objects in seven languages.
+DINOv3-H matches 70\% of the English, 42\% of the Spanish and 30\% of the Russian words to the right
+object (chance 2\%), but none clearly in Arabic, Japanese or Mandarin. CLIP-B/16 fails on Spanish words not
+spelled like English. Qwen2.5-VL-3B, which is trained to read text, matches or beats both in every
+language. Second, we train ResNet-18 from scratch on 10 classes with the class word pasted into 0, 5, 20
+or 50\% of the training photos. Without pasted text, word images match their class only at chance
+(10\%). With the word in half of the photos, every word in a training font matches, and 77\% in new
+fonts. The test we fixed before training passes. English words with shuffled letters, never pasted,
+reach 37\%, so letter shapes explain part of the effect.
+\end{abstract}

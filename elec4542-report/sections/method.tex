@@ -1,0 +1,54 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Seven-language probe of pretrained models}
+\label{sec:dataset}
+
+\paragraph{Objects, photos and words.}
+We draw 50 class names at random from the 200 curated ImageNet names of \citet{gjoelbye2026}
+(Appendix~\ref{app:concepts}). Each object's \emph{class mean} is the mean vector of 20
+ImageNet validation photos \citep{russakovsky2015imagenet}. Each name is translated into Spanish, French,
+Russian, Arabic, Japanese and Mandarin (350 words) and rendered once, black on white, in one font per
+script (examples and the font and size check in Appendix~\ref{app:data}). A Spanish or French word is a
+\emph{look-alike} if 1 minus its edit distance to the English name, divided by length, is 0.5 or
+more. Otherwise it has a \emph{different spelling}.
+
+\paragraph{Models.}
+DINOv3-H \citep{simeoni2025dinov3} (images without captions or labels), CLIP-B/16 \citep{radford2021clip}
+(images with mostly English captions; image encoder only), an untrained ViT-B \citep{dosovitskiy2021vit}
+(the baseline) and Qwen2.5-VL-3B \citep{bai2025qwen25vl}, which is trained to read text in images and
+passes its vision encoder output to a language model. For Qwen2.5-VL we take the last token of a fixed
+chat template that asks no question (Appendix Table~\ref{tab:models}).
+
+\paragraph{Retrieval score.}
+Each set of vectors has its own mean subtracted (we call this centering), and vectors are compared by
+cosine similarity. A \emph{hit} is when the closest of the 50 class means is the correct one; the share of
+hits is the \emph{rank-1 accuracy} (chance 2\%). p-values come from permutation tests and 95\% intervals
+from bootstraps over the objects. Model pairs are compared with McNemar tests, Holm--Bonferroni corrected
+within each language. Our plain single rendering gives almost the same English scores as the paper's word
+vector, which averages 96 backgrounds and subtracts a scrambled-word control (Appendix Table~\ref{tab:paper}). The layer-by-layer test
+and the diffusion decoding of word vectors are described in Appendix~\ref{app:method}.
+
+\subsection{Controlled comparison: pasting words into training photos}
+\label{sec:tr-method}
+
+\paragraph{Data and model.}
+We take 10 of the 50 objects at random: accordion, acorn, backpack, bikini, castle, crib, jay,
+leopard, pelican and scorpion. All their ImageNet training photos are used for training
+and their 50 validation photos per class for testing, so the two never overlap. A ResNet-18 is trained
+from random weights on the 10 labels for 60 epochs (settings in Appendix~\ref{app:tr-train}). We avoid
+pretrained weights because they have already seen text in photos.
+
+\paragraph{Text rate.}
+In each class a fixed 0, 5, 20 or 50\% of the training photos carry the English class word, pasted at a
+random size, position and colour in NotoSans Regular or Bold. Every rate is trained with seeds 0, 1 and 2 (12 runs); the same
+network with random weights (seeds 0--2) is the baseline.
+
+\paragraph{Test.}
+Each class word is rendered black on white in three sizes and four fonts: the two training fonts and
+two new fonts. We test it in English, in Russian (never pasted, a new alphabet) and as scrambled English
+(letters shuffled so that none stays in place, never pasted). The score is the rank-1 accuracy of
+Section~\ref{sec:dataset}: centered word images against the centered class means of the validation
+photos, so chance is 10\%. Intervals are 95\% bootstraps over the 10 classes. Before training we fixed all settings and the main test. It passes if, on English, the 50\% run beats
+the 0\% run in each of the three seeds, and the bootstrap
+interval of the per-class difference (50\% minus 0\%, pooled over seeds) must exclude 0.

@@ -1,0 +1,20 @@
+\section{Introduction}
+\label{sec:introduction}
+
+\citet{gjoelbye2026} claim that a vision transformer can learn what written words mean from images alone.
+To the model, an image of just the text ``lemon'' (Appendix Figure~\ref{fig:lemon}) is only pixels.
+Yet DINOv3-H, trained on images with no captions or labels, places it close to real photos of lemons
+and retrieves the right ImageNet class far above chance (Appendix Figure~\ref{fig:paper-method}). Their
+suggested explanation, which they do not test, is text inside the training photos: signs, packaging,
+labels and captions burned into images.
+
+If the model learns to read from text in photos, it should mostly read the languages and scripts that
+are common in web photos. We first check this on seven languages, comparing
+DINOv3-H with CLIP-B/16 (trained with mostly English captions), an untrained ViT-B and the
+vision-language model Qwen2.5-VL-3B.
+
+A language pattern can agree with this explanation but cannot prove it, since we cannot see or change
+DINOv3's training data. Our main question is therefore a controlled one: \emph{if a model trained from
+scratch sees the class word pasted into a share of its training photos, does it learn to match images of
+that word to photos of the class, and does this grow with the share?} We train the same network at four
+text rates, with an untrained network as the baseline, and fix the test before training.

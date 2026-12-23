@@ -1,0 +1,49 @@
+ELEC4542 presentation: speech notes (about 4:40 of 5:00)
+
+1  (0:10)
+Hi, I'm Ahmet. My question: can a model that only saw photos understand a written word?
+
+2  (0:20)
+This is a picture of the word "lemon". To the model, it's just pixels. If the model puts it close to real lemon photos, it understands the word.
+
+3  (0:20)
+In the paper, they printed each word on many different photo backgrounds, in different fonts, sizes and colours. For each one, they also made the same image with the letters scrambled, and subtracted it, so what is left is what the real word adds. They average all of these into one vector per word, and check whether it is close to photos of that object.
+
+4  (0:10)
+I compare three models. First, CLIP. It learned from photos with captions, so it has seen language. If CLIP can read words, that is expected.
+
+5  (0:10)
+Second, DINOv3. It learned from photos only, with no text at all. If DINOv3 can read words, that is the surprise, and that is what this project is about.
+
+6  (0:15)
+Third, the same kind of model with random weights, never trained. It shows what we get from letter shapes alone, so it is our baseline.
+
+7  (0:15)
+The paper found that DINOv3, with no text, still finds the right object for most words. CLIP does better. The untrained model gets nothing.
+
+8  (0:15)
+I repeated this on 50 objects and got the same result. A single plain word image works as well as their full method.
+
+9  (0:05)
+Next: does it read other languages?
+
+10  (0:30)
+I translated the 50 words into Spanish, French, Russian, Japanese and Mandarin. DINOv3 still finds the right object for 42% of Spanish words and 30% of Russian words. CLIP, trained on English captions, does well on English but drops to 6% on Russian. So the model that never saw text reads more languages than the one trained with captions.
+
+11  (0:15)
+Here it is as a chart. Japanese and Mandarin stay at chance for every model, so none of them reads those scripts. And the untrained model stays at chance everywhere.
+
+12  (0:15)
+So where did DINOv3 learn to read? Maybe from text inside its photos, like signs and labels. I can't see its training data, so I tested this myself.
+
+13  (0:50)
+I trained a small CNN, a ResNet-18, from scratch on 10 classes. I pasted the class name into some of its training photos. With no text, it can't match words to photos. With the word in half the photos, it matches almost all of them, even in new fonts. Russian, which I never pasted, stays low. Scrambled letters help a little, but the real word matters most. DINOv3 also fails on scrambled words. So text in photos is enough to teach a CNN to read. DINOv3 is a different kind of model, a transformer, so this doesn't prove it learned the same way.
+
+14  (0:05)
+Last, I turned DINOv3's word vectors into pictures with a diffusion model.
+
+15  (0:15)
+The word image goes into DINOv3, and a simple map, fitted on photos only, turns its vector into one the diffusion model can draw. For half of the words it got right, the picture shows the right object.
+
+16  (0:30)
+Here is the demo at double speed. I type "zebra". The English and the Russian word both come out as a zebra. The Mandarin word does not, because DINOv3 doesn't read Chinese. Thanks for watching.

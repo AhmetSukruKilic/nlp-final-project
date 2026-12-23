@@ -1,0 +1,46 @@
+\documentclass[11pt]{article}
+
+% ---------- preamble (ACL camera-ready) ----------
+\usepackage[final]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T2A,T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[russian,english]{babel}
+\usepackage{CJKutf8}
+\usepackage{microtype}
+\usepackage{inconsolata}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\graphicspath{{figures/}}
+
+% Non-Latin words in running text (pdfLaTeX).
+\newcommand{\ru}[1]{\foreignlanguage{russian}{#1}}
+\newcommand{\zh}[1]{\begin{CJK}{UTF8}{gbsn}#1\end{CJK}}
+\newcommand{\word}[1]{\textit{#1}}
+
+% ---------- title block ----------
+\title{Can an Image Model Read?\\
+  \large Investigating ViT's ability to inherently understand word meanings}
+
+\author{ Ahmet (3036721492) }
+
+\begin{document}
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/method}
+\input{sections/results}
+\input{sections/textrate}
+\input{sections/conclusion}
+\newpage
+\bibliography{references}
+
+\appendix
+\input{sections/appendix}
+
+\end{document}
