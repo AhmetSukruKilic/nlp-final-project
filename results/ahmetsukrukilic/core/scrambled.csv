@@ -1,0 +1,7 @@
+model,lang,against,variant,n,top1,ci_low,ci_high,chance_top1,median_rank,p_perm
+dinov3_h,en,photo,centered,50,0.7000,0.5800,0.8200,0.0200,1.0000,0.0001
+dinov3_h,en_scr,photo,centered,50,0.0200,0.0000,0.0600,0.0200,20.0000,0.0310
+clip_b16,en,photo,centered,50,0.9000,0.8200,0.9800,0.0200,1.0000,0.0001
+clip_b16,en_scr,photo,centered,50,0.0400,0.0000,0.1000,0.0200,15.0000,0.0053
+untrained_vitb,en,photo,centered,50,0.0400,0.0000,0.1000,0.0200,26.0000,0.6855
+untrained_vitb,en_scr,photo,centered,50,0.0400,0.0000,0.1000,0.0200,23.0000,0.2062
